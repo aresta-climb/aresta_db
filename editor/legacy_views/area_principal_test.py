@@ -1,13 +1,34 @@
 # SPDX-License-Identifier: MPL-2.0
 # Copyright (C) 2026 Aresta Climb Contributors
 
-from unittest.mock import MagicMock, patch
+import time
+from collections.abc import Callable
+from pathlib import Path
+from typing import Any
 
 import pytest
-from PySide6.QtCore import Qt
-from PySide6.QtGui import QIcon
-from PySide6.QtWidgets import QMainWindow, QStackedWidget, QToolBar
+from PIL import Image
+from PySide6.QtCore import QCoreApplication, Qt, QTimer
+from PySide6.QtGui import QCloseEvent, QKeySequence, QUndoCommand
+from PySide6.QtWidgets import (
+    QApplication,
+    QLineEdit,
+    QMainWindow,
+    QMessageBox,
+    QStackedWidget,
+    QToolBar,
+    QWidget,
+)
 
+from aresta_api.proto.generated import croqui_pb2
+from editor.controllers.mapas_controller import MapasController
+from editor.core.croqui_experimental import GerenciadorCroquiExperimental
+from editor.core.gerenciador_sessao_fake import GerenciadorSessaoFake
+from editor.core.historico import GerenciadorHistorico
+from editor.core.servico_submissao import ResultadoSincronizacao, StatusSincronizacao
+from editor.core.servico_submissao_fake import ServicoSubmissaoFake
+from editor.core.storage import GerenciadorCaminhos
+from editor.core.workspace import ExperimentalWorkspace, LocalRepoWorkspace
 from editor.legacy_views.area_principal import (
     JanelaPrincipal,
     PaginaBetas,
@@ -18,6 +39,208 @@ from editor.legacy_views.area_principal import (
     PaginaNavegacao,
     PaginaPainel,
 )
+from editor.models.croqui_model import CroquiModel
+from editor.plataforma.adaptador_plataforma_fake import AdaptadorPlataformaFake
+from editor.plataforma.contrato import ResultadoAtualizacao, StatusAtualizacao
+from editor.views.dialogo_recuperacao_sessao import DialogoRecuperacaoSessao
+from editor.views.dialogos_mensagem import BotaoPadrao
+from editor.views.dialogos_sistema_fake import usar_dialogos_sistema_fake
+from editor.views.notificacao import NotificacaoToast
+from scripts.gerenciar_uids_lib import gerar_uid
+from scripts.migrador import obter_ultima_versao_migracao
+
+
+class _ComandoSimplesTeste(QUndoCommand):
+    """Comando mínimo real para sujar e limpar o histórico sem mocks."""
+
+    def redo(self) -> None:
+        pass
+
+    def undo(self) -> None:
+        pass
+
+
+class _WorkspaceSalvamentoFake:
+    """Dublê enxuto de `EditorWorkspace` sobre pasta real em `tmp_path` para testes determinísticos."""
+
+    def __init__(
+        self,
+        caminho_raiz: Path,
+        *,
+        pasta_db: Path | None = None,
+        erros_compilacao: list[str] | None = None,
+        database_modificado: bool = False,
+        atraso_segundos: float = 0.0,
+        pode_publicar: bool = True,
+        tag_titulo: str = "",
+        metadados: dict[str, Any] | None = None,
+        id_atual: str | None = None,
+        ao_processar: Callable[["_WorkspaceSalvamentoFake", str, str, Any], None] | None = None,
+        erro_ao_obter_id: Exception | None = None,
+    ) -> None:
+        self.caminho_raiz: Path = caminho_raiz
+        self._pasta_db: Path = pasta_db if pasta_db is not None else (caminho_raiz / "database")
+        self._pasta_db.mkdir(parents=True, exist_ok=True)
+        self.erros_compilacao: list[str] = list(erros_compilacao or [])
+        self.database_modificado: bool = database_modificado
+        self.atraso_segundos: float = atraso_segundos
+        self._pode_publicar: bool = pode_publicar
+        self._tag_titulo: str = tag_titulo
+        self._metadados: dict[str, Any] = dict(metadados or {})
+        self._id_atual: str | None = id_atual
+        self._ao_processar = ao_processar
+        self._erro_ao_obter_id: Exception | None = erro_ao_obter_id
+        self.chamadas_processar: list[tuple[str, str, Any]] = []
+
+    def obter_caminho_database(self) -> Path:
+        return self._pasta_db
+
+    def obter_caminho_compilado(self) -> Path:
+        return self.caminho_raiz / "compilado"
+
+    def obter_pasta_servidor_celular(self) -> Path:
+        return self.obter_caminho_compilado()
+
+    def can_publish_pr(self) -> bool:
+        return self._pode_publicar
+
+    def obter_tag_titulo(self) -> str:
+        return self._tag_titulo
+
+    def obter_diario(self) -> None:
+        return None
+
+    def obter_commit_base_sha(self) -> str:
+        return ""
+
+    def obter_id_croqui_atual(self) -> str | None:
+        if self._erro_ao_obter_id is not None:
+            raise self._erro_ao_obter_id
+        return self._id_atual
+
+    def ler_metadados_experimentais(self) -> dict[str, Any]:
+        return dict(self._metadados)
+
+    def processar_renomeacao_e_compilacao(
+        self, novo_id: str, id_atual: str, storage: Any
+    ) -> tuple[Path, list[str], bool]:
+        from scripts.deploy_generated import (
+            obter_contexto_memoria_deploy,
+            persistir_contexto_memoria_no_disco,
+        )
+
+        self.chamadas_processar.append((novo_id, id_atual, storage))
+        if self.atraso_segundos > 0:
+            time.sleep(self.atraso_segundos)
+        if self._ao_processar is not None:
+            ctx = obter_contexto_memoria_deploy(self._pasta_db)
+            if ctx is not None and not ctx.persistido_no_disco:
+                persistir_contexto_memoria_no_disco(self._pasta_db, ctx)
+            self._ao_processar(self, novo_id, id_atual, storage)
+        return (self.caminho_raiz, list(self.erros_compilacao), self.database_modificado)
+
+
+def _criar_croqui_yaml_minimo(
+    pasta_db: Path,
+    *,
+    id_croqui: str = "teste",
+    nome: str = "Croqui Teste",
+    extra_yaml: str = "",
+) -> Path:
+    pasta_db.mkdir(parents=True, exist_ok=True)
+    caminho = pasta_db / "croqui.yaml"
+    conteudo = (
+        f"uid: {gerar_uid()}\n"
+        f"id: {id_croqui}\n"
+        f"nome: {nome}\n"
+        f"ultima_migracao: {obter_ultima_versao_migracao()}\n"
+    )
+    if extra_yaml:
+        conteudo += extra_yaml
+    caminho.write_text(conteudo, encoding="utf-8")
+    return caminho
+
+
+def _obter_mensagens_toast(janela: JanelaPrincipal) -> list[str]:
+    return [toast.label_texto.text() for toast in janela.findChildren(NotificacaoToast)]
+
+
+def _executar_com_dialogo_recuperacao(
+    acao: Callable[[], Any],
+    *,
+    aceitar: bool = True,
+) -> tuple[Any, list[str]]:
+    """Responde ao `DialogoRecuperacaoSessao` real durante sua execução modal sem mocks."""
+    mensagens: list[str] = []
+    tratado = False
+
+    def _responder() -> None:
+        nonlocal tratado
+        if tratado:
+            return
+        ativo = QApplication.activeModalWidget()
+        dialogo: DialogoRecuperacaoSessao | None = (
+            ativo if isinstance(ativo, DialogoRecuperacaoSessao) else None
+        )
+        if dialogo is None:
+            for w in QApplication.topLevelWidgets():
+                if isinstance(w, DialogoRecuperacaoSessao) and w.isVisible():
+                    dialogo = w
+                    break
+        if dialogo is None:
+            return
+        tratado = True
+        mensagens.append(dialogo.label_mensagem.text())
+        if aceitar:
+            dialogo.botao_recuperar.click()
+        else:
+            dialogo.botao_descartar.click()
+
+    timer = QTimer()
+    timer.timeout.connect(_responder)
+    timer.start(10)
+    try:
+        resultado = acao()
+    finally:
+        timer.stop()
+    assert tratado is True
+    return resultado, mensagens
+
+
+def _executar_com_dialogo_erro_salvamento(
+    parent: QWidget,
+    acao: Callable[[], None],
+) -> list[tuple[str, str, str]]:
+    """Captura e fecha o `QMessageBox` real exibido por `exibir_dialogo_erro_salvamento`."""
+    capturados: list[tuple[str, str, str]] = []
+    tratado = False
+
+    def _responder() -> None:
+        nonlocal tratado
+        if tratado:
+            return
+        ativo = QApplication.activeModalWidget()
+        caixa: QMessageBox | None = ativo if isinstance(ativo, QMessageBox) else None
+        if caixa is None:
+            for w in QApplication.topLevelWidgets():
+                if isinstance(w, QMessageBox) and w.isVisible():
+                    caixa = w
+                    break
+        if caixa is None:
+            return
+        tratado = True
+        capturados.append((caixa.windowTitle(), caixa.text(), caixa.detailedText()))
+        caixa.accept()
+
+    timer = QTimer(parent)
+    timer.timeout.connect(_responder)
+    timer.start(10)
+    try:
+        acao()
+    finally:
+        timer.stop()
+    assert tratado is True
+    return capturados
 
 
 def test_paginas_especializadas_nao_alocam_label_placeholder(qtbot):
@@ -55,17 +278,26 @@ def test_paginas_especializadas_nao_alocam_label_placeholder(qtbot):
 @pytest.fixture
 def criar_janela(qtbot):
     """Factory fixture que instancia JanelaPrincipal e garante o close() de todas no teardown."""
-    janelas = []
+    janelas: list[JanelaPrincipal] = []
+
+    def _preparar_fechamento(j: JanelaPrincipal) -> None:
+        try:
+            for toast in j.findChildren(NotificacaoToast):
+                toast.close()
+            j._forcar_fechamento = True
+        except Exception:
+            pass
 
     def _criar(**kwargs):
         janela = JanelaPrincipal(**kwargs)
-        qtbot.addWidget(janela)
+        qtbot.addWidget(janela, before_close_func=_preparar_fechamento)
         janelas.append(janela)
         return janela
 
     yield _criar
     for j in janelas:
         try:
+            _preparar_fechamento(j)
             j.close()
         except Exception:
             pass
@@ -78,19 +310,28 @@ def janela_principal(criar_janela):
 
 
 def test_janela_principal_usa_icones_qtawesome(criar_janela):
-    with patch("editor.views.estilo.Icones.obter") as mock_obter:
-        mock_obter.return_value = QIcon()
-        janela = criar_janela()
+    janela = criar_janela()
 
-        # Coleta os nomes de ícones solicitados ao helper
-        nomes_solicitados = [chamada.args[0] for chamada in mock_obter.call_args_list]
-
-        # Verifica se as principais ações solicitaram ícones ao helper
-        acoes_obrigatorias = ["novo", "salvar", "publicar", "dados", "imagens", "mapas"]
-        for acao in acoes_obrigatorias:
-            assert acao in nomes_solicitados, (
-                f"Ícone para '{acao}' não foi solicitado ao helper Icones"
-            )
+    acoes_obrigatorias = [
+        janela.acao_abrir,
+        janela.acao_salvar,
+        janela.acao_desfazer,
+        janela.acao_refazer,
+        janela.acao_celular,
+        janela.acao_agente_ia,
+        janela.acao_publicar,
+        janela.acao_sincronizar,
+        janela.acao_nav_painel,
+        janela.acao_nav_dados,
+        janela.acao_nav_imagens,
+        janela.acao_nav_mapas,
+        janela.acao_nav_navegacao,
+        janela.acao_nav_betas,
+        janela.acao_nav_historico,
+        janela.acao_nav_traducoes,
+    ]
+    for acao in acoes_obrigatorias:
+        assert not acao.icon().isNull(), f"Ícone nulo para ação '{acao.text()}'"
 
 
 def test_janela_principal_e_uma_main_window(janela_principal):
@@ -225,101 +466,45 @@ def test_janela_principal_nao_gera_avisos_de_fonte_qt(qtbot, criar_janela):
     assert len(avisos) == 0, f"Avisos de fonte detectados: {avisos}"
 
 
-from editor.core.croqui_experimental import GerenciadorCroquiExperimental
-
-
 def test_salvar_croqui_exibe_notificacao(qtbot, tmp_path, criar_janela):
-    db_path = tmp_path / "temp_croqui"
-    db_path.mkdir()
-    with (
-        patch.object(GerenciadorCroquiExperimental, "compilar_croqui"),
-        patch("editor.views.dialogos_mensagem.QMessageBox.information") as mock_info,
-    ):
-        mock_workspace = MagicMock()
-        mock_workspace.obter_caminho_database.return_value = db_path
-        mock_workspace.caminho_raiz.name = "temp_croqui"
-        mock_workspace.processar_renomeacao_e_compilacao.return_value = (db_path, [])
-        janela = criar_janela(workspace=mock_workspace)
-        janela.croqui_data = {"id": "teste"}  # Simula croqui carregado
-        janela.croqui_model = MagicMock()
-        janela.croqui_model.extrair_arquivos_e_serializar.return_value = {"id": "teste"}
+    pasta_raiz = tmp_path / "temp_croqui"
+    _criar_croqui_yaml_minimo(pasta_raiz / "database", id_croqui="teste", nome="Teste")
+    workspace = _WorkspaceSalvamentoFake(pasta_raiz, id_atual="teste")
 
-        janela.pagina_dados = MagicMock()
-        janela.pagina_mapas = MagicMock()
-        janela.pagina_imagens = MagicMock()
-
-        with (
-            patch("editor.views.dialogos_mensagem.QMessageBox.critical") as mock_crit,
-            patch.object(janela, "exibir_notificacao") as mock_notif,
-        ):
-            from PySide6.QtCore import QEventLoop, QTimer
-
-            loop = QEventLoop()
-            janela.salvamento_finalizado.connect(loop.quit)
+    with usar_dialogos_sistema_fake() as dialogos_fake:
+        janela = criar_janela(workspace=workspace)
+        with qtbot.waitSignal(janela.salvamento_finalizado, timeout=5000):
             janela.salvar_croqui()
-            QTimer.singleShot(5000, loop.quit)
-            loop.exec()
 
-            # Verifica que QMessageBox NÃO foi chamado
-            mock_info.assert_not_called()
-            if mock_crit.called:
-                print("ERRO NO SALVAR:", mock_crit.call_args)
-            assert not mock_crit.called
-            # Verifica que a notificação FOI chamada
-            mock_notif.assert_called_once_with("Croqui salvo e compilado com sucesso!")
+        assert dialogos_fake.informacoes == []
+        assert dialogos_fake.erros == []
+        assert "Croqui salvo e compilado com sucesso!" in _obter_mensagens_toast(janela)
 
 
 def test_salvar_croqui_assincrono_nao_trava_ui(qtbot, tmp_path, criar_janela):
     """[TDD] Verifica se o salvamento ocorre de forma assíncrona, não bloqueando a UI."""
-    with patch.object(GerenciadorCroquiExperimental, "compilar_croqui"):
-        db_path = tmp_path / "temp_croqui"
-        db_path.mkdir()
-        mock_workspace = MagicMock()
-        mock_workspace.obter_caminho_database.return_value = db_path
-        mock_workspace.caminho_raiz.name = "temp_croqui"
-        mock_workspace.processar_renomeacao_e_compilacao.return_value = (db_path, [])
-        janela = criar_janela(workspace=mock_workspace)
-        janela.croqui_data = {"id": "teste"}
-        janela.croqui_model = MagicMock()
-        janela.croqui_model.extrair_arquivos_e_serializar.return_value = {"id": "teste_serializado"}
-        janela.pagina_dados = MagicMock()
-        janela.pagina_mapas = MagicMock()
-        janela.pagina_imagens = MagicMock()
-        janela.pagina_imagens.editor.salvar_alteracoes = MagicMock()
+    pasta_raiz = tmp_path / "temp_croqui_async"
+    _criar_croqui_yaml_minimo(pasta_raiz / "database", id_croqui="teste", nome="Teste Async")
+    workspace = _WorkspaceSalvamentoFake(pasta_raiz, id_atual="teste", atraso_segundos=0.1)
 
-        with (
-            patch.object(janela, "exibir_notificacao"),
-            patch("editor.views.dialogos_mensagem.QMessageBox.critical") as mock_crit,
-        ):
-            event_loop_ran = False
+    with usar_dialogos_sistema_fake() as dialogos_fake:
+        janela = criar_janela(workspace=workspace)
+        event_loop_ran = False
 
-            def process_events_check():
-                nonlocal event_loop_ran
-                event_loop_ran = True
+        def process_events_check():
+            nonlocal event_loop_ran
+            event_loop_ran = True
 
-            from PySide6.QtCore import QTimer
-
-            timer = QTimer()
-            timer.timeout.connect(process_events_check)
-            timer.start(10)
-
-            original_processar = mock_workspace.processar_renomeacao_e_compilacao
-
-            def mock_salvar_lento(*args, **kwargs):
-                import time
-
-                time.sleep(0.1)
-                return (Path("temp_croqui"), [])
-
-            mock_workspace.processar_renomeacao_e_compilacao.side_effect = mock_salvar_lento
-
+        timer = QTimer(janela)
+        timer.timeout.connect(process_events_check)
+        timer.start(10)
+        try:
             janela.resize(800, 600)
             janela.show()
             janela.salvar_croqui()
 
             assert (
-                hasattr(janela, "label_status_salvamento")
-                and janela.label_status_salvamento is not None
+                janela.label_status_salvamento is not None
                 and not janela.label_status_salvamento.isHidden()
             ), "Aviso de salvamento não está visível na UI"
 
@@ -331,103 +516,159 @@ def test_salvar_croqui_assincrono_nao_trava_ui(qtbot, tmp_path, criar_janela):
             assert lbl.x() == janela.width() - lbl.width() - 20
             assert lbl.y() == janela.height() - lbl.height() - 20
 
-            if hasattr(janela, "salvamento_finalizado"):
-                with qtbot.waitSignal(janela.salvamento_finalizado, timeout=1000):
-                    pass
-                timer.stop()
-                if mock_crit.called:
-                    print("ERRO CAPTURADO:", mock_crit.call_args)
-                assert event_loop_ran, "O Event Loop travou e o QTimer não rodou!"
-                qtbot.waitUntil(lambda: janela.label_status_salvamento.isHidden(), timeout=1000)
+            with qtbot.waitSignal(janela.salvamento_finalizado, timeout=5000):
+                pass
+        finally:
+            timer.stop()
+
+        assert dialogos_fake.erros == []
+        assert event_loop_ran, "O Event Loop travou e o QTimer não rodou!"
+        qtbot.waitUntil(lambda: janela.label_status_salvamento.isHidden(), timeout=1000)
 
 
 def test_salvar_croqui_sem_modificacao_database_nao_recarrega(qtbot, tmp_path, criar_janela):
     """Verifica que quando database_modificado=False, o editor não recarrega os dados."""
-    db_path = tmp_path / "temp_croqui"
-    db_path.mkdir()
-    mock_workspace = MagicMock()
-    mock_workspace.obter_caminho_database.return_value = db_path
-    mock_workspace.caminho_raiz.name = "temp_croqui"
-    mock_workspace.processar_renomeacao_e_compilacao.return_value = (db_path, [], False)
+    pasta_raiz = tmp_path / "temp_croqui_sem_recarga"
+    yaml_path = _criar_croqui_yaml_minimo(
+        pasta_raiz / "database", id_croqui="teste", nome="Nome Antes"
+    )
 
-    janela = criar_janela(workspace=mock_workspace)
-    janela.croqui_data = {"id": "teste"}
-    janela.croqui_model = MagicMock()
-    janela.croqui_model.extrair_arquivos_e_serializar.return_value = {"id": "teste"}
-    janela.pagina_dados = MagicMock()
-    janela.pagina_mapas = MagicMock()
-    janela.pagina_imagens = MagicMock()
+    def _alterar_yaml_no_disco(_ws, _novo_id, _id_atual, _storage):
+        yaml_path.write_text(
+            f"uid: {gerar_uid()}\nid: teste\nnome: Nome Alterado Externo\nultima_migracao: {obter_ultima_versao_migracao()}\n",
+            encoding="utf-8",
+        )
 
-    with (
-        patch.object(janela, "_recarregar_dados_apos_salvamento") as mock_recarregar,
-        patch.object(janela, "exibir_notificacao"),
-    ):
-        with qtbot.waitSignal(janela.salvamento_finalizado, timeout=2000):
-            janela.salvar_croqui()
+    workspace = _WorkspaceSalvamentoFake(
+        pasta_raiz,
+        id_atual="teste",
+        database_modificado=False,
+        ao_processar=_alterar_yaml_no_disco,
+    )
+    janela = criar_janela(workspace=workspace)
+    janela.acao_nav_dados.trigger()
+    editor_dados_antes = janela.pagina_dados.editor_dados
 
-        mock_recarregar.assert_not_called()
+    with qtbot.waitSignal(janela.salvamento_finalizado, timeout=5000):
+        janela.salvar_croqui()
+
+    assert janela.croqui_data["nome"] == "Nome Antes"
+    assert janela.pagina_dados.editor_dados is editor_dados_antes
 
 
 def test_salvar_croqui_com_modificacao_database_chama_recarregar(qtbot, tmp_path, criar_janela):
-    """Verifica que quando database_modificado=True, o editor dispara _recarregar_dados_apos_salvamento."""
-    db_path = tmp_path / "temp_croqui"
-    db_path.mkdir()
-    mock_workspace = MagicMock()
-    mock_workspace.obter_caminho_database.return_value = db_path
-    mock_workspace.caminho_raiz.name = "temp_croqui"
-    mock_workspace.processar_renomeacao_e_compilacao.return_value = (db_path, [], True)
+    """Verifica que quando database_modificado=True, o editor recarrega os dados do disco."""
+    pasta_raiz = tmp_path / "temp_croqui_com_recarga"
+    yaml_path = _criar_croqui_yaml_minimo(
+        pasta_raiz / "database", id_croqui="teste", nome="Nome Antes"
+    )
 
-    janela = criar_janela(workspace=mock_workspace)
-    janela.croqui_data = {"id": "teste"}
-    janela.croqui_model = MagicMock()
-    janela.croqui_model.extrair_arquivos_e_serializar.return_value = {"id": "teste"}
-    janela.pagina_dados = MagicMock()
-    janela.pagina_mapas = MagicMock()
-    janela.pagina_imagens = MagicMock()
+    def _atualizar_yaml_no_disco(_ws, _novo_id, _id_atual, _storage):
+        yaml_path.write_text(
+            f"uid: {gerar_uid()}\nid: teste\nnome: Nome Pos Compilacao\nultima_migracao: {obter_ultima_versao_migracao()}\n",
+            encoding="utf-8",
+        )
 
-    with (
-        patch.object(janela, "_recarregar_dados_apos_salvamento") as mock_recarregar,
-        patch.object(janela, "exibir_notificacao"),
-    ):
-        with qtbot.waitSignal(janela.salvamento_finalizado, timeout=2000):
-            janela.salvar_croqui()
+    workspace = _WorkspaceSalvamentoFake(
+        pasta_raiz,
+        id_atual="teste",
+        database_modificado=True,
+        ao_processar=_atualizar_yaml_no_disco,
+    )
+    janela = criar_janela(workspace=workspace)
+    janela.acao_nav_dados.trigger()
+    editor_dados_antes = janela.pagina_dados.editor_dados
 
-        mock_recarregar.assert_called_once()
+    with qtbot.waitSignal(janela.salvamento_finalizado, timeout=5000):
+        janela.salvar_croqui()
+
+    assert janela.croqui_data["nome"] == "Nome Pos Compilacao"
+    assert janela.pagina_dados.editor_dados is not editor_dados_antes
 
 
 def test_recarregar_dados_apos_salvamento_reconstroi_dados_e_restaura_selecao(
-    criar_janela, tmp_path
+    qtbot, criar_janela, tmp_path
 ):
-    """Verifica que _recarregar_dados_apos_salvamento recarrega arquivos e restaura a seleção ativa."""
-    db_path = tmp_path / "temp_croqui"
-    db_path.mkdir()
-    yaml_file = db_path / "croqui.yaml"
-    yaml_file.write_text("id: teste_recarga\nnome: Teste Recarga\n", encoding="utf-8")
-
-    mock_workspace = MagicMock()
-    mock_workspace.obter_caminho_database.return_value = db_path
-
-    janela = criar_janela(workspace=mock_workspace)
-    janela.croqui_data = {"id": "teste_recarga"}
-    janela.croqui_model = MagicMock()
-    janela.croqui_controller = MagicMock()
-    janela.pagina_dados = MagicMock()
-
-    editor_dados_mock = MagicMock()
-    editor_dados_mock.obter_caminho_no_selecionado.return_value = (
-        "node:croqui/expando:setores_ou_grupos/item:0"
+    """Verifica que recarregar dados após salvamento reconstrói o editor e restaura a seleção ativa."""
+    from editor.core.traducoes_croqui import (
+        EntradaTraducao,
+        SidecarTraducao,
+        calcular_hash_origem,
+        salvar_sidecar_traducao,
     )
-    janela.pagina_dados.editor_dados = editor_dados_mock
 
-    janela._recarregar_dados_apos_salvamento()
+    pasta_raiz = tmp_path / "temp_croqui_recarga_sel"
+    pasta_db = pasta_raiz / "database"
+    pasta_db.mkdir(parents=True)
+    setor_md = pasta_db / "setor_base.md"
+    setor_md.write_text("---\nnome: Setor Inicial\n---\nTexto inicial\n", encoding="utf-8")
+    uid_croqui = gerar_uid()
+    yaml_path = pasta_db / "croqui.yaml"
+    yaml_path.write_text(
+        f"uid: {uid_croqui}\n"
+        f"id: teste_recarga\n"
+        f"nome: Teste Recarga\n"
+        f"resumo: Resumo inicial\n"
+        f"ultima_migracao: {obter_ultima_versao_migracao()}\n"
+        f"setores_ou_grupos:\n"
+        f"  - setor:\n"
+        f"      caminho: setor_base.md\n",
+        encoding="utf-8",
+    )
 
-    janela.croqui_model.carregar_arquivos_externos.assert_called_once_with(db_path)
-    janela.pagina_dados.carregar_dados.assert_called_once_with(
-        janela.croqui_model, janela.croqui_controller
+    def _atualizar_arquivos_disco(_ws, _novo_id, _id_atual, _storage):
+        yaml_path.write_text(
+            f"uid: {uid_croqui}\n"
+            f"id: teste_recarga\n"
+            f"nome: Teste Recarga Atualizado\n"
+            f"resumo: Resumo inicial\n"
+            f"ultima_migracao: {obter_ultima_versao_migracao()}\n"
+            f"setores_ou_grupos:\n"
+            f"  - setor:\n"
+            f"      caminho: setor_base.md\n",
+            encoding="utf-8",
+        )
+        salvar_sidecar_traducao(
+            pasta_db / "i18n" / "en.yaml",
+            SidecarTraducao(
+                idioma="en",
+                entidades={
+                    uid_croqui: {
+                        "resumo": EntradaTraducao(
+                            texto="Reloaded summary",
+                            hash_origem=calcular_hash_origem("Resumo inicial"),
+                            origem="humano",
+                        )
+                    }
+                },
+            ),
+        )
+
+    workspace = _WorkspaceSalvamentoFake(
+        pasta_raiz,
+        id_atual="teste_recarga",
+        database_modificado=True,
+        ao_processar=_atualizar_arquivos_disco,
     )
-    editor_dados_mock.selecionar_por_caminho_no.assert_called_once_with(
-        "node:croqui/expando:setores_ou_grupos/item:0"
-    )
+    janela = criar_janela(workspace=workspace)
+    janela.acao_nav_dados.trigger()
+    editor_antes = janela.pagina_dados.editor_dados
+    assert editor_antes is not None
+
+    caminho_alvo = "node:root/node:Croqui/expando:setores_ou_grupos/item:0/node:setor"
+    editor_antes.selecionar_por_caminho_no(caminho_alvo)
+    selecao_antes = editor_antes.obter_caminho_no_selecionado()
+    assert selecao_antes is not None
+
+    with qtbot.waitSignal(janela.salvamento_finalizado, timeout=5000):
+        janela.salvar_croqui()
+
+    assert janela.pagina_dados.editor_dados is not editor_antes
+    assert janela.pagina_dados.editor_dados.obter_caminho_no_selecionado() == selecao_antes
+    assert janela.croqui_data["nome"] == "Teste Recarga Atualizado"
+    entrada_en = janela.croqui_model.obter_entrada_traducao_memoria("en", uid_croqui, "resumo")
+    assert entrada_en is not None
+    assert entrada_en.texto == "Reloaded summary"
 
 
 def test_janela_principal_tem_icone_configurado(janela_principal):
@@ -436,9 +677,6 @@ def test_janela_principal_tem_icone_configurado(janela_principal):
 
 
 def test_atalhos_teclado_desfazer_refazer(janela_principal):
-    from PySide6.QtCore import Qt
-    from PySide6.QtGui import QKeySequence
-
     janela = janela_principal
 
     # Verifica desfazer
@@ -459,508 +697,353 @@ def test_atalhos_teclado_desfazer_refazer(janela_principal):
 
 
 def test_salvar_croqui_remove_foco_do_widget_ativo(qtbot, tmp_path, criar_janela):
-    from PySide6.QtWidgets import QApplication, QLineEdit
+    pasta_raiz = tmp_path / "temp_croqui_foco"
+    _criar_croqui_yaml_minimo(pasta_raiz / "database", id_croqui="teste", nome="Teste Foco")
+    workspace = _WorkspaceSalvamentoFake(pasta_raiz, id_atual="teste")
 
-    db_path = tmp_path / "temp_croqui_db"
-    db_path.mkdir()
-    with patch.object(GerenciadorCroquiExperimental, "compilar_croqui"):
-        mock_workspace = MagicMock()
-        mock_workspace.obter_caminho_database.return_value = db_path
-        mock_workspace.processar_renomeacao_e_compilacao.return_value = (db_path, [])
-        janela = criar_janela(auth=MagicMock(), workspace=mock_workspace)
-        janela.croqui_data = {"id": "teste"}
+    with usar_dialogos_sistema_fake() as dialogos_fake:
+        janela = criar_janela(auth=GerenciadorSessaoFake(), workspace=workspace)
+        janela.show()
+        janela.activateWindow()
 
         edit = QLineEdit(janela)
+        edit.show()
+        edit.setFocus()
+        QApplication.processEvents()
+        assert QApplication.focusWidget() is edit
 
-        with (
-            patch.object(QApplication, "focusWidget", return_value=edit),
-            patch.object(edit, "clearFocus") as mock_clear,
-            patch("editor.views.dialogos_mensagem.QMessageBox.critical") as mock_crit,
-            patch.object(janela.pagina_imagens.editor, "salvar_alteracoes"),
-        ):
-            from PySide6.QtCore import QEventLoop, QTimer
-
-            loop = QEventLoop()
-            janela.salvamento_finalizado.connect(loop.quit)
+        with qtbot.waitSignal(janela.salvamento_finalizado, timeout=5000):
             janela.salvar_croqui()
-            QTimer.singleShot(5000, loop.quit)
-            loop.exec()
 
-        mock_clear.assert_called_once()
-
-
-from pathlib import Path
+        assert not edit.hasFocus()
+        assert dialogos_fake.erros == []
 
 
 def test_salvar_croqui_renomeia_pasta_se_id_alterado(qtbot, tmp_path, criar_janela):
-    # Setup de diretório simulando um croqui
     croquis_dir = tmp_path / "croquis_experimentais"
-    croquis_dir.mkdir()
     pasta_croqui = croquis_dir / "20260501_old_id"
-    pasta_croqui.mkdir()
-    (pasta_croqui / "database").mkdir()
+    pasta_db = pasta_croqui / "database"
+    pasta_imagens = pasta_db / "imagens"
+    pasta_imagens.mkdir(parents=True)
+    Image.new("RGB", (40, 40), color=(20, 80, 140)).save(pasta_imagens / "mapa.webp", format="WEBP")
+    _criar_croqui_yaml_minimo(pasta_db, id_croqui="old_id", nome="Croqui Renomeavel")
 
-    with open(pasta_croqui / "database" / "croqui.yaml", "w", encoding="utf-8") as f:
-        f.write("id: old_id\n")
+    nova_pasta = croquis_dir / "20260501_new_id"
+    nova_db = nova_pasta / "database"
 
-    # Mocks para não chamar métodos pesados/reais do UI e Worker
-    with (
-        patch("editor.views.dialogos_mensagem.QMessageBox.information"),
-        patch("editor.legacy_views.area_principal.NotificacaoToast"),
-    ):
-        nova_pasta = croquis_dir / "20260501_new_id"
-        mock_workspace = MagicMock()
-        mock_workspace.caminho_raiz = pasta_croqui
-        mock_workspace.obter_caminho_database.return_value = pasta_croqui / "database"
-        mock_workspace.processar_renomeacao_e_compilacao.return_value = (nova_pasta, [])
+    def _simular_rename(ws: _WorkspaceSalvamentoFake, novo_id: str, _id_atual: str, _storage: Any):
+        if novo_id == "new_id" and not nova_pasta.exists():
+            pasta_croqui.rename(nova_pasta)
+            ws.caminho_raiz = nova_pasta
+            ws._pasta_db = nova_db
 
-        janela = criar_janela(workspace=mock_workspace)
+    # id_atual=None exercita o fallback de derivação a partir do nome da pasta (20260501_old_id -> old_id)
+    workspace = _WorkspaceSalvamentoFake(
+        pasta_croqui,
+        id_atual=None,
+        ao_processar=_simular_rename,
+    )
 
-        # Simular a extração que retornaria o novo ID alterado na UI
-        janela.croqui_model = MagicMock()
-        janela.croqui_model.extrair_arquivos_e_serializar.return_value = {"id": "new_id"}
+    with usar_dialogos_sistema_fake() as dialogos_fake:
+        janela = criar_janela(workspace=workspace)
+        janela.acao_nav_imagens.trigger()
+        janela.acao_nav_mapas.trigger()
 
-        # Simular editores de imagem e mapa
-        janela.pagina_mapas.editor = MagicMock()
-        janela.pagina_imagens.editor = MagicMock()
-        janela.pagina_mapas.carregar_mapas = MagicMock()
-        janela.pagina_imagens.carregar_imagens = MagicMock()
-        janela.croqui_model.carregar_arquivos_externos = MagicMock()
+        janela.croqui_controller.alterar_campo(
+            janela.croqui_model.obter_croqui_readonly(),
+            campo_nome="id",
+            valor_novo="new_id",
+        )
 
-        with patch("editor.views.dialogos_mensagem.QMessageBox.critical") as mock_crit:
-            # Executar a ação alvo
-            from PySide6.QtCore import QEventLoop, QTimer
-
-            loop = QEventLoop()
-            janela.salvamento_finalizado.connect(loop.quit)
+        with qtbot.waitSignal(janela.salvamento_finalizado, timeout=5000):
             janela.salvar_croqui()
-            QTimer.singleShot(5000, loop.quit)
-            loop.exec()
 
-            # Se chamou error dialog, printar o erro
-            if mock_crit.called:
-                print("ERRO:", mock_crit.call_args)
-            assert not mock_crit.called
-
-        # Verificações
-        mock_workspace.processar_renomeacao_e_compilacao.assert_called_once_with(
-            "new_id", "old_id", janela.storage
-        )
-
-        # Garantir que salvou as edições (para a pasta antes do reload)
-        janela.pagina_imagens.editor.salvar_alteracoes.assert_called_once()
-
-        # Garantir que os subeditores receberam a recarga do path com o novo diretório
-        janela.pagina_mapas.carregar_mapas.assert_called_once_with(
-            janela.croqui_model, janela.historico, pasta_croqui / "database"
-        )
-        janela.pagina_imagens.carregar_imagens.assert_called_once_with(pasta_croqui / "database")
+        assert dialogos_fake.erros == []
+        assert workspace.chamadas_processar == [("new_id", "old_id", janela.storage)]
+        assert Path(janela.pagina_imagens.editor.folder_path) == nova_db
+        assert janela.pagina_mapas.editor.mapas_controller.caminho_db == nova_db
 
 
-def test_pagina_mapas_recebe_model_e_controller(qtbot):
-    from unittest.mock import MagicMock
-
-    from editor.legacy_views.area_principal import PaginaMapas
-
+def test_pagina_mapas_recebe_model_e_controller(qtbot, tmp_path):
     pagina = PaginaMapas()
     qtbot.addWidget(pagina)
 
-    # Mocks
-    model_mock = MagicMock()
-    controller_mock = MagicMock()
+    model1 = CroquiModel(croqui_pb2.Croqui(nome="Croqui 1"))
+    model2 = CroquiModel(croqui_pb2.Croqui(nome="Croqui 2"))
+    historico = GerenciadorHistorico()
 
-    # Mock do editor interno para verificar se recebe os argumentos corretos
-    pagina.editor = MagicMock()
+    editor = pagina.garantir_editor_criado()
+    pagina.carregar_mapas(model1, historico, caminho_db=tmp_path)
 
-    # Executa o metodo
-    # Como carregar_mapas instancia um MapasController internamente,
-    # devemos mockar a classe MapasController do module editor.controllers.mapas_controller
-    with patch("editor.controllers.mapas_controller.MapasController") as MockControllerClass:
-        pagina.carregar_mapas(model_mock, controller_mock)
+    assert isinstance(editor.mapas_controller, MapasController)
+    assert editor.croqui_model is model1
+    assert editor.mapas_controller.caminho_db == tmp_path
+    assert editor.painel_referencias.mapas_controller is editor.mapas_controller
 
-        # Verifica se o MapasController foi instanciado
-        MockControllerClass.assert_called_once_with(model_mock, controller_mock)
-
-        # E se o editor recebeu o controller criado
-        assert pagina.editor.mapas_controller == MockControllerClass.return_value
-        pagina.editor.configurar_lista_mapas.assert_called_once()
+    # Troca para um segundo modelo (exercita desconexão limpa do sinal imagem_alterada anterior)
+    pagina.carregar_mapas(model2, historico, caminho_db=tmp_path)
+    assert editor.croqui_model is model2
 
 
 def test_salvar_croqui_repassa_erros_ao_controller(qtbot, tmp_path, criar_janela):
-    from unittest.mock import MagicMock, patch
-
-    db_path = tmp_path / "temp_croqui_db"
-    db_path.mkdir()
-    mock_workspace = MagicMock()
-    mock_workspace.obter_caminho_database.return_value = db_path
-    mock_workspace.processar_renomeacao_e_compilacao.return_value = (
-        db_path,
-        ["Erro no mapa"],
+    pasta_raiz = tmp_path / "temp_croqui_erros"
+    _criar_croqui_yaml_minimo(pasta_raiz / "database", id_croqui="teste", nome="Teste Erros")
+    workspace = _WorkspaceSalvamentoFake(
+        pasta_raiz,
+        id_atual="teste",
+        erros_compilacao=["Erro no mapa"],
     )
 
-    janela = criar_janela(auth=MagicMock(), workspace=mock_workspace)
-
-    janela.croqui_data = {"id": "teste"}
-    janela.croqui_model = MagicMock()
-    janela.croqui_model.extrair_arquivos_e_serializar.return_value = {"id": "teste"}
-    janela.pagina_dados = MagicMock()
-    janela.pagina_mapas = MagicMock()
-    janela.pagina_imagens = MagicMock()
-
-    with (
-        patch.object(janela, "exibir_notificacao") as mock_notif,
-        patch.object(janela.compilacao_controller, "processar_resultado") as mock_processar,
-    ):
-        from PySide6.QtCore import QEventLoop, QTimer
-
-        loop = QEventLoop()
-        janela.salvamento_finalizado.connect(loop.quit)
+    janela = criar_janela(auth=GerenciadorSessaoFake(), workspace=workspace)
+    with qtbot.waitSignal(janela.salvamento_finalizado, timeout=5000):
         janela.salvar_croqui()
-        QTimer.singleShot(5000, loop.quit)
-        loop.exec()
 
-        # Verifica se os erros foram passados pro controlador
-        mock_processar.assert_called_once_with(["Erro no mapa"])
-
-        # Verifica que a notificação toast foi chamada informando avisos
-        mock_notif.assert_called_once_with("Croqui salvo com avisos de compilação.")
+    assert janela.compilacao_log.obter_logs() == ["Erro no mapa"]
+    assert "Croqui salvo com avisos de compilação." in _obter_mensagens_toast(janela)
 
 
-@patch("editor.legacy_views.area_principal.JanelaPrincipal.carregar_croqui")
-def test_botao_abrir_habilitado_em_modo_normal(mock_carregar, qtbot, criar_janela):
-    workspace_mock = MagicMock()
-    workspace_mock.can_publish_pr.return_value = True
-
-    janela = criar_janela(workspace=workspace_mock)
+def test_botao_abrir_habilitado_em_modo_normal(qtbot, tmp_path, criar_janela):
+    pasta_raiz = tmp_path / "exp_normal"
+    _criar_croqui_yaml_minimo(pasta_raiz / "database", id_croqui="normal", nome="Normal")
+    janela = criar_janela(workspace=ExperimentalWorkspace(pasta_raiz))
     assert janela.acao_abrir.isEnabled()
 
 
-@patch("editor.legacy_views.area_principal.JanelaPrincipal.carregar_croqui")
-def test_botao_abrir_desabilitado_em_modo_local(mock_carregar, qtbot, criar_janela):
-    workspace_mock = MagicMock()
-    workspace_mock.can_publish_pr.return_value = False
-
-    janela = criar_janela(workspace=workspace_mock)
+def test_botao_abrir_desabilitado_em_modo_local(qtbot, tmp_path, criar_janela):
+    pasta_local = tmp_path / "database" / "local_croqui"
+    _criar_croqui_yaml_minimo(pasta_local, id_croqui="local_croqui", nome="Local")
+    janela = criar_janela(workspace=LocalRepoWorkspace(pasta_local))
     assert not janela.acao_abrir.isEnabled()
 
 
-@patch("editor.legacy_views.area_principal.JanelaPrincipal.carregar_croqui")
-def test_atualizar_titulo_mantem_workspace_tag(mock_carregar, qtbot):
-    workspace_mock = MagicMock()
-    workspace_mock.obter_tag_titulo.return_value = "[Local Mode]"
-
-    janela = JanelaPrincipal(workspace=workspace_mock)
-    qtbot.addWidget(janela)
-
-    janela.croqui_data = {"nome": "Croqui Teste"}
-    janela.historico.obter_pilha().isClean = MagicMock(return_value=True)
+def test_atualizar_titulo_mantem_workspace_tag(qtbot, tmp_path, criar_janela):
+    pasta_local = tmp_path / "database" / "croqui_tag"
+    _criar_croqui_yaml_minimo(pasta_local, id_croqui="croqui_tag", nome="Croqui Teste")
+    janela = criar_janela(workspace=LocalRepoWorkspace(pasta_local))
 
     janela.atualizar_titulo()
     assert "Editor Aresta" in janela.windowTitle()
     assert "[Local Mode]" in janela.windowTitle()
     assert "Croqui Teste" in janela.windowTitle()
-    janela.close()
+    assert not janela.windowTitle().endswith(" *")
 
 
-@patch("editor.legacy_views.area_principal.JanelaPrincipal.carregar_croqui")
-def test_atualizar_titulo_dirty_state(mock_carregar, qtbot):
-    workspace_mock = MagicMock()
-    workspace_mock.obter_tag_titulo.return_value = "[Local Mode]"
+def test_atualizar_titulo_dirty_state(qtbot, tmp_path, criar_janela):
+    pasta_local = tmp_path / "database" / "croqui_dirty"
+    _criar_croqui_yaml_minimo(pasta_local, id_croqui="croqui_dirty", nome="Croqui Teste")
+    janela = criar_janela(workspace=LocalRepoWorkspace(pasta_local))
 
-    janela = JanelaPrincipal(workspace=workspace_mock)
-    qtbot.addWidget(janela)
-
-    janela.croqui_data = {"nome": "Croqui Teste"}
-    janela.historico.obter_pilha().isClean = MagicMock(return_value=False)
-
-    janela.atualizar_titulo()
+    janela.croqui_controller.alterar_campo(
+        janela.croqui_model.obter_croqui_readonly(), "cidade", "Belo Horizonte"
+    )
     assert "Editor Aresta" in janela.windowTitle()
     assert "[Local Mode]" in janela.windowTitle()
     assert "Croqui Teste *" in janela.windowTitle()
 
-    # Restaura para limpo para não abrir prompt de confirmação ao fechar
-    janela.historico.obter_pilha().isClean.return_value = True
-    janela.close()
 
-
-@patch("editor.legacy_views.area_principal.JanelaPrincipal.carregar_croqui")
-def test_cancelar_fechamento_nao_deleta_undo_stack(mock_carregar, qtbot):
-    from unittest.mock import MagicMock
-
-    from PySide6.QtGui import QCloseEvent, QUndoCommand
-    from PySide6.QtWidgets import QMessageBox
-
-    workspace_mock = MagicMock()
-    janela = JanelaPrincipal(workspace=workspace_mock)
-    qtbot.addWidget(janela)
+def test_cancelar_fechamento_nao_deleta_undo_stack(qtbot, tmp_path, criar_janela):
+    pasta_raiz = tmp_path / "croqui_cancelar_fechamento"
+    _criar_croqui_yaml_minimo(pasta_raiz / "database", id_croqui="cancelar", nome="Cancelar")
+    janela = criar_janela(workspace=ExperimentalWorkspace(pasta_raiz))
 
     # Suja o histórico para forçar a verificação no closeEvent
-    cmd = QUndoCommand()
-    janela.historico.obter_pilha().push(cmd)
+    janela.historico.obter_pilha().push(_ComandoSimplesTeste())
 
-    # Chama o closeEvent simulando o usuário clicando em "Cancel" no alerta
-    with patch(
-        "editor.views.dialogos_mensagem.QMessageBox.question",
-        return_value=QMessageBox.StandardButton.Cancel,
-    ):
-        event = MagicMock(spec=QCloseEvent)
+    with usar_dialogos_sistema_fake() as dialogos_fake:
+        dialogos_fake.enfileirar_confirmacao(BotaoPadrao.Cancel)
+        event = QCloseEvent()
         janela.closeEvent(event)
 
-        event.ignore.assert_called_once()
+        assert not event.isAccepted()
+        assert len(dialogos_fake.confirmacoes) == 1
 
-    # Agora testa se o QUndoStack ainda está vivo e não explode com RuntimeError
-    try:
-        janela.historico.obter_pilha().isClean()
-    except RuntimeError:
-        import pytest
-
-        pytest.fail("O QUndoStack foi indevidamente deletado após cancelar o fechamento!")
-
-    # Limpa o estado e fecha a janela corretamente
-    janela.historico.limpar()
-    janela.close()
+    # O QUndoStack deve permanecer íntegro e operacional após cancelar o fechamento
+    assert janela.historico.obter_pilha().isClean() is False
 
 
-from unittest.mock import patch
+def _criar_pasta_croqui_mapas_completo(tmp_path: Path, nome_pasta: str) -> Path:
+    pasta_raiz = tmp_path / nome_pasta
+    pasta_db = pasta_raiz / "database"
+    pasta_img = pasta_db / "imagens"
+    pasta_img.mkdir(parents=True)
+    nomes_imgs = [
+        "mapa_geral_croqui.webp",
+        "mapa_setor_croqui.webp",
+        "mapa_boulder_raro.webp",
+        "mapa_grupo.webp",
+        "mapa_sub.webp",
+        "mapa_esc_sub.webp",
+    ]
+    for nome_img in nomes_imgs:
+        Image.new("RGB", (100, 100), color=(30, 90, 150)).save(pasta_img / nome_img, format="WEBP")
 
-
-@patch("editor.legacy_views.area_principal.JanelaPrincipal.carregar_croqui")
-def test_area_principal_regex_mapas_gerais(mock_carregar, qtbot):
-    from unittest.mock import MagicMock
-
-    from editor.legacy_views.area_principal import JanelaPrincipal
-
-    workspace_mock = MagicMock()
-    workspace_mock.can_publish_pr.return_value = True
-
-    janela = JanelaPrincipal(workspace=workspace_mock)
-    qtbot.addWidget(janela)
-
-    janela.pagina_mapas = MagicMock()
-    janela.pagina_mapas.editor = MagicMock()
-
-    janela._on_foco_requisitado("page:mapas/mapas_gerais/conteudo/mapas/expando:mapas/item:0")
-
-    janela.pagina_mapas.editor.selecionar_mapa_por_indices.assert_called_with(-1, 0, -1)
-
-    janela.close()
-
-
-@patch("editor.legacy_views.area_principal.JanelaPrincipal.carregar_croqui")
-def test_area_principal_foco_mapa_escalada_setor(mock_carregar, qtbot):
-    """[TDD] Verifica se foco em mapa de escalada em setor repassa e_idx e tipo corretamente."""
-    from unittest.mock import MagicMock
-
-    from editor.legacy_views.area_principal import JanelaPrincipal
-
-    workspace_mock = MagicMock()
-    workspace_mock.can_publish_pr.return_value = True
-
-    janela = JanelaPrincipal(workspace=workspace_mock)
-    qtbot.addWidget(janela)
-
-    janela.pagina_mapas = MagicMock()
-    janela.pagina_mapas.editor = MagicMock()
-
-    uri = "page:mapas/node:Croqui/expando:setores_ou_grupos/item:1/node:setor/expando:escaladas/item:2/expando:mapas/item:0"
-    janela._on_foco_requisitado(uri)
-
-    janela.pagina_mapas.editor.selecionar_mapa_por_indices.assert_called_with(
-        1, 0, -1, e_idx=2, tipo="escalada_setor"
+    extra = (
+        "mapas_gerais:\n"
+        "  conteudo:\n"
+        "    mapas:\n"
+        "      - caminho_imagem_mapa: imagens/mapa_geral_croqui.webp\n"
+        "        largura_mapa: 100\n"
+        "        altura_mapa: 100\n"
+        "setores_ou_grupos:\n"
+        "  - setor:\n"
+        "      conteudo:\n"
+        "        nome: Setor Zero\n"
+        "        mapas:\n"
+        "          - caminho_imagem_mapa: imagens/mapa_setor_croqui.webp\n"
+        "            largura_mapa: 100\n"
+        "            altura_mapa: 100\n"
+        "        escaladas:\n"
+        "          - uid: esc_set_0\n"
+        "            boulder:\n"
+        "              nome: Boulder Raro\n"
+        "            mapas:\n"
+        "              - caminho_imagem_mapa: imagens/mapa_boulder_raro.webp\n"
+        "                largura_mapa: 100\n"
+        "                altura_mapa: 100\n"
+        "  - grupo:\n"
+        "      conteudo:\n"
+        "        nome: Grupo Um\n"
+        "        mapas:\n"
+        "          - caminho_imagem_mapa: imagens/mapa_grupo.webp\n"
+        "            largura_mapa: 100\n"
+        "            altura_mapa: 100\n"
+        "        setores:\n"
+        "          - conteudo:\n"
+        "              nome: Subsetor Zero\n"
+        "              mapas:\n"
+        "                - caminho_imagem_mapa: imagens/mapa_sub.webp\n"
+        "                  largura_mapa: 100\n"
+        "                  altura_mapa: 100\n"
+        "              escaladas:\n"
+        "                - uid: esc_sub_0\n"
+        "                  via_esportiva:\n"
+        "                    nome: Via Sub\n"
+        "                  mapas:\n"
+        "                    - caminho_imagem_mapa: imagens/mapa_esc_sub.webp\n"
+        "                      largura_mapa: 100\n"
+        "                      altura_mapa: 100\n"
     )
-    janela.close()
+    _criar_croqui_yaml_minimo(pasta_db, id_croqui=nome_pasta, nome="Croqui Mapas", extra_yaml=extra)
+    return pasta_raiz
 
 
-@patch("editor.legacy_views.area_principal.JanelaPrincipal.carregar_croqui")
-def test_area_principal_foco_mapa_escalada_subsetor(mock_carregar, qtbot):
-    """[TDD] Verifica se foco em mapa de escalada em sub-setor de grupo repassa e_idx, s_idx e tipo."""
-    from unittest.mock import MagicMock
+def test_area_principal_regex_mapas_gerais(qtbot, tmp_path, criar_janela):
+    pasta_raiz = _criar_pasta_croqui_mapas_completo(tmp_path, "foco_mapas_gerais")
+    janela = criar_janela(workspace=ExperimentalWorkspace(pasta_raiz))
 
-    from editor.legacy_views.area_principal import JanelaPrincipal
-
-    workspace_mock = MagicMock()
-    workspace_mock.can_publish_pr.return_value = True
-
-    janela = JanelaPrincipal(workspace=workspace_mock)
-    qtbot.addWidget(janela)
-
-    janela.pagina_mapas = MagicMock()
-    janela.pagina_mapas.editor = MagicMock()
-
-    uri = "page:mapas/node:Croqui/expando:setores_ou_grupos/item:1/expando:setores/item:2/node:setor/expando:escaladas/item:3/expando:mapas/item:0"
-    janela._on_foco_requisitado(uri)
-
-    janela.pagina_mapas.editor.selecionar_mapa_por_indices.assert_called_with(
-        1, 0, 2, e_idx=3, tipo="escalada_subsetor"
+    janela.croqui_model.notificar_foco_requisitado(
+        "page:mapas/mapas_gerais/conteudo/mapas/expando:mapas/item:0"
     )
-    janela.close()
+    assert janela.stack.currentIndex() == 3
+    assert (
+        janela.pagina_mapas.editor.msg_mapa_proxy.caminho_imagem_mapa
+        == "imagens/mapa_geral_croqui.webp"
+    )
 
 
-@patch("editor.legacy_views.area_principal.JanelaPrincipal.carregar_croqui")
-def test_area_principal_foco_arquivo_mapa_escalada(mock_carregar, qtbot):
+def test_area_principal_foco_mapa_escalada_setor(qtbot, tmp_path, criar_janela):
+    """[TDD] Verifica se foco em mapa de escalada em setor seleciona o mapa correto."""
+    pasta_raiz = _criar_pasta_croqui_mapas_completo(tmp_path, "foco_esc_setor")
+    janela = criar_janela(workspace=ExperimentalWorkspace(pasta_raiz))
+
+    uri = "page:mapas/node:Croqui/expando:setores_ou_grupos/item:0/node:setor/expando:escaladas/item:0/expando:mapas/item:0"
+    janela.croqui_model.notificar_foco_requisitado(uri)
+    assert janela.stack.currentIndex() == 3
+    assert (
+        janela.pagina_mapas.editor.msg_mapa_proxy.caminho_imagem_mapa
+        == "imagens/mapa_boulder_raro.webp"
+    )
+
+
+def test_area_principal_foco_mapa_escalada_subsetor(qtbot, tmp_path, criar_janela):
+    """[TDD] Verifica se foco em mapa de escalada em sub-setor de grupo seleciona o mapa correto."""
+    pasta_raiz = _criar_pasta_croqui_mapas_completo(tmp_path, "foco_esc_subsetor")
+    janela = criar_janela(workspace=ExperimentalWorkspace(pasta_raiz))
+
+    uri = "page:mapas/node:Croqui/expando:setores_ou_grupos/item:1/expando:setores/item:0/node:setor/expando:escaladas/item:0/expando:mapas/item:0"
+    janela.croqui_model.notificar_foco_requisitado(uri)
+    assert janela.stack.currentIndex() == 3
+    assert (
+        janela.pagina_mapas.editor.msg_mapa_proxy.caminho_imagem_mapa == "imagens/mapa_esc_sub.webp"
+    )
+
+
+def test_area_principal_foco_arquivo_mapa_escalada(qtbot, tmp_path, criar_janela):
     """[TDD] Verifica se busca por ctx.arquivo_mapa encontra mapas de escalada."""
-    from unittest.mock import MagicMock
+    pasta_raiz = _criar_pasta_croqui_mapas_completo(tmp_path, "foco_arq_escalada")
+    janela = criar_janela(workspace=ExperimentalWorkspace(pasta_raiz))
 
-    from aresta_api.proto.generated import croqui_pb2
-    from editor.legacy_views.area_principal import JanelaPrincipal
-    from editor.models.readonly_proxy import ReadOnlyProxy
-
-    workspace_mock = MagicMock()
-    workspace_mock.can_publish_pr.return_value = True
-
-    janela = JanelaPrincipal(workspace=workspace_mock)
-    qtbot.addWidget(janela)
-
-    croqui = croqui_pb2.Croqui()
-    sg = croqui.setores_ou_grupos.add()
-    sg.setor.conteudo.nome = "Setor"
-    esc = sg.setor.conteudo.escaladas.add()
-    mapa = esc.mapas.add()
-    mapa.caminho_imagem_mapa = "imagens/mapa_boulder_raro.webp"
-
-    janela.croqui_model = MagicMock()
-    janela.croqui_model.obter_croqui_readonly.return_value = ReadOnlyProxy(croqui)
-
-    janela.pagina_mapas = MagicMock()
-    janela.pagina_mapas.editor = MagicMock()
-
-    janela._on_foco_requisitado("page:mapas/file:mapa_boulder_raro.webp")
-
-    janela.pagina_mapas.editor.selecionar_mapa_por_indices.assert_called_with(
-        0, 0, e_idx=0, tipo="escalada_setor"
+    janela.croqui_model.notificar_foco_requisitado("page:mapas/file:mapa_boulder_raro.webp")
+    assert janela.stack.currentIndex() == 3
+    assert (
+        janela.pagina_mapas.editor.msg_mapa_proxy.caminho_imagem_mapa
+        == "imagens/mapa_boulder_raro.webp"
     )
-    janela.close()
 
 
-@patch("editor.legacy_views.area_principal.JanelaPrincipal.carregar_croqui")
-def test_area_principal_foco_arquivo_mapa_grupo_e_subsetores(mock_carregar, qtbot):
+def test_area_principal_foco_arquivo_mapa_grupo_e_subsetores(qtbot, tmp_path, criar_janela):
     """[TDD] Verifica se busca por ctx.arquivo_mapa encontra mapas em grupo, subsetores e escaladas de subsetor."""
-    from unittest.mock import MagicMock
-
-    from aresta_api.proto.generated import croqui_pb2
-    from editor.legacy_views.area_principal import JanelaPrincipal
-    from editor.models.readonly_proxy import ReadOnlyProxy
-
-    workspace_mock = MagicMock()
-    workspace_mock.can_publish_pr.return_value = True
-
-    janela = JanelaPrincipal(workspace=workspace_mock)
-    qtbot.addWidget(janela)
-
-    croqui = croqui_pb2.Croqui()
-    sg = croqui.setores_ou_grupos.add()
-    grupo = sg.grupo
-    mapa_grp = grupo.conteudo.mapas.add()
-    mapa_grp.caminho_imagem_mapa = "imagens/mapa_grupo.webp"
-
-    sub = grupo.conteudo.setores.add()
-    mapa_sub = sub.conteudo.mapas.add()
-    mapa_sub.caminho_imagem_mapa = "imagens/mapa_sub.webp"
-
-    esc = sub.conteudo.escaladas.add()
-    mapa_esc_sub = esc.mapas.add()
-    mapa_esc_sub.caminho_imagem_mapa = "imagens/mapa_esc_sub.webp"
-
-    janela.croqui_model = MagicMock()
-    janela.croqui_model.obter_croqui_readonly.return_value = ReadOnlyProxy(croqui)
-
-    janela.pagina_mapas = MagicMock()
-    janela.pagina_mapas.editor = MagicMock()
+    pasta_raiz = _criar_pasta_croqui_mapas_completo(tmp_path, "foco_arq_grupo")
+    janela = criar_janela(workspace=ExperimentalWorkspace(pasta_raiz))
 
     # 1. Mapa do grupo
-    janela._on_foco_requisitado("page:mapas/file:mapa_grupo.webp")
-    janela.pagina_mapas.editor.selecionar_mapa_por_indices.assert_called_with(0, 0)
-
-    # 2. Mapa do subsetor
-    janela._on_foco_requisitado("page:mapas/file:mapa_sub.webp")
-    janela.pagina_mapas.editor.selecionar_mapa_por_indices.assert_called_with(0, 0, s_idx=0)
-
-    # 3. Mapa de escalada no subsetor
-    janela._on_foco_requisitado("page:mapas/file:mapa_esc_sub.webp")
-    janela.pagina_mapas.editor.selecionar_mapa_por_indices.assert_called_with(
-        0, 0, s_idx=0, e_idx=0, tipo="escalada_subsetor"
+    janela.croqui_model.notificar_foco_requisitado("page:mapas/file:mapa_grupo.webp")
+    assert (
+        janela.pagina_mapas.editor.msg_mapa_proxy.caminho_imagem_mapa == "imagens/mapa_grupo.webp"
     )
 
-    janela.close()
+    # 2. Mapa do subsetor
+    janela.croqui_model.notificar_foco_requisitado("page:mapas/file:mapa_sub.webp")
+    assert janela.pagina_mapas.editor.msg_mapa_proxy.caminho_imagem_mapa == "imagens/mapa_sub.webp"
+
+    # 3. Mapa de escalada no subsetor
+    janela.croqui_model.notificar_foco_requisitado("page:mapas/file:mapa_esc_sub.webp")
+    assert (
+        janela.pagina_mapas.editor.msg_mapa_proxy.caminho_imagem_mapa == "imagens/mapa_esc_sub.webp"
+    )
 
 
-@patch("editor.legacy_views.area_principal.JanelaPrincipal.carregar_croqui")
-def test_area_principal_foco_caminho_arvore_setor_e_subsetor(mock_carregar, qtbot):
+def test_area_principal_foco_caminho_arvore_setor_e_subsetor(qtbot, tmp_path, criar_janela):
     """[TDD] Verifica foco via caminho_local_arvore para setor e subsetor."""
-    from unittest.mock import MagicMock
-
-    from editor.legacy_views.area_principal import JanelaPrincipal
-
-    workspace_mock = MagicMock()
-    workspace_mock.can_publish_pr.return_value = True
-
-    janela = JanelaPrincipal(workspace=workspace_mock)
-    qtbot.addWidget(janela)
-
-    janela.pagina_mapas = MagicMock()
-    janela.pagina_mapas.editor = MagicMock()
+    pasta_raiz = _criar_pasta_croqui_mapas_completo(tmp_path, "foco_arvore_set_sub")
+    janela = criar_janela(workspace=ExperimentalWorkspace(pasta_raiz))
 
     # Sub-setor
-    uri_sub = "page:mapas/node:Croqui/expando:setores_ou_grupos/item:1/expando:setores/item:2/expando:mapas/item:0"
-    janela._on_foco_requisitado(uri_sub)
-    janela.pagina_mapas.editor.selecionar_mapa_por_indices.assert_called_with(1, 0, 2)
+    uri_sub = "page:mapas/node:Croqui/expando:setores_ou_grupos/item:1/expando:setores/item:0/expando:mapas/item:0"
+    janela.croqui_model.notificar_foco_requisitado(uri_sub)
+    assert janela.pagina_mapas.editor.msg_mapa_proxy.caminho_imagem_mapa == "imagens/mapa_sub.webp"
 
     # Setor
-    uri_set = "page:mapas/node:Croqui/expando:setores_ou_grupos/item:1/expando:mapas/item:0"
-    janela._on_foco_requisitado(uri_set)
-    janela.pagina_mapas.editor.selecionar_mapa_por_indices.assert_called_with(1, 0, -1)
+    uri_set = "page:mapas/node:Croqui/expando:setores_ou_grupos/item:0/expando:mapas/item:0"
+    janela.croqui_model.notificar_foco_requisitado(uri_set)
+    assert (
+        janela.pagina_mapas.editor.msg_mapa_proxy.caminho_imagem_mapa
+        == "imagens/mapa_setor_croqui.webp"
+    )
 
-    janela.close()
 
-
-@patch("editor.legacy_views.area_principal.JanelaPrincipal.carregar_croqui")
-def test_area_principal_foco_arquivo_mapa_geral_e_setor(mock_carregar, qtbot):
+def test_area_principal_foco_arquivo_mapa_geral_e_setor(qtbot, tmp_path, criar_janela):
     """[TDD] Verifica busca por ctx.arquivo_mapa em mapas gerais do croqui e mapas de setor."""
-    from unittest.mock import MagicMock
-
-    from aresta_api.proto.generated import croqui_pb2
-    from editor.legacy_views.area_principal import JanelaPrincipal
-    from editor.models.readonly_proxy import ReadOnlyProxy
-
-    workspace_mock = MagicMock()
-    workspace_mock.can_publish_pr.return_value = True
-
-    janela = JanelaPrincipal(workspace=workspace_mock)
-    qtbot.addWidget(janela)
-
-    croqui = croqui_pb2.Croqui()
-    mg = croqui.mapas_gerais.conteudo.mapas.add()
-    mg.caminho_imagem_mapa = "imagens/mapa_geral_croqui.webp"
-
-    sg = croqui.setores_ou_grupos.add()
-    mapa_setor = sg.setor.conteudo.mapas.add()
-    mapa_setor.caminho_imagem_mapa = "imagens/mapa_setor_croqui.webp"
-
-    janela.croqui_model = MagicMock()
-    janela.croqui_model.obter_croqui_readonly.return_value = ReadOnlyProxy(croqui)
-
-    janela.pagina_mapas = MagicMock()
-    janela.pagina_mapas.editor = MagicMock()
+    pasta_raiz = _criar_pasta_croqui_mapas_completo(tmp_path, "foco_arq_geral_setor")
+    janela = criar_janela(workspace=ExperimentalWorkspace(pasta_raiz))
 
     # 1. Mapa Geral
-    janela._on_foco_requisitado("page:mapas/file:mapa_geral_croqui.webp")
-    janela.pagina_mapas.editor.selecionar_mapa_por_indices.assert_called_with(-1, 0)
+    janela.croqui_model.notificar_foco_requisitado("page:mapas/file:mapa_geral_croqui.webp")
+    assert (
+        janela.pagina_mapas.editor.msg_mapa_proxy.caminho_imagem_mapa
+        == "imagens/mapa_geral_croqui.webp"
+    )
 
     # 2. Mapa de Setor
-    janela._on_foco_requisitado("page:mapas/file:mapa_setor_croqui.webp")
-    janela.pagina_mapas.editor.selecionar_mapa_por_indices.assert_called_with(0, 0)
+    janela.croqui_model.notificar_foco_requisitado("page:mapas/file:mapa_setor_croqui.webp")
+    assert (
+        janela.pagina_mapas.editor.msg_mapa_proxy.caminho_imagem_mapa
+        == "imagens/mapa_setor_croqui.webp"
+    )
 
-    janela.close()
 
-
-@patch("editor.legacy_views.area_principal.JanelaPrincipal.carregar_croqui")
-def test_area_principal_foco_editor_fallback_set_mapa_atual(mock_carregar, qtbot):
+def test_area_principal_foco_editor_fallback_set_mapa_atual(qtbot, tmp_path, criar_janela):
     """[TDD] Verifica fallback para editor.set_mapa_atual quando editor não possui selecionar_mapa_por_indices."""
-    from unittest.mock import MagicMock
-
-    from aresta_api.proto.generated import croqui_pb2
-    from editor.legacy_views.area_principal import JanelaPrincipal
-    from editor.models.readonly_proxy import ReadOnlyProxy
 
     class EditorDummy:
         def __init__(self):
@@ -969,233 +1052,200 @@ def test_area_principal_foco_editor_fallback_set_mapa_atual(mock_carregar, qtbot
         def set_mapa_atual(self, mapa, *args, **kwargs):
             self.chamadas.append((mapa, args, kwargs))
 
-    workspace_mock = MagicMock()
-    workspace_mock.can_publish_pr.return_value = True
-
-    janela = JanelaPrincipal(workspace=workspace_mock)
-    qtbot.addWidget(janela)
-
-    croqui = croqui_pb2.Croqui()
-    mg = croqui.mapas_gerais.conteudo.mapas.add()
-    mg.caminho_imagem_mapa = "imagens/mg_fb.webp"
-
-    sg_set = croqui.setores_ou_grupos.add()
-    m_set = sg_set.setor.conteudo.mapas.add()
-    m_set.caminho_imagem_mapa = "imagens/m_set_fb.webp"
-    esc_set = sg_set.setor.conteudo.escaladas.add()
-    m_esc_set = esc_set.mapas.add()
-    m_esc_set.caminho_imagem_mapa = "imagens/m_esc_set_fb.webp"
-
-    sg_grp = croqui.setores_ou_grupos.add()
-    m_grp = sg_grp.grupo.conteudo.mapas.add()
-    m_grp.caminho_imagem_mapa = "imagens/m_grp_fb.webp"
-    sub = sg_grp.grupo.conteudo.setores.add()
-    m_sub = sub.conteudo.mapas.add()
-    m_sub.caminho_imagem_mapa = "imagens/m_sub_fb.webp"
-    esc_sub = sub.conteudo.escaladas.add()
-    m_esc_sub = esc_sub.mapas.add()
-    m_esc_sub.caminho_imagem_mapa = "imagens/m_esc_sub_fb.webp"
-
-    janela.croqui_model = MagicMock()
-    janela.croqui_model.obter_croqui_readonly.return_value = ReadOnlyProxy(croqui)
+    pasta_raiz = _criar_pasta_croqui_mapas_completo(tmp_path, "foco_fallback_dummy")
+    janela = criar_janela(workspace=ExperimentalWorkspace(pasta_raiz))
 
     editor_dummy = EditorDummy()
-    janela.pagina_mapas = MagicMock()
     janela.pagina_mapas.editor = editor_dummy
 
     # Mapa Geral
-    janela._on_foco_requisitado("page:mapas/file:mg_fb.webp")
+    janela.croqui_model.notificar_foco_requisitado("page:mapas/file:mapa_geral_croqui.webp")
     assert editor_dummy.chamadas[-1][1] == (-1, 0)
 
     # Setor
-    janela._on_foco_requisitado("page:mapas/file:m_set_fb.webp")
+    janela.croqui_model.notificar_foco_requisitado("page:mapas/file:mapa_setor_croqui.webp")
     assert editor_dummy.chamadas[-1][1] == (0, 0)
 
     # Escalada em Setor
-    janela._on_foco_requisitado("page:mapas/file:m_esc_set_fb.webp")
+    janela.croqui_model.notificar_foco_requisitado("page:mapas/file:mapa_boulder_raro.webp")
     assert editor_dummy.chamadas[-1][2] == {"e_idx": 0, "tipo": "escalada_setor"}
 
     # Grupo
-    janela._on_foco_requisitado("page:mapas/file:m_grp_fb.webp")
+    janela.croqui_model.notificar_foco_requisitado("page:mapas/file:mapa_grupo.webp")
     assert editor_dummy.chamadas[-1][1] == (1, 0)
 
     # Subsetor
-    janela._on_foco_requisitado("page:mapas/file:m_sub_fb.webp")
+    janela.croqui_model.notificar_foco_requisitado("page:mapas/file:mapa_sub.webp")
     assert editor_dummy.chamadas[-1][2] == {"s_idx": 0}
 
     # Escalada em Subsetor
-    janela._on_foco_requisitado("page:mapas/file:m_esc_sub_fb.webp")
+    janela.croqui_model.notificar_foco_requisitado("page:mapas/file:mapa_esc_sub.webp")
     assert editor_dummy.chamadas[-1][2] == {"s_idx": 0, "e_idx": 0, "tipo": "escalada_subsetor"}
-
-    janela.close()
 
 
 def test_close_event_enquanto_salva_marca_para_fechar(janela_principal):
     """[TDD] Verifica se tentar fechar a janela durante o salvamento marca _fechar_apos_salvar."""
-    from unittest.mock import patch
-
-    from PySide6.QtGui import QCloseEvent
-
     janela = janela_principal
-
-    # Simula salvamento em andamento
     janela._salvando = True
-
-    with patch.object(janela, "_mostrar_modal_espera") as mock_modal:
+    try:
         event = QCloseEvent()
         janela.closeEvent(event)
 
         assert not event.isAccepted(), "O evento de fechamento deveria ser ignorado (adiado)."
-        assert getattr(janela, "_fechar_apos_salvar", False) is True, (
+        assert janela._fechar_apos_salvar is True, (
             "A janela não foi marcada para fechar após o término do salvamento."
         )
-        assert mock_modal.called, "O modal de 'Finalizando salvamento...' deveria ter sido exibido."
+        assert janela.dlg_espera is not None
+        assert janela.dlg_espera.labelText() == "Finalizando salvamento..."
+        assert janela.dlg_espera.isVisible() is True
+    finally:
+        janela._salvando = False
+        janela._fechar_apos_salvar = False
+        if janela.dlg_espera is not None:
+            janela.dlg_espera.close()
 
 
-@patch("editor.legacy_views.area_principal.JanelaPrincipal.carregar_croqui")
-def test_publicar_croqui_instancia_publish_controller_corretamente(mock_carregar, qtbot):
-    """Garante que o PublishController é instanciado corretamente evitando TypeErrors."""
-    from unittest.mock import MagicMock, patch
+def test_publicar_croqui_instancia_publish_controller_corretamente(qtbot, tmp_path, criar_janela):
+    """Garante que o PublishController real é instanciado corretamente com as dependências da janela."""
+    pasta_raiz = tmp_path / "croqui_pub_ctrl"
+    _criar_croqui_yaml_minimo(pasta_raiz / "database", id_croqui="pub_ctrl", nome="Publicar")
+    ws = ExperimentalWorkspace(pasta_raiz)
+    auth = GerenciadorSessaoFake()
+    storage = GerenciadorCaminhos(diretorio_base=tmp_path / "appdata_pub")
+    servico_submissao = ServicoSubmissaoFake(caminho_repo_base=tmp_path / "repo_pub")
+    servico_loja = AdaptadorPlataformaFake(
+        diretorio_dados=tmp_path / "loja_pub",
+        resultado_atualizacao_inicial=ResultadoAtualizacao(
+            status=StatusAtualizacao.ATUALIZACAO_DISPONIVEL,
+            versao_disponivel="9.9.9",
+        ),
+    )
 
-    from editor.legacy_views.area_principal import JanelaPrincipal
+    janela = criar_janela(
+        storage=storage,
+        auth=auth,
+        workspace=ws,
+        servico_submissao=servico_submissao,
+        servico_loja=servico_loja,
+    )
 
-    workspace_mock = MagicMock()
-    janela = JanelaPrincipal(workspace=workspace_mock)
-    qtbot.addWidget(janela)
-
-    janela.auth = MagicMock()
-    janela.storage = MagicMock()
-
-    with patch(
-        "editor.controllers.publish_controller.PublishController"
-    ) as mock_publish_controller_class:
-        # Execução
+    with usar_dialogos_sistema_fake() as dialogos_fake:
+        dialogos_fake.enfileirar_aviso(BotaoPadrao.Cancel)
         janela.publicar_croqui()
-
-        # Validação
-        mock_publish_controller_class.assert_called_once_with(
-            workspace=workspace_mock,
-            auth=janela.auth,
-            historico=janela.historico,
-            storage=janela.storage,
-            parent=janela,
+        ctrl = janela._publish_controller
+        assert ctrl is not None
+        qtbot.waitUntil(
+            lambda: (
+                len(dialogos_fake.avisos) == 1
+                and not ctrl._tem_worker_ativo()
+                and not ctrl._workers_finalizando
+            ),
+            timeout=5000,
         )
 
-        mock_publish_controller_class.return_value.iniciar_publicacao.assert_called_once()
-
-    # Limpa estado e fecha
-    janela.historico.limpar()
-    janela.close()
-
-
-@patch(
-    "editor.legacy_views.area_principal.QCoreApplication.applicationVersion",
-    return_value="1.2.3-test",
-)
-@patch("editor.legacy_views.area_principal.JanelaPrincipal.carregar_croqui")
-def test_atualizar_titulo_mostra_versao_do_app_seguro(mock_carregar, mock_version, qtbot):
-    from unittest.mock import MagicMock
-
-    from editor.legacy_views.area_principal import JanelaPrincipal
-
-    workspace_mock = MagicMock()
-    workspace_mock.obter_tag_titulo.return_value = None
-
-    janela = JanelaPrincipal(workspace=workspace_mock)
-    qtbot.addWidget(janela)
-
-    janela.croqui_data = {"nome": "Meu Croqui"}
-    janela.historico.obter_pilha().isClean = MagicMock(return_value=True)
-
-    janela.atualizar_titulo()
-    assert janela.windowTitle() == "Editor Aresta v1.2.3-test - Meu Croqui"
-    janela.close()
+    assert ctrl.workspace is ws
+    assert ctrl.auth is auth
+    assert ctrl.historico is janela.historico
+    assert ctrl.storage is storage
+    assert ctrl.parent is janela
+    assert ctrl.servico_submissao is servico_submissao
+    assert ctrl.servico_loja is servico_loja
 
 
-def test_ao_clicar_abrir_novo_sem_modificacoes_fecha_janela_e_emite_sinal(qtbot):
-    janela = JanelaPrincipal()
-    qtbot.addWidget(janela)
-
-    janela.solicitar_abrir_novo = MagicMock()
-    with patch.object(janela, "close", wraps=janela.close) as mock_close:
-        janela._on_abrir_novo_clicado()
-        janela.solicitar_abrir_novo.emit.assert_called_once()
-        mock_close.assert_called_once()
-
-
-def test_ao_clicar_abrir_novo_com_modificacoes_salva_fecha_janela_e_emite_sinal(qtbot):
-    from PySide6.QtWidgets import QMessageBox
-
-    janela = JanelaPrincipal()
-    qtbot.addWidget(janela)
-
-    janela.historico.obter_pilha().isClean = MagicMock(return_value=False)
-    janela.solicitar_abrir_novo = MagicMock()
-
-    with patch(
-        "PySide6.QtWidgets.QMessageBox.question", return_value=QMessageBox.StandardButton.Save
-    ):
-        with patch.object(janela, "salvar_croqui") as mock_salvar:
-            with patch.object(janela, "close", wraps=janela.close) as mock_close:
-                janela._on_abrir_novo_clicado()
-                mock_salvar.assert_called_once()
-                # Simula o callback de sucesso de salvamento
-                assert callable(janela._callback_sucesso_salvar)
-                janela._callback_sucesso_salvar()
-                janela.solicitar_abrir_novo.emit.assert_called_once()
-                mock_close.assert_called_once()
+def test_atualizar_titulo_mostra_versao_do_app_seguro(qtbot, tmp_path, criar_janela):
+    pasta_raiz = tmp_path / "croqui_versao"
+    _criar_croqui_yaml_minimo(pasta_raiz / "database", id_croqui="versao", nome="Meu Croqui")
+    versao_anterior = QCoreApplication.applicationVersion()
+    QCoreApplication.setApplicationVersion("1.2.3-test")
+    try:
+        janela = criar_janela(workspace=ExperimentalWorkspace(pasta_raiz))
+        janela.atualizar_titulo()
+        assert janela.windowTitle() == "Editor Aresta v1.2.3-test - Meu Croqui"
+    finally:
+        QCoreApplication.setApplicationVersion(versao_anterior)
 
 
-def test_ao_clicar_abrir_novo_com_modificacoes_descarta_fecha_janela_e_emite_sinal(qtbot):
-    from PySide6.QtWidgets import QMessageBox
+def test_ao_clicar_abrir_novo_sem_modificacoes_fecha_janela_e_emite_sinal(criar_janela):
+    janela = criar_janela()
+    janela.show()
+    sinais: list[bool] = []
+    janela.solicitar_abrir_novo.connect(lambda: sinais.append(True))
 
-    janela = JanelaPrincipal()
-    qtbot.addWidget(janela)
-
-    janela.historico.obter_pilha().isClean = MagicMock(return_value=False)
-    janela.solicitar_abrir_novo = MagicMock()
-
-    with patch(
-        "PySide6.QtWidgets.QMessageBox.question", return_value=QMessageBox.StandardButton.Discard
-    ):
-        with patch.object(janela, "close", wraps=janela.close) as mock_close:
-            janela._on_abrir_novo_clicado()
-            janela.solicitar_abrir_novo.emit.assert_called_once()
-            mock_close.assert_called_once()
+    janela.acao_abrir.trigger()
+    assert sinais == [True]
+    assert janela.isVisible() is False
 
 
-def test_ao_clicar_abrir_novo_com_modificacoes_cancela_nao_fecha_janela(qtbot):
-    from PySide6.QtWidgets import QMessageBox
+def test_ao_clicar_abrir_novo_com_modificacoes_salva_fecha_janela_e_emite_sinal(
+    qtbot, tmp_path, criar_janela
+):
+    pasta_raiz = tmp_path / "croqui_abrir_novo_salvar"
+    _criar_croqui_yaml_minimo(pasta_raiz / "database", id_croqui="abrir_salvar", nome="Abrir")
+    workspace = _WorkspaceSalvamentoFake(pasta_raiz, id_atual="abrir_salvar")
+    janela = criar_janela(workspace=workspace)
+    janela.show()
+    janela.historico.executar(_ComandoSimplesTeste())
 
-    janela = JanelaPrincipal()
-    qtbot.addWidget(janela)
+    sinais: list[bool] = []
+    janela.solicitar_abrir_novo.connect(lambda: sinais.append(True))
 
-    janela.historico.obter_pilha().isClean = MagicMock(return_value=False)
-    janela.solicitar_abrir_novo = MagicMock()
+    with usar_dialogos_sistema_fake() as dialogos_fake:
+        dialogos_fake.enfileirar_confirmacao(BotaoPadrao.Save)
+        with qtbot.waitSignal(janela.salvamento_finalizado, timeout=5000):
+            janela.acao_abrir.trigger()
 
-    with patch(
-        "PySide6.QtWidgets.QMessageBox.question", return_value=QMessageBox.StandardButton.Cancel
-    ):
-        with patch.object(janela, "close", wraps=janela.close) as mock_close:
-            janela._on_abrir_novo_clicado()
-            janela.solicitar_abrir_novo.emit.assert_not_called()
-            mock_close.assert_not_called()
-
-    janela._forcar_fechamento = True
-    janela.close()
+    assert len(workspace.chamadas_processar) == 1
+    assert sinais == [True]
+    assert janela.isVisible() is False
 
 
-def test_edicao_na_janela_principal_grava_diario_e_salva_consolida(qtbot, tmp_path):
-    from editor.core.workspace import ExperimentalWorkspace
+def test_ao_clicar_abrir_novo_com_modificacoes_descarta_fecha_janela_e_emite_sinal(criar_janela):
+    janela = criar_janela()
+    janela.show()
+    janela.historico.executar(_ComandoSimplesTeste())
 
+    sinais: list[bool] = []
+    janela.solicitar_abrir_novo.connect(lambda: sinais.append(True))
+
+    with usar_dialogos_sistema_fake() as dialogos_fake:
+        dialogos_fake.enfileirar_confirmacao(BotaoPadrao.Discard)
+        janela.acao_abrir.trigger()
+
+    assert sinais == [True]
+    assert janela.isVisible() is False
+
+
+def test_ao_clicar_abrir_novo_com_modificacoes_cancela_nao_fecha_janela(criar_janela):
+    janela = criar_janela()
+    janela.show()
+    janela.historico.executar(_ComandoSimplesTeste())
+
+    sinais: list[bool] = []
+    janela.solicitar_abrir_novo.connect(lambda: sinais.append(True))
+
+    with usar_dialogos_sistema_fake() as dialogos_fake:
+        dialogos_fake.enfileirar_confirmacao(BotaoPadrao.Cancel)
+        janela.acao_abrir.trigger()
+
+    assert sinais == []
+    assert janela.isVisible() is True
+
+
+def test_edicao_na_janela_principal_grava_diario_e_salva_consolida(qtbot, tmp_path, criar_janela):
     pasta_croqui = tmp_path / "croqui_teste"
     pasta_db = pasta_croqui / "database"
-    pasta_db.mkdir(parents=True)
-    (pasta_db / "croqui.yaml").write_text("id: teste\nnome: Croqui Original\n", encoding="utf-8")
+    pasta_img = pasta_db / "imagens"
+    pasta_img.mkdir(parents=True)
+    Image.new("RGB", (24, 24), color=(10, 120, 80)).save(pasta_img / "capa.webp", format="WEBP")
+    _criar_croqui_yaml_minimo(
+        pasta_db,
+        id_croqui="teste",
+        nome="Croqui Original",
+        extra_yaml="estado: MG\ncaminho_thumbnail: imagens/capa.webp\n",
+    )
 
     ws = ExperimentalWorkspace(pasta_croqui)
-    janela = JanelaPrincipal(workspace=ws)
-    qtbot.addWidget(janela)
+    janela = criar_janela(workspace=ws)
 
     diario = ws.obter_diario()
     assert diario is not None
@@ -1211,24 +1261,11 @@ def test_edicao_na_janela_principal_grava_diario_e_salva_consolida(qtbot, tmp_pa
     assert len(pendentes) == 1
     assert pendentes[0]["valor_novo"] == "Croqui Alterado"
 
-    # Simula salvamento
-    with (
-        patch("editor.core.croqui_experimental.GerenciadorCroquiExperimental") as mock_cls,
-        patch("editor.views.dialogos_mensagem.QMessageBox.critical") as mock_crit,
-        patch("editor.legacy_views.area_principal.NotificacaoToast"),
-    ):
-        mock_gerenciador = mock_cls.return_value
-        mock_gerenciador.compilar_croqui.return_value = None
-
-        from PySide6.QtCore import QEventLoop, QTimer
-
-        loop = QEventLoop()
-        janela.salvamento_finalizado.connect(loop.quit)
-        janela.salvar_croqui()
-        QTimer.singleShot(3000, loop.quit)
-        loop.exec()
-
-        assert not mock_crit.called
+    # Executa salvamento real em background
+    with usar_dialogos_sistema_fake() as dialogos_fake:
+        with qtbot.waitSignal(janela.salvamento_finalizado, timeout=10000):
+            janela.salvar_croqui()
+        assert dialogos_fake.erros == []
 
     # Após salvar, pendente deve estar limpo e consolidado no salvo
     assert not diario.tem_alteracoes_pendentes()
@@ -1236,14 +1273,9 @@ def test_edicao_na_janela_principal_grava_diario_e_salva_consolida(qtbot, tmp_pa
     assert len(salvos) == 1
     assert salvos[0]["valor_novo"] == "Croqui Alterado"
 
-    janela._forcar_fechamento = True
-    janela.close()
 
-
-def test_recuperacao_de_crash_ao_reabrir_croqui_com_pendencias(qtbot, tmp_path):
+def test_recuperacao_de_crash_ao_reabrir_croqui_com_pendencias(qtbot, tmp_path, criar_janela):
     from editor.core.diario import GerenciadorDiario
-    from editor.core.workspace import ExperimentalWorkspace
-    from scripts.migrador import obter_ultima_versao_migracao
 
     pasta_croqui = tmp_path / "croqui_crash"
     pasta_db = pasta_croqui / "database"
@@ -1269,28 +1301,25 @@ def test_recuperacao_de_crash_ao_reabrir_croqui_com_pendencias(qtbot, tmp_path):
 
     ws = ExperimentalWorkspace(pasta_croqui)
 
-    # Ao abrir, usuário aceita recuperar
-    with patch.object(JanelaPrincipal, "_perguntar_recuperacao_sessao", return_value=True):
-        janela = JanelaPrincipal(workspace=ws)
-        qtbot.addWidget(janela)
+    # Ao abrir, usuário aceita recuperar no DialogoRecuperacaoSessao real
+    janela, _mensagens = _executar_com_dialogo_recuperacao(
+        lambda: criar_janela(workspace=ws), aceitar=True
+    )
 
-        # Verifica se o modelo foi recuperado
-        proxy = janela.croqui_model.obter_croqui_readonly()
-        assert proxy.nome == "Nome Recuperado do Crash"
+    # Verifica se o modelo foi recuperado
+    proxy = janela.croqui_model.obter_croqui_readonly()
+    assert proxy.nome == "Nome Recuperado do Crash"
 
-        # Verifica se a pilha de Undo funciona
-        assert janela.historico.obter_pilha().count() == 1
-        janela.historico.desfazer()
-        assert proxy.nome == "Nome Original"
-
-        janela._forcar_fechamento = True
-        janela.close()
+    # Verifica se a pilha de Undo funciona
+    assert janela.historico.obter_pilha().count() == 1
+    janela.historico.desfazer()
+    assert proxy.nome == "Nome Original"
 
 
-def test_reabrir_croqui_com_diario_salvo_habilita_undo_e_preserva_historico(qtbot, tmp_path):
+def test_reabrir_croqui_com_diario_salvo_habilita_undo_e_preserva_historico(
+    qtbot, tmp_path, criar_janela
+):
     from editor.core.diario import GerenciadorDiario
-    from editor.core.workspace import ExperimentalWorkspace
-    from scripts.migrador import obter_ultima_versao_migracao
 
     pasta_croqui = tmp_path / "croqui_salvo"
     pasta_db = pasta_croqui / "database"
@@ -1318,8 +1347,7 @@ def test_reabrir_croqui_com_diario_salvo_habilita_undo_e_preserva_historico(qtbo
     assert len(diario.ler_diario_salvo()) == 1
 
     ws = ExperimentalWorkspace(pasta_croqui)
-    janela = JanelaPrincipal(workspace=ws)
-    qtbot.addWidget(janela)
+    janela = criar_janela(workspace=ws)
 
     # Ao abrir, o modelo deve estar com o valor salvo
     proxy = janela.croqui_model.obter_croqui_readonly()
@@ -1340,16 +1368,11 @@ def test_reabrir_croqui_com_diario_salvo_habilita_undo_e_preserva_historico(qtbo
     assert proxy.nome == "Nome Pos Salvamento"
     assert janela.historico.obter_pilha().isClean()
 
-    janela._forcar_fechamento = True
-    janela.close()
-
 
 def test_recuperacao_de_crash_com_diario_salvo_e_pendente_permite_undo_imediato_de_ambos(
-    qtbot, tmp_path
+    qtbot, tmp_path, criar_janela
 ):
     from editor.core.diario import GerenciadorDiario
-    from editor.core.workspace import ExperimentalWorkspace
-    from scripts.migrador import obter_ultima_versao_migracao
 
     pasta_croqui = tmp_path / "croqui_misto"
     pasta_db = pasta_croqui / "database"
@@ -1392,53 +1415,44 @@ def test_recuperacao_de_crash_com_diario_salvo_e_pendente_permite_undo_imediato_
 
     ws = ExperimentalWorkspace(pasta_croqui)
 
-    # Ao abrir, o usuário aceita recuperar a sessão do crash
-    with patch.object(JanelaPrincipal, "_perguntar_recuperacao_sessao", return_value=True):
-        janela = JanelaPrincipal(workspace=ws)
-        qtbot.addWidget(janela)
+    # Ao abrir, o usuário aceita recuperar a sessão no DialogoRecuperacaoSessao real
+    janela, _mensagens = _executar_com_dialogo_recuperacao(
+        lambda: criar_janela(workspace=ws), aceitar=True
+    )
 
-        # O modelo deve refletir a mudança pendente recuperada
-        proxy = janela.croqui_model.obter_croqui_readonly()
-        assert proxy.nome == "Nome Pendente Final"
+    # O modelo deve refletir a mudança pendente recuperada
+    proxy = janela.croqui_model.obter_croqui_readonly()
+    assert proxy.nome == "Nome Pendente Final"
 
-        # A pilha contém ambos os passos (salvo e pendente)
-        assert janela.historico.obter_pilha().count() == 2
-        assert janela.historico.obter_pilha().canUndo()
+    # A pilha contém ambos os passos (salvo e pendente)
+    assert janela.historico.obter_pilha().count() == 2
+    assert janela.historico.obter_pilha().canUndo()
 
-        # 1º Undo: Desfaz imediatamente a alteração pendente de volta para o estado salvo
-        janela.historico.desfazer()
-        assert proxy.nome == "Nome Salvo"
+    # 1º Undo: Desfaz imediatamente a alteração pendente de volta para o estado salvo
+    janela.historico.desfazer()
+    assert proxy.nome == "Nome Salvo"
 
-        # 2º Undo: Desfaz o histórico salvo anterior de volta para a base original
-        janela.historico.desfazer()
-        assert proxy.nome == "Nome Base Original"
+    # 2º Undo: Desfaz o histórico salvo anterior de volta para a base original
+    janela.historico.desfazer()
+    assert proxy.nome == "Nome Base Original"
 
-        # 1º Redo: Refaz para o estado salvo
-        janela.historico.refazer()
-        assert proxy.nome == "Nome Salvo"
+    # 1º Redo: Refaz para o estado salvo
+    janela.historico.refazer()
+    assert proxy.nome == "Nome Salvo"
 
-        # 2º Redo: Refaz para a alteração pendente
-        janela.historico.refazer()
-        assert proxy.nome == "Nome Pendente Final"
-
-        janela._forcar_fechamento = True
-        janela.close()
+    # 2º Redo: Refaz para a alteração pendente
+    janela.historico.refazer()
+    assert proxy.nome == "Nome Pendente Final"
 
 
-def test_fechar_croqui_sem_salvar_descarta_diario_pendente(qtbot, tmp_path):
-    from PySide6.QtGui import QCloseEvent
-    from PySide6.QtWidgets import QMessageBox
-
-    from editor.core.workspace import ExperimentalWorkspace
-
+def test_fechar_croqui_sem_salvar_descarta_diario_pendente(qtbot, tmp_path, criar_janela):
     pasta_croqui = tmp_path / "croqui_fechar_descarte"
     pasta_db = pasta_croqui / "database"
     pasta_db.mkdir(parents=True)
     (pasta_db / "croqui.yaml").write_text("id: teste_fechar\nnome: Original\n", encoding="utf-8")
 
     ws = ExperimentalWorkspace(pasta_croqui)
-    janela = JanelaPrincipal(workspace=ws)
-    qtbot.addWidget(janela)
+    janela = criar_janela(workspace=ws)
 
     # Realiza uma alteração pendente
     janela.croqui_controller.alterar_primitivo(
@@ -1452,30 +1466,24 @@ def test_fechar_croqui_sem_salvar_descarta_diario_pendente(qtbot, tmp_path):
     assert diario.tem_alteracoes_pendentes()
 
     # Simula o usuário fechando a janela e clicando em "Descartar" no diálogo
-    with patch.object(QMessageBox, "question", return_value=QMessageBox.StandardButton.Discard):
+    with usar_dialogos_sistema_fake() as dialogos_fake:
+        dialogos_fake.enfileirar_confirmacao(BotaoPadrao.Discard)
         close_event = QCloseEvent()
         janela.closeEvent(close_event)
         assert close_event.isAccepted()
 
     # O diário pendente deve ter sido limpo!
     assert not diario.tem_alteracoes_pendentes()
-    janela._forcar_fechamento = True
-    janela.close()
 
 
-def test_abrir_novo_sem_salvar_descarta_diario_pendente(qtbot, tmp_path):
-    from PySide6.QtWidgets import QMessageBox
-
-    from editor.core.workspace import ExperimentalWorkspace
-
+def test_abrir_novo_sem_salvar_descarta_diario_pendente(qtbot, tmp_path, criar_janela):
     pasta_croqui = tmp_path / "croqui_voltar_descarte"
     pasta_db = pasta_croqui / "database"
     pasta_db.mkdir(parents=True)
     (pasta_db / "croqui.yaml").write_text("id: teste_voltar\nnome: Original\n", encoding="utf-8")
 
     ws = ExperimentalWorkspace(pasta_croqui)
-    janela = JanelaPrincipal(workspace=ws)
-    qtbot.addWidget(janela)
+    janela = criar_janela(workspace=ws)
 
     # Realiza uma alteração pendente
     janela.croqui_controller.alterar_primitivo(
@@ -1489,20 +1497,15 @@ def test_abrir_novo_sem_salvar_descarta_diario_pendente(qtbot, tmp_path):
     assert diario.tem_alteracoes_pendentes()
 
     # Simula o usuário clicando em "Voltar / Abrir Novo" e escolhendo "Descartar"
-    with patch.object(QMessageBox, "question", return_value=QMessageBox.StandardButton.Discard):
-        janela._on_abrir_novo_clicado()
+    with usar_dialogos_sistema_fake() as dialogos_fake:
+        dialogos_fake.enfileirar_confirmacao(BotaoPadrao.Discard)
+        janela.acao_abrir.trigger()
 
     # O diário pendente deve ter sido limpo!
     assert not diario.tem_alteracoes_pendentes()
-    janela._forcar_fechamento = True
-    janela.close()
 
 
-def test_recuperacao_crash_exatas_3_acoes_com_undos_perfeitos(qtbot, tmp_path):
-    from aresta_api.proto.generated import croqui_pb2
-    from editor.core.workspace import ExperimentalWorkspace
-    from scripts.migrador import obter_ultima_versao_migracao
-
+def test_recuperacao_crash_exatas_3_acoes_com_undos_perfeitos(qtbot, tmp_path, criar_janela):
     pasta_croqui = tmp_path / "croqui_3_acoes"
     pasta_db = pasta_croqui / "database"
     pasta_db.mkdir(parents=True)
@@ -1512,8 +1515,7 @@ def test_recuperacao_crash_exatas_3_acoes_com_undos_perfeitos(qtbot, tmp_path):
     )
 
     ws1 = ExperimentalWorkspace(pasta_croqui)
-    janela1 = JanelaPrincipal(workspace=ws1)
-    qtbot.addWidget(janela1)
+    janela1 = criar_janela(workspace=ws1)
 
     # 1. Ação 1: Adiciona uma Subpágina em Regras
     pagina = croqui_pb2.PaginaTexto(uid="pag_rec_000001", titulo="Regras 1")
@@ -1546,54 +1548,44 @@ def test_recuperacao_crash_exatas_3_acoes_com_undos_perfeitos(qtbot, tmp_path):
     janela1._forcar_fechamento = True
     janela1.close()
 
-    # Reabre a aplicação
+    # Reabre a aplicação e aceita o diálogo real de recuperação
     ws2 = ExperimentalWorkspace(pasta_croqui)
-    perguntas_acoes = []
+    janela2, mensagens_dialogo = _executar_com_dialogo_recuperacao(
+        lambda: criar_janela(workspace=ws2), aceitar=True
+    )
 
-    def mock_perguntar(total):
-        perguntas_acoes.append(total)
-        return True
+    # O diálogo de recuperação deve reportar EXATAMENTE 3 ações não salvas!
+    assert len(mensagens_dialogo) == 1
+    assert "3 ações não salvas" in mensagens_dialogo[0]
 
-    with patch.object(JanelaPrincipal, "_perguntar_recuperacao_sessao", side_effect=mock_perguntar):
-        janela2 = JanelaPrincipal(workspace=ws2)
-        qtbot.addWidget(janela2)
+    # O modelo restaurado possui os 3 passos aplicados
+    croqui_rec = janela2.croqui_model.obter_croqui_readonly()
+    assert len(croqui_rec.paginas.regras.subpaginas) == 1
+    assert len(croqui_rec.setores_ou_grupos) == 1
+    assert croqui_rec.setores_ou_grupos[0].setor.conteudo.nome == "Setor Final"
+    assert janela2.historico.obter_pilha().count() == 3
 
-        # O diálogo de recuperação deve reportar EXATAMENTE 3 ações não salvas!
-        assert perguntas_acoes == [3]
+    # 1º Undo: Desfaz a Ação 3 (Setor volta a ter o nome 'Setor 1')
+    janela2.historico.desfazer()
+    croqui_rec = janela2.croqui_model.obter_croqui_readonly()
+    assert croqui_rec.setores_ou_grupos[0].setor.conteudo.nome == "Setor 1"
 
-        # O modelo restaurado possui os 3 passos aplicados
-        croqui_rec = janela2.croqui_model.obter_croqui_readonly()
-        assert len(croqui_rec.paginas.regras.subpaginas) == 1
-        assert len(croqui_rec.setores_ou_grupos) == 1
-        assert croqui_rec.setores_ou_grupos[0].setor.conteudo.nome == "Setor Final"
-        assert janela2.historico.obter_pilha().count() == 3
+    # 2º Undo: Desfaz a Ação 2 (Remove o Setor adicionado)
+    janela2.historico.desfazer()
+    croqui_rec = janela2.croqui_model.obter_croqui_readonly()
+    assert len(croqui_rec.setores_ou_grupos) == 0
 
-        # 1º Undo: Desfaz a Ação 3 (Setor volta a ter o nome 'Setor 1')
-        janela2.historico.desfazer()
-        croqui_rec = janela2.croqui_model.obter_croqui_readonly()
-        assert croqui_rec.setores_ou_grupos[0].setor.conteudo.nome == "Setor 1"
-
-        # 2º Undo: Desfaz a Ação 2 (Remove o Setor adicionado)
-        janela2.historico.desfazer()
-        croqui_rec = janela2.croqui_model.obter_croqui_readonly()
-        assert len(croqui_rec.setores_ou_grupos) == 0
-
-        # 3º Undo: Desfaz a Ação 1 (Remove a Página adicionada)
-        janela2.historico.desfazer()
-        croqui_rec = janela2.croqui_model.obter_croqui_readonly()
-        assert len(croqui_rec.paginas.regras.subpaginas) == 0
-        assert not janela2.historico.obter_pilha().canUndo()
-
-        janela2._forcar_fechamento = True
-        janela2.close()
+    # 3º Undo: Desfaz a Ação 1 (Remove a Página adicionada)
+    janela2.historico.desfazer()
+    croqui_rec = janela2.croqui_model.obter_croqui_readonly()
+    assert len(croqui_rec.paginas.regras.subpaginas) == 0
+    assert not janela2.historico.obter_pilha().canUndo()
 
 
-def test_recuperacao_crash_edicao_repeated_creditos_com_undo_visual_imediato(qtbot, tmp_path):
+def test_recuperacao_crash_edicao_repeated_creditos_com_undo_visual_imediato(
+    qtbot, tmp_path, criar_janela
+):
     from PySide6.QtTest import QTest
-    from PySide6.QtWidgets import QLineEdit
-
-    from editor.core.workspace import ExperimentalWorkspace
-    from scripts.migrador import obter_ultima_versao_migracao
 
     pasta_croqui = tmp_path / "croqui_creditos"
     pasta_db = pasta_croqui / "database"
@@ -1604,8 +1596,7 @@ def test_recuperacao_crash_edicao_repeated_creditos_com_undo_visual_imediato(qtb
     )
 
     ws1 = ExperimentalWorkspace(pasta_croqui)
-    janela1 = JanelaPrincipal(workspace=ws1)
-    qtbot.addWidget(janela1)
+    janela1 = criar_janela(workspace=ws1)
 
     form1 = janela1.pagina_dados.editor_dados.form_padrao
 
@@ -1636,122 +1627,110 @@ def test_recuperacao_crash_edicao_repeated_creditos_com_undo_visual_imediato(qtb
     janela1._forcar_fechamento = True
     janela1.close()
 
-    # Reabre com recuperação
+    # Reabre com recuperação real via DialogoRecuperacaoSessao
     ws2 = ExperimentalWorkspace(pasta_croqui)
-    with patch.object(JanelaPrincipal, "_perguntar_recuperacao_sessao", return_value=True):
-        janela2 = JanelaPrincipal(workspace=ws2)
-        qtbot.addWidget(janela2)
+    janela2, _mensagens = _executar_com_dialogo_recuperacao(
+        lambda: criar_janela(workspace=ws2), aceitar=True
+    )
 
-        form2 = janela2.pagina_dados.editor_dados.form_padrao
-        nome_le2 = [
-            w for w in form2.findChildren(QLineEdit) if w.property("protobuf_field") == "nome"
-        ][0]
-        cidade_le2 = [
-            w for w in form2.findChildren(QLineEdit) if w.property("protobuf_field") == "cidade"
-        ][0]
-        cred_le2 = [
-            w
-            for w in form2.findChildren(QLineEdit)
-            if w.property("protobuf_field") == "creditos[0]"
-        ][0]
+    form2 = janela2.pagina_dados.editor_dados.form_padrao
+    nome_le2 = [w for w in form2.findChildren(QLineEdit) if w.property("protobuf_field") == "nome"][
+        0
+    ]
+    cidade_le2 = [
+        w for w in form2.findChildren(QLineEdit) if w.property("protobuf_field") == "cidade"
+    ][0]
+    cred_le2 = [
+        w for w in form2.findChildren(QLineEdit) if w.property("protobuf_field") == "creditos[0]"
+    ][0]
 
-        assert nome_le2.text() == "Meu Croqui Oficial"
-        assert cidade_le2.text() == "Igarape"
-        assert cred_le2.text() == "Autor Original Extra"
-        assert janela2.historico.obter_pilha().count() == 3
+    assert nome_le2.text() == "Meu Croqui Oficial"
+    assert cidade_le2.text() == "Igarape"
+    assert cred_le2.text() == "Autor Original Extra"
+    assert janela2.historico.obter_pilha().count() == 3
 
-        # 1º Undo: Desfaz a Ação 3 (Crédito volta visualmente para 'Autor Original')
-        janela2.historico.desfazer()
-        assert cred_le2.text() == "Autor Original"
-        assert cidade_le2.text() == "Igarape"
-        assert nome_le2.text() == "Meu Croqui Oficial"
+    # 1º Undo: Desfaz a Ação 3 (Crédito volta visualmente para 'Autor Original')
+    janela2.historico.desfazer()
+    assert cred_le2.text() == "Autor Original"
+    assert cidade_le2.text() == "Igarape"
+    assert nome_le2.text() == "Meu Croqui Oficial"
 
-        # 2º Undo: Desfaz a Ação 2 (Cidade volta para vazia)
-        janela2.historico.desfazer()
-        assert cidade_le2.text() == ""
-        assert cred_le2.text() == "Autor Original"
-        assert nome_le2.text() == "Meu Croqui Oficial"
+    # 2º Undo: Desfaz a Ação 2 (Cidade volta para vazia)
+    janela2.historico.desfazer()
+    assert cidade_le2.text() == ""
+    assert cred_le2.text() == "Autor Original"
+    assert nome_le2.text() == "Meu Croqui Oficial"
 
-        # 3º Undo: Desfaz a Ação 1 (Nome volta para 'Meu Croqui')
-        janela2.historico.desfazer()
-        assert nome_le2.text() == "Meu Croqui"
-        assert cidade_le2.text() == ""
-        assert cred_le2.text() == "Autor Original"
-        assert not janela2.historico.obter_pilha().canUndo()
-
-        janela2._forcar_fechamento = True
-        janela2.close()
+    # 3º Undo: Desfaz a Ação 1 (Nome volta para 'Meu Croqui')
+    janela2.historico.desfazer()
+    assert nome_le2.text() == "Meu Croqui"
+    assert cidade_le2.text() == ""
+    assert cred_le2.text() == "Autor Original"
+    assert not janela2.historico.obter_pilha().canUndo()
 
 
 def test_on_salvar_erro_delega_para_exibir_dialogo_erro_salvamento(janela_principal):
     janela = janela_principal
     janela._salvando = True
 
-    with patch(
-        "editor.views.dialogo_erro_salvamento.exibir_dialogo_erro_salvamento"
-    ) as mock_exibir:
-        janela._on_salvar_erro("Erro de compilação teste", "Traceback detalhado teste")
+    dialogos = _executar_com_dialogo_erro_salvamento(
+        janela,
+        lambda: janela._on_salvar_erro("Erro de compilação teste", "Traceback detalhado teste"),
+    )
 
-        assert janela._salvando is False
-        mock_exibir.assert_called_once_with(
-            janela, "Erro de compilação teste", "Traceback detalhado teste"
-        )
-
-
-def test_salvar_croqui_trata_excecao_e_delega_dialogo(janela_principal):
-    janela = janela_principal
-    janela.workspace = MagicMock()
-    janela.croqui_data = {"id": "teste"}
-
-    with patch(
-        "editor.core.worker.TarefaSalvamento",
-        side_effect=RuntimeError("Falha ao instanciar thread"),
-    ):
-        with patch(
-            "editor.views.dialogo_erro_salvamento.exibir_dialogo_erro_salvamento"
-        ) as mock_exibir:
-            janela.salvar_croqui()
-            mock_exibir.assert_called_once()
-            args, _ = mock_exibir.call_args
-            assert args[0] == janela
-            assert isinstance(args[1], RuntimeError)
-            assert "Falha ao instanciar thread" in str(args[1])
+    assert janela._salvando is False
+    assert len(dialogos) == 1
+    _titulo, texto, detalhes = dialogos[0]
+    assert "Não foi possível salvar o croqui" in texto
+    assert "Erro de compilação teste" in detalhes
+    assert "Traceback detalhado teste" in detalhes
 
 
-@patch(
-    "editor.legacy_views.area_principal.QCoreApplication.applicationVersion", return_value="0.3.3"
-)
-@patch("editor.legacy_views.area_principal.JanelaPrincipal.carregar_croqui")
-def test_atualizar_titulo_canal_beta(mock_carregar, mock_version, qtbot, monkeypatch):
+def test_salvar_croqui_trata_excecao_e_delega_dialogo(tmp_path, criar_janela):
+    pasta_raiz = tmp_path / "croqui_erro_prep"
+    _criar_croqui_yaml_minimo(pasta_raiz / "database", id_croqui="teste", nome="Erro Prep")
+    workspace = _WorkspaceSalvamentoFake(
+        pasta_raiz,
+        erro_ao_obter_id=RuntimeError("Falha ao instanciar thread"),
+    )
+    janela = criar_janela(workspace=workspace)
+
+    dialogos = _executar_com_dialogo_erro_salvamento(janela, janela.salvar_croqui)
+
+    assert janela._salvando is False
+    assert len(dialogos) == 1
+    _titulo, texto, detalhes = dialogos[0]
+    assert "Não foi possível salvar o croqui" in texto
+    assert "Falha ao instanciar thread" in detalhes
+
+
+def test_atualizar_titulo_canal_beta(qtbot, tmp_path, criar_janela, monkeypatch):
     """Garante que o título da janela principal exiba (Beta) quando executando no canal Beta."""
     monkeypatch.setenv("ARESTA_CANAL", "beta")
-    from editor.legacy_views.area_principal import JanelaPrincipal
-
-    workspace_mock = MagicMock()
-    workspace_mock.obter_tag_titulo.return_value = "Bocaina Park (Esportivas)"
-
-    janela = JanelaPrincipal(workspace=workspace_mock)
-    qtbot.addWidget(janela)
-
-    janela.croqui_data = {"nome": "setor_ensolarado.md"}
-    janela.historico.obter_pilha().isClean = MagicMock(return_value=True)
-
-    janela.atualizar_titulo()
-    assert (
-        janela.windowTitle()
-        == "Editor Aresta (Beta) v0.3.3 - Bocaina Park (Esportivas) - setor_ensolarado.md"
+    pasta_raiz = tmp_path / "croqui_beta_titulo"
+    _criar_croqui_yaml_minimo(
+        pasta_raiz / "database", id_croqui="beta_id", nome="setor_ensolarado.md"
     )
-    janela.close()
+    workspace = _WorkspaceSalvamentoFake(pasta_raiz, tag_titulo="Bocaina Park (Esportivas)")
+
+    versao_anterior = QCoreApplication.applicationVersion()
+    QCoreApplication.setApplicationVersion("0.3.3")
+    try:
+        janela = criar_janela(workspace=workspace)
+        janela.atualizar_titulo()
+        assert (
+            janela.windowTitle()
+            == "Editor Aresta (Beta) v0.3.3 - Bocaina Park (Esportivas) - setor_ensolarado.md"
+        )
+    finally:
+        QCoreApplication.setApplicationVersion(versao_anterior)
 
 
-@patch("editor.legacy_views.area_principal.JanelaPrincipal.carregar_croqui")
-def test_janela_principal_logo_e_icone_canal_beta(mock_carregar, qtbot, monkeypatch):
+def test_janela_principal_logo_e_icone_canal_beta(qtbot, criar_janela, monkeypatch):
     """Garante que a barra superior e o ícone da janela principal utilizem o logo azul no canal Beta."""
     monkeypatch.setenv("ARESTA_CANAL", "beta")
-    from editor.legacy_views.area_principal import JanelaPrincipal
 
-    janela = JanelaPrincipal()
-    qtbot.addWidget(janela)
+    janela = criar_janela()
 
     pixmap = janela.espacador_superior.pixmap()
     assert pixmap is not None
@@ -1766,20 +1745,17 @@ def test_janela_principal_logo_e_icone_canal_beta(mock_carregar, qtbot, monkeypa
 
     icone = janela.windowIcon()
     assert not icone.isNull()
-    janela.close()
 
 
 def test_pagina_mapas_carregamento_sob_demanda(qtbot):
     """Garante que WidgetEditorMapas não é criado na inicialização de PaginaMapas."""
-    from editor.legacy_views.area_principal import PaginaMapas
-
     pagina = PaginaMapas()
     qtbot.addWidget(pagina)
     assert pagina.editor is None
 
-    model_mock = MagicMock()
-    undo_mock = MagicMock()
-    pagina.carregar_mapas(model_mock, undo_mock)
+    model = CroquiModel(croqui_pb2.Croqui())
+    historico = GerenciadorHistorico()
+    pagina.carregar_mapas(model, historico)
     assert pagina.editor is None
 
     editor = pagina.garantir_editor_criado()
@@ -1789,8 +1765,6 @@ def test_pagina_mapas_carregamento_sob_demanda(qtbot):
 
 def test_pagina_betas_carregamento_sob_demanda(qtbot):
     """Garante que PainelCuradoria não é criado na inicialização de PaginaBetas."""
-    from editor.legacy_views.area_principal import PaginaBetas
-
     pagina = PaginaBetas()
     qtbot.addWidget(pagina)
     assert pagina.painel is None
@@ -1806,7 +1780,7 @@ def test_janela_principal_lazy_loading_mapas_ao_trocar_pagina(criar_janela):
     assert janela.pagina_mapas.editor is None
     assert janela.pagina_betas.painel is None
 
-    janela._trocar_pagina(3)
+    janela.acao_nav_mapas.trigger()
     assert janela.pagina_mapas.editor is not None
 
 
@@ -1814,13 +1788,8 @@ def test_on_salvar_sucesso_com_erros_de_compilacao_define_clean_e_alimenta_compi
     janela_principal,
 ):
     """Garante que _on_salvar_sucesso define setClean e alimenta compilacao_controller mesmo com erros."""
-    from pathlib import Path
-    from unittest.mock import MagicMock
-
     janela = janela_principal
     janela._salvando = True
-    janela.compilacao_controller = MagicMock()
-    janela.exibir_notificacao = MagicMock()
 
     erros = ["Erro de sintaxe no croqui.yaml", "Aviso: via sem grau"]
     undo_idx = janela.historico.obter_pilha().index()
@@ -1835,15 +1804,106 @@ def test_on_salvar_sucesso_com_erros_de_compilacao_define_clean_e_alimenta_compi
 
     assert janela._salvando is False
     assert janela.historico.obter_pilha().isClean()
-    janela.compilacao_controller.processar_resultado.assert_called_once_with(erros)
-    janela.exibir_notificacao.assert_called_once_with("Croqui salvo com avisos de compilação.")
+    assert janela.compilacao_log.obter_logs() == erros
+    assert "Croqui salvo com avisos de compilação." in _obter_mensagens_toast(janela)
+
+
+def test_dialogo_publicar_coleta_titulo_e_descricao(qtbot):
+    from editor.legacy_views.area_principal import DialogoPublicar
+
+    dialogo = DialogoPublicar(titulo_padrao="Pedra Grande")
+    qtbot.addWidget(dialogo)
+    dialogo.edit_descricao.setPlainText("Ajuste nas vias do setor norte.")
+    dados = dialogo.obter_dados()
+    assert dados == {
+        "titulo": "Croqui: Pedra Grande",
+        "descricao": "Ajuste nas vias do setor norte.",
+    }
+
+
+def test_close_event_salvar_e_fechar_apos_salvamento_concluido(qtbot, tmp_path, criar_janela):
+    pasta_raiz = tmp_path / "croqui_close_salvar"
+    _criar_croqui_yaml_minimo(pasta_raiz / "database", id_croqui="close_save", nome="Close Save")
+    workspace = _WorkspaceSalvamentoFake(pasta_raiz, id_atual="close_save")
+    janela = criar_janela(workspace=workspace)
+    janela.show()
+    janela.croqui_controller.alterar_campo(
+        janela.croqui_model.obter_croqui_readonly(), "cidade", "Ouro Preto"
+    )
+
+    with usar_dialogos_sistema_fake() as dialogos_fake:
+        dialogos_fake.enfileirar_confirmacao(BotaoPadrao.Save)
+        event = QCloseEvent()
+        with qtbot.waitSignal(janela.salvamento_finalizado, timeout=5000):
+            janela.closeEvent(event)
+            assert not event.isAccepted()
+            # Segunda tentativa enquanto salva atualiza o texto do modal já criado
+            event_repetido = QCloseEvent()
+            janela.closeEvent(event_repetido)
+            assert not event_repetido.isAccepted()
+
+    assert len(workspace.chamadas_processar) == 1
+    assert janela.isVisible() is False
+
+
+def test_exibir_conexao_celular_sem_workspace_mostra_aviso(janela_principal):
+    with usar_dialogos_sistema_fake() as dialogos_fake:
+        janela_principal.acao_celular.trigger()
+        assert len(dialogos_fake.avisos) == 1
+        assert "Abra um croqui" in dialogos_fake.avisos[0].mensagem
+    # Sem workspace, inatividade e publicação são no-op seguros
+    janela_principal._ao_detectar_inatividade_celular()
+    janela_principal.publicar_croqui()
+    assert janela_principal._publish_controller is None
+
+
+def test_foco_navegacao_habilitada_historico_e_recarregamento_pagina_navegacao(
+    qtbot, tmp_path, criar_janela
+):
+    from editor.core.flags_experimentais import FlagsExperimentais
+
+    pasta_raiz = tmp_path / "croqui_nav_hist"
+    _criar_croqui_yaml_minimo(pasta_raiz / "database", id_croqui="nav_hist", nome="Nav Hist")
+    janela = criar_janela(
+        workspace=ExperimentalWorkspace(pasta_raiz),
+        flags_experimentais=FlagsExperimentais(navegacao=True),
+    )
+
+    # Foco em page:navegacao com flag ligada abre PaginaNavegacao e instancia editor
+    janela.croqui_model.notificar_foco_requisitado("page:navegacao")
+    assert janela.stack.currentWidget() is janela.pagina_navegacao
+    editor_nav_antes = janela.pagina_navegacao.editor
+    assert editor_nav_antes is not None
+    assert janela._obter_widget_alvo_mcp("navegacao") is editor_nav_antes
+    # Refocar enquanto já está em Navegação mantém a aba ativa sem erro
+    janela.croqui_model.notificar_foco_requisitado("page:navegacao")
+    assert janela.stack.currentWidget() is janela.pagina_navegacao
+
+    # Recarregar croqui com PaginaNavegacao já instanciada recria o editor limpo
+    janela.carregar_croqui(sincronizar_remoto=False)
+    assert janela.pagina_navegacao.editor is not None
+    assert janela.pagina_navegacao.editor is not editor_nav_antes
+
+    # Foco em page:historico (entrando e mantendo) muda para PaginaHistorico
+    janela.croqui_model.notificar_foco_requisitado("page:historico")
+    assert janela.stack.currentWidget() is janela.pagina_historico
+    janela.croqui_model.notificar_foco_requisitado("page:historico")
+    assert janela.stack.currentWidget() is janela.pagina_historico
+
+    # Foco em page:betas e page:traducoes já estando na aba ativa
+    janela.acao_nav_betas.trigger()
+    janela.croqui_model.notificar_foco_requisitado("page:betas")
+    assert janela.stack.currentWidget() is janela.pagina_betas
+
+    janela.acao_nav_traducoes.trigger()
+    janela.croqui_model.notificar_foco_requisitado("page:traducoes")
+    assert janela.stack.currentWidget() is janela.pagina_traducoes
 
 
 def test_acao_sincronizar_desabilitada_em_local_mode(criar_janela, tmp_path):
-    mock_ws = MagicMock()
-    mock_ws.can_publish_pr.return_value = False
-    mock_ws.obter_caminho_database.return_value = tmp_path
-    janela = criar_janela(workspace=mock_ws)
+    pasta_local = tmp_path / "database" / "local_sync"
+    _criar_croqui_yaml_minimo(pasta_local, id_croqui="local_sync", nome="Local Sync")
+    janela = criar_janela(workspace=LocalRepoWorkspace(pasta_local))
 
     assert hasattr(janela, "acao_sincronizar")
     assert janela.acao_sincronizar.isEnabled() is False
@@ -1851,42 +1911,54 @@ def test_acao_sincronizar_desabilitada_em_local_mode(criar_janela, tmp_path):
 
 
 def test_acao_sincronizar_desabilitada_sem_pr_branch(criar_janela, tmp_path):
-    mock_ws = MagicMock()
-    mock_ws.can_publish_pr.return_value = True
-    mock_ws.ler_metadados_experimentais.return_value = {}
-    mock_ws.obter_caminho_database.return_value = tmp_path
-    janela = criar_janela(workspace=mock_ws)
+    pasta_exp = tmp_path / "exp_sem_pr"
+    _criar_croqui_yaml_minimo(pasta_exp / "database", id_croqui="sem_pr", nome="Sem PR")
+    janela = criar_janela(workspace=ExperimentalWorkspace(pasta_exp))
 
     assert janela.acao_sincronizar.isEnabled() is False
     assert "nenhuma pull request" in janela.acao_sincronizar.toolTip().lower()
 
 
-def test_acao_sincronizar_habilitada_com_pr_branch(criar_janela, tmp_path):
-    mock_ws = MagicMock()
-    mock_ws.can_publish_pr.return_value = True
-    mock_ws.ler_metadados_experimentais.return_value = {"pull_request_branch": "edicao-bau-1234"}
-    mock_ws.obter_caminho_database.return_value = tmp_path
-    janela = criar_janela(workspace=mock_ws)
+def test_acao_sincronizar_habilitada_com_pr_branch(qtbot, criar_janela, tmp_path):
+    pasta_exp = tmp_path / "exp_com_pr"
+    _criar_croqui_yaml_minimo(pasta_exp / "database", id_croqui="bau", nome="Bau")
+    (pasta_exp / "croqui_experimental.yaml").write_text(
+        "id: bau\npull_request_branch: edicao-bau-1234\n",
+        encoding="utf-8",
+    )
+    servico = ServicoSubmissaoFake(caminho_repo_base=tmp_path / "repo_pr_hab")
+    janela = criar_janela(workspace=ExperimentalWorkspace(pasta_exp), servico_submissao=servico)
+    qtbot.waitUntil(lambda: janela._tarefa_sincronizacao is None, timeout=5000)
 
     assert janela.acao_sincronizar.isEnabled() is True
     assert "edicao-bau-1234" in janela.acao_sincronizar.toolTip()
 
 
-def test_sincronizar_croqui_dispara_worker(criar_janela, tmp_path):
-    mock_ws = MagicMock()
-    mock_ws.can_publish_pr.return_value = True
-    mock_ws.ler_metadados_experimentais.return_value = {"pull_request_branch": "edicao-bau-1234"}
-    mock_ws.obter_caminho_database.return_value = tmp_path
-    janela = criar_janela(workspace=mock_ws)
-    janela.croqui_data = {"id": "bau"}
+def test_sincronizar_croqui_dispara_worker(qtbot, criar_janela, tmp_path):
+    pasta_exp = tmp_path / "exp_sync_worker"
+    _criar_croqui_yaml_minimo(pasta_exp / "database", id_croqui="bau", nome="Bau")
+    (pasta_exp / "croqui_experimental.yaml").write_text(
+        "id: bau\npull_request_branch: edicao-bau-1234\n",
+        encoding="utf-8",
+    )
+    servico = ServicoSubmissaoFake(caminho_repo_base=tmp_path / "repo_sync_worker")
+    janela = criar_janela(workspace=ExperimentalWorkspace(pasta_exp), servico_submissao=servico)
+    qtbot.waitUntil(lambda: janela._tarefa_sincronizacao is None, timeout=5000)
+    servico.sincronizacoes_registradas.clear()
 
-    with patch("editor.core.worker.TarefaSincronizacaoPR") as mock_tarefa_cls:
-        instancia = MagicMock()
-        mock_tarefa_cls.return_value = instancia
+    with usar_dialogos_sistema_fake() as dialogos_fake:
         janela.sincronizar_croqui(silencioso=False)
+        qtbot.waitUntil(
+            lambda: (
+                len(servico.sincronizacoes_registradas) == 1
+                and janela._tarefa_sincronizacao is None
+            ),
+            timeout=5000,
+        )
+        assert len(dialogos_fake.informacoes) == 1
 
-        mock_tarefa_cls.assert_called_once()
-        instancia.start.assert_called_once()
+    assert servico.sincronizacoes_registradas[0]["id_croqui"] == "bau"
+    assert servico.sincronizacoes_registradas[0]["nome_branch"] == "edicao-bau-1234"
 
 
 def _criar_janela_com_workspace_sincronizavel(criar_janela, tmp_path, sufixo: str):
@@ -2281,30 +2353,39 @@ def test_on_sincronizacao_sucesso_silencioso_exibe_notificacao(criar_janela, tmp
 
 def test_on_sincronizacao_aviso_nao_silencioso_exibe_messagebox(janela_principal):
     janela = janela_principal
-    with patch("PySide6.QtWidgets.QMessageBox.information") as mock_info:
+    with usar_dialogos_sistema_fake() as dialogos_fake:
         janela._on_sincronizacao_aviso("Já atualizado", silencioso=False)
-        mock_info.assert_called_once()
+        assert len(dialogos_fake.informacoes) == 1
+        assert "Já atualizado" in dialogos_fake.informacoes[0].mensagem
 
 
 def test_on_sincronizacao_erro_nao_silencioso_exibe_warning(janela_principal):
     janela = janela_principal
-    with patch("PySide6.QtWidgets.QMessageBox.warning") as mock_warn:
+    with usar_dialogos_sistema_fake() as dialogos_fake:
         janela._on_sincronizacao_erro("Falha de rede", silencioso=False)
-        mock_warn.assert_called_once()
+        assert len(dialogos_fake.avisos) == 1
+        assert "Falha de rede" in dialogos_fake.avisos[0].mensagem
 
 
-def test_carregar_croqui_com_pr_branch_dispara_sincronizacao_silenciosa(criar_janela, tmp_path):
-    mock_ws = MagicMock()
-    mock_ws.can_publish_pr.return_value = True
-    mock_ws.ler_metadados_experimentais.return_value = {"pull_request_branch": "edicao-bau-1234"}
-
-    caminho_yaml = tmp_path / "croqui.yaml"
-    caminho_yaml.write_text("id: bau\nnome: Bau\n", encoding="utf-8")
-    mock_ws.obter_caminho_database.return_value = tmp_path
-
-    with patch.object(JanelaPrincipal, "sincronizar_croqui") as mock_sinc:
-        janela = criar_janela(workspace=mock_ws)
-        mock_sinc.assert_called_with(silencioso=True)
+def test_carregar_croqui_com_pr_branch_dispara_sincronizacao_silenciosa(
+    qtbot, criar_janela, tmp_path
+):
+    pasta_exp = tmp_path / "exp_auto_sync"
+    _criar_croqui_yaml_minimo(pasta_exp / "database", id_croqui="bau", nome="Bau")
+    (pasta_exp / "croqui_experimental.yaml").write_text(
+        "id: bau\npull_request_branch: edicao-bau-1234\n",
+        encoding="utf-8",
+    )
+    servico = ServicoSubmissaoFake(caminho_repo_base=tmp_path / "repo_auto_sync")
+    janela = criar_janela(workspace=ExperimentalWorkspace(pasta_exp), servico_submissao=servico)
+    qtbot.waitUntil(
+        lambda: (
+            len(servico.sincronizacoes_registradas) == 1 and janela._tarefa_sincronizacao is None
+        ),
+        timeout=5000,
+    )
+    assert servico.sincronizacoes_registradas[0]["id_croqui"] == "bau"
+    assert servico.sincronizacoes_registradas[0]["nome_branch"] == "edicao-bau-1234"
 
 
 def test_janela_principal_integra_servidor_mcp_e_dialogo_conexao(
@@ -2457,14 +2538,11 @@ def test_janela_secundaria_exibe_porta_primaria_no_dialogo_mcp(
         janela_1.close()
 
 
-@patch("editor.legacy_views.area_principal.JanelaPrincipal.carregar_croqui")
 def test_janela_principal_usa_dependencias_injetadas_submissao_loja_e_celular(
-    mock_carregar, qtbot, tmp_path
+    qtbot, criar_janela, tmp_path
 ) -> None:
     """Valida que JanelaPrincipal repassa servico_submissao, servico_loja e fabrica_servidor_celular injetados."""
     from PySide6.QtCore import QObject, Signal
-
-    from editor.core.servico_submissao import ResultadoSincronizacao, StatusSincronizacao
 
     class _ServicoSubmissaoEspiao:
         def __init__(self) -> None:
@@ -2504,26 +2582,21 @@ def test_janela_principal_usa_dependencias_injetadas_submissao_loja_e_celular(
         def gerar_qr_code(self, url: str) -> bytes:
             return b""
 
-    class _WorkspaceStub:
-        caminho_raiz = tmp_path
-
-        def can_publish_pr(self) -> bool:
-            return True
-
-        def ler_metadados_experimentais(self) -> dict[str, str]:
-            return {"pull_request_branch": "sugestao-bau-123"}
-
-        def obter_caminho_database(self):
-            return tmp_path / "database"
-
-        def obter_pasta_servidor_celular(self):
-            return tmp_path / "compilado"
-
-        def obter_tag_titulo(self) -> str:
-            return "[Teste]"
-
+    pasta_raiz = tmp_path / "exp_injecao"
+    _criar_croqui_yaml_minimo(pasta_raiz / "database", id_croqui="bau", nome="Bau Injecao")
+    workspace = _WorkspaceSalvamentoFake(
+        pasta_raiz,
+        tag_titulo="[Teste]",
+        metadados={"pull_request_branch": "sugestao-bau-123"},
+    )
     servico_submissao = _ServicoSubmissaoEspiao()
-    servico_loja = object()
+    servico_loja = AdaptadorPlataformaFake(
+        diretorio_dados=tmp_path / "loja_injecao",
+        resultado_atualizacao_inicial=ResultadoAtualizacao(
+            status=StatusAtualizacao.ATUALIZACAO_DISPONIVEL,
+            versao_disponivel="9.9.9",
+        ),
+    )
     instancias_celular: list[_ServidorCelularEspiao] = []
 
     def _fabrica_celular(pasta_compilado, jwt_token=None, parent=None):
@@ -2531,39 +2604,54 @@ def test_janela_principal_usa_dependencias_injetadas_submissao_loja_e_celular(
         instancias_celular.append(srv)
         return srv
 
-    janela = JanelaPrincipal(
-        workspace=_WorkspaceStub(),
+    janela = criar_janela(
+        workspace=workspace,
+        auth=GerenciadorSessaoFake(),
         servico_submissao=servico_submissao,
         servico_loja=servico_loja,
         fabrica_servidor_celular=_fabrica_celular,
     )
-    qtbot.addWidget(janela)
-    janela.croqui_data = {"id": "bau"}
+    # Aguarda a sincronização silenciosa inicial disparada ao carregar o croqui
+    qtbot.waitUntil(
+        lambda: len(servico_submissao.sincronizacoes) >= 1 and janela._tarefa_sincronizacao is None,
+        timeout=5000,
+    )
+    servico_submissao.sincronizacoes.clear()
 
-    # 1. Publicar deve repassar servico_submissao e servico_loja para PublishController
-    with patch("editor.controllers.publish_controller.PublishController") as mock_pub_cls:
+    # 1. Publicar deve repassar servico_submissao e servico_loja para PublishController real
+    with usar_dialogos_sistema_fake() as dialogos_fake:
+        dialogos_fake.enfileirar_aviso(BotaoPadrao.Cancel)
         janela.publicar_croqui()
-        kwargs_pub = mock_pub_cls.call_args[1]
-        assert kwargs_pub["servico_submissao"] is servico_submissao
-        assert kwargs_pub["servico_loja"] is servico_loja
+        ctrl = janela._publish_controller
+        assert ctrl is not None
+        qtbot.waitUntil(
+            lambda: (
+                len(dialogos_fake.avisos) == 1
+                and not ctrl._tem_worker_ativo()
+                and not ctrl._workers_finalizando
+            ),
+            timeout=5000,
+        )
+        assert ctrl.servico_submissao is servico_submissao
+        assert ctrl.servico_loja is servico_loja
 
     # 2. Sincronizar deve usar servico_submissao injetado sem instanciar ServicoSubmissao real
-    with patch.object(janela, "_on_sincronizacao_aviso"):
-        janela.sincronizar_croqui(silencioso=True)
-        if janela._tarefa_sincronizacao is not None:
-            janela._tarefa_sincronizacao.wait(2000)
-    assert servico_submissao.sincronizacoes == [("bau", "sugestao-bau-123")]
+    janela.sincronizar_croqui(silencioso=True)
+    qtbot.waitUntil(
+        lambda: (
+            servico_submissao.sincronizacoes == [("bau", "sugestao-bau-123")]
+            and janela._tarefa_sincronizacao is None
+        ),
+        timeout=5000,
+    )
 
     # 3. Abrir diálogo de celular deve usar fabrica_servidor_celular injetada
-    from PySide6.QtCore import QTimer
-
     QTimer.singleShot(30, lambda: janela.dialogo_celular and janela.dialogo_celular.accept())
     janela._abrir_dialogo_conexao_celular()
     assert len(instancias_celular) == 1
     assert instancias_celular[0].iniciado is True
     janela._encerrar_servidor_celular()
     assert instancias_celular[0].parado is True
-    janela.close()
 
 
 def test_fechar_janela_e_recarregar_pagina_dados_limpa_recursos_celular_e_timers_markdown(

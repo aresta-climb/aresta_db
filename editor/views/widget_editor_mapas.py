@@ -72,6 +72,35 @@ except ImportError:
     shiboken6 = None
 
 
+def _resolver_executor_ui(origem: Any, atributo: str) -> Any | None:
+    executor = getattr(origem, atributo, None)
+    if executor is not None:
+        return executor
+    widget_editor = getattr(origem, "widget_editor", None)
+    if widget_editor is None and hasattr(origem, "scene") and callable(origem.scene):
+        cena = origem.scene()
+        widget_editor = getattr(cena, "widget_editor", None) if cena is not None else None
+    if widget_editor is None:
+        item_pai = getattr(origem, "item_pai", None)
+        if item_pai is not None:
+            return _resolver_executor_ui(item_pai, atributo)
+    return getattr(widget_editor, atributo, None) if widget_editor is not None else None
+
+
+def _invocar_menu(origem: Any, menu: QMenu, pos: Any) -> Any:
+    executor = _resolver_executor_ui(origem, "_executor_menu")
+    if executor is not None:
+        return executor(menu, pos)
+    return menu.exec(pos) if pos is not None else menu.exec()
+
+
+def _invocar_dialogo(origem: Any, dialogo: QDialog) -> int:
+    executor = _resolver_executor_ui(origem, "_executor_dialogo")
+    if executor is not None:
+        return int(executor(dialogo))
+    return int(dialogo.exec())
+
+
 def registrar_movimento_final(item: Any, estado_inicial: dict[str, Any] | None) -> None:
     estado_final = copy.deepcopy(item.obter_dict_atualizado())
     if estado_inicial and estado_inicial != estado_final:
@@ -501,8 +530,14 @@ class BaseItemPOI:
 
         return selecionar_cor(cor_inicial, None, "Escolher Cor Customizada")
 
+    def definir_executor_menu(self, executor: Callable[[QMenu, Any], Any] | None) -> None:
+        self._executor_menu = executor
+
+    def definir_executor_dialogo(self, executor: Callable[[QDialog], int] | None) -> None:
+        self._executor_dialogo = executor
+
     def _executar_menu(self, menu: QMenu, pos: Any) -> Any:
-        return menu.exec(pos) if pos is not None else menu.exec()
+        return _invocar_menu(self, menu, pos)
 
     def definir_tamanho_fonte(self, novo_tam: int) -> None:
         estado_inicial = copy.deepcopy(self.obter_dict_atualizado())
@@ -622,7 +657,7 @@ class BaseItemPOI:
                 tamanho_fonte_atual=tam_fonte_atual,
                 preenchido_atual=preenchido_atual,
             )
-            if dialogo.exec() == QDialog.DialogCode.Accepted:
+            if _invocar_dialogo(self, dialogo) == QDialog.DialogCode.Accepted:
                 vals = dialogo.obter_valores()
                 novo_id = vals[0]
                 novo_label = vals[1]
@@ -1885,8 +1920,11 @@ class AlcaNoTrajeto(QGraphicsEllipseItem):
             pos = gp.toPoint() if hasattr(gp, "toPoint") else gp
         self._executar_menu(menu, pos)
 
+    def definir_executor_menu(self, executor: Callable[[QMenu, Any], Any] | None) -> None:
+        self._executor_menu = executor
+
     def _executar_menu(self, menu: QMenu, pos: Any) -> Any:
-        return menu.exec(pos) if pos is not None else menu.exec()
+        return _invocar_menu(self, menu, pos)
 
     def _separar_traco(self) -> None:
         cena = self.scene()
@@ -2423,7 +2461,7 @@ class ItemTrajetoLinha(QGraphicsPathItem, BaseItemPOI):
                 texto_visivel_atual,
                 espessura_atual=espessura_atual,
             )
-            if dialogo.exec() == QDialog.DialogCode.Accepted:
+            if _invocar_dialogo(self, dialogo) == QDialog.DialogCode.Accepted:
                 vals = dialogo.obter_valores()
                 novo_id = vals[0]
                 novo_label = vals[1]
@@ -2502,9 +2540,6 @@ class ItemTrajetoLinha(QGraphicsPathItem, BaseItemPOI):
         from editor.views.dialogos_sistema import selecionar_cor
 
         return selecionar_cor(cor_inicial, None, "Escolher Cor Customizada")
-
-    def _executar_menu(self, menu: QMenu, pos: Any) -> Any:
-        return menu.exec(pos)
 
     def obter_dict_atualizado(self) -> dict[str, Any]:
         copia = copy.deepcopy(self.pt_dict)
@@ -2823,8 +2858,11 @@ class CenaDesenho(QGraphicsScene):
         else:
             super().mouseReleaseEvent(evento)
 
+    def definir_executor_menu(self, executor: Callable[[QMenu, Any], Any] | None) -> None:
+        self._executor_menu = executor
+
     def _executar_menu(self, menu: QMenu, pos: Any) -> Any:
-        return menu.exec(pos) if pos is not None else menu.exec()
+        return _invocar_menu(self, menu, pos)
 
     def contextMenuEvent(self, evento: Any) -> None:
         if self.widget_editor and (
@@ -2878,9 +2916,14 @@ class WidgetEditorMapas(QWidget):
         standalone: bool = False,
         croqui_model: Any | None = None,
         croqui_controller: Any | None = None,
+        *,
+        executor_menu: Callable[[QMenu, Any], Any] | None = None,
+        executor_dialogo: Callable[[QDialog], int] | None = None,
     ) -> None:
         super().__init__(parent)
         self.standalone = standalone
+        self._executor_menu: Callable[[QMenu, Any], Any] | None = executor_menu
+        self._executor_dialogo: Callable[[QDialog], int] | None = executor_dialogo
         self._mapas_controller: Any | None = mapas_controller
         self._croqui_model: Any | None = croqui_model or (getattr(mapas_controller, "model", None))
         self._croqui_controller: Any | None = croqui_controller or (
@@ -2948,6 +2991,12 @@ class WidgetEditorMapas(QWidget):
             self._conectar_model_repeated(self.croqui_model)
         elif self.mapas_controller and getattr(self.mapas_controller, "model", None):
             self._conectar_model_repeated(self.mapas_controller.model)
+
+    def definir_executor_menu(self, executor: Callable[[QMenu, Any], Any] | None) -> None:
+        self._executor_menu = executor
+
+    def definir_executor_dialogo(self, executor: Callable[[QDialog], int] | None) -> None:
+        self._executor_dialogo = executor
 
     @property
     def mapas_controller(self) -> Any | None:
@@ -4146,7 +4195,7 @@ class WidgetEditorMapas(QWidget):
             altura_mapa_antiga=altura_antiga,
             qtd_pois_mapa=qtd_pois,
         )
-        if dialog.exec() != DialogoAdicionarMapa.DialogCode.Accepted:
+        if _invocar_dialogo(self, dialog) != DialogoAdicionarMapa.DialogCode.Accepted:
             return
 
         caminho_novo = dialog.obter_caminho_final_relativo()
@@ -4282,7 +4331,7 @@ class WidgetEditorMapas(QWidget):
             tamanho_fonte_atual=tam_fonte_mem,
             preenchido_atual=preenchido_mem,
         )
-        if dialogo.exec() == QDialog.DialogCode.Accepted:
+        if _invocar_dialogo(self, dialogo) == QDialog.DialogCode.Accepted:
             vals = dialogo.obter_valores()
             novo_id = vals[0]
             novo_label = vals[1]
@@ -4559,7 +4608,7 @@ class WidgetEditorMapas(QWidget):
             tamanho_fonte_atual=tam_fonte_mem,
             preenchido_atual=preenchido_mem,
         )
-        if dialogo.exec() == QDialog.DialogCode.Accepted:
+        if _invocar_dialogo(self, dialogo) == QDialog.DialogCode.Accepted:
             vals = dialogo.obter_valores()
             novo_id = vals[0]
             novo_label = vals[1]
@@ -4629,7 +4678,7 @@ class WidgetEditorMapas(QWidget):
         dialogo = DialogoNovaRotaMapa(
             setor=setor, mapa=self.msg_mapa_proxy, model=model, parent=self
         )
-        if dialogo.exec() == QDialog.DialogCode.Accepted:
+        if _invocar_dialogo(self, dialogo) == QDialog.DialogCode.Accepted:
             dados = dialogo.obter_dados_rota()
             if dados and dados.get("nome"):
                 if ponto_inicial is not None:

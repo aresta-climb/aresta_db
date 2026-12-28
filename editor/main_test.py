@@ -3,7 +3,6 @@
 
 from pathlib import Path
 from typing import Any
-from unittest.mock import patch
 
 import pytest
 from PySide6.QtCore import QTimer
@@ -895,34 +894,34 @@ def test_controlador_app_configura_tema_claro_na_inicializacao(qtbot, tmp_path: 
     storage, ger_sessao, fake_auth, loja, sync_fake, _sessao = _criar_deps_controlador(
         tmp_path, com_sessao=False
     )
-    with patch("editor.main.configurar_tema_claro_aplicacao") as mock_config:
-        controlador = ControladorAplicativo(
-            storage=storage,
-            gerenciador_sessao=ger_sessao,
-            cliente_auth=fake_auth,
-            servico_loja=loja,
-            sincronizador_git=sync_fake,
-            intervalo_espera_cofre=0.0,
-            pre_aquecer_modulos=False,
-            iniciar_rede_mcp=False,
-            ativar_trava_croqui=False,
-        )
-        try:
-            mock_config.assert_called_once_with(controlador.app)
-        finally:
-            _encerrar_controlador(controlador)
+    apps_configurados: list[Any] = []
+    controlador = ControladorAplicativo(
+        storage=storage,
+        gerenciador_sessao=ger_sessao,
+        cliente_auth=fake_auth,
+        servico_loja=loja,
+        sincronizador_git=sync_fake,
+        intervalo_espera_cofre=0.0,
+        pre_aquecer_modulos=False,
+        iniciar_rede_mcp=False,
+        ativar_trava_croqui=False,
+        configurador_tema=apps_configurados.append,
+    )
+    try:
+        assert apps_configurados == [controlador.app]
+    finally:
+        _encerrar_controlador(controlador)
 
 
 def test_configurar_ambiente_plataforma_define_darkmode_zero(monkeypatch):
     """Garante que a plataforma padrão no Windows desativa o dark mode."""
+    import os
+
     from editor.main import configurar_ambiente_plataforma
 
     monkeypatch.delenv("QT_QPA_PLATFORM", raising=False)
-    with patch("sys.platform", "win32"):
-        configurar_ambiente_plataforma()
-        import os
-
-        assert os.environ.get("QT_QPA_PLATFORM") == "windows:darkmode=0"
+    configurar_ambiente_plataforma(plataforma="win32")
+    assert os.environ.get("QT_QPA_PLATFORM") == "windows:darkmode=0"
 
 
 def test_controlador_app_configura_canal_beta(qtbot, tmp_path: Path, monkeypatch):
@@ -1783,9 +1782,9 @@ def test_condutor_smoke_test_em_memoria_e_validacao_dependencias_nativas(
 
         # 3. mostrar_erro em modo smoke_test encerra sem QMessageBox modal
         codigos_exit: list[int] = []
-        with patch.object(controlador.app, "exit", side_effect=codigos_exit.append):
-            controlador.abertura.show()
-            controlador.mostrar_erro("Falha smoke")
+        controlador._encerrar_app = codigos_exit.append
+        controlador.abertura.show()
+        controlador.mostrar_erro("Falha smoke")
         assert codigos_exit == [1]
 
         # 4. Exceção em mostrar_janela_principal é tratada por _tratar_falha_fatal_transicao
@@ -1794,32 +1793,38 @@ def test_condutor_smoke_test_em_memoria_e_validacao_dependencias_nativas(
         pasta_corrompida.mkdir(parents=True, exist_ok=True)
         (pasta_corrompida / "croqui.yaml").write_text("::: [yaml_invalido\n", encoding="utf-8")
         controlador._caminho_croqui_local = pasta_corrompida
-        with patch.object(controlador.app, "exit", side_effect=codigos_exit.append):
-            controlador.mostrar_janela_principal()
+        controlador.mostrar_janela_principal()
         assert codigos_exit == [1]
 
         # 5. Timeout e detecção de QMessageBox inesperado no condutor smoke test + CLI --smoke-test em main()
         codigos_timeout: list[int] = []
-        ctrl_timeout = ControladorAplicativo(tarefa=_TarefaParada(), iniciar_rede_mcp=False)
-        with patch.object(ctrl_timeout.app, "exit", side_effect=codigos_timeout.append):
-            t_exp = _instalar_condutor_smoke_test(ctrl_timeout, timeout_segundos=-1.0)
-            qtbot.wait_until(lambda: codigos_timeout == [2], timeout=2000)
-            t_exp.stop()
+        ctrl_timeout = ControladorAplicativo(
+            tarefa=_TarefaParada(),
+            iniciar_rede_mcp=False,
+            ao_encerrar_app=codigos_timeout.append,
+        )
+        t_exp = _instalar_condutor_smoke_test(ctrl_timeout, timeout_segundos=-1.0)
+        qtbot.wait_until(lambda: codigos_timeout == [2], timeout=2000)
+        t_exp.stop()
         ctrl_timeout.encerrar_servidores_locais()
         ctrl_timeout.abertura.close()
 
         from PySide6.QtWidgets import QMessageBox
 
         codigos_modal: list[int] = []
-        ctrl_modal = ControladorAplicativo(tarefa=_TarefaParada(), iniciar_rede_mcp=False)
+        ctrl_modal = ControladorAplicativo(
+            tarefa=_TarefaParada(),
+            iniciar_rede_mcp=False,
+            ao_encerrar_app=codigos_modal.append,
+        )
         msg_box = QMessageBox()
-        with (
-            patch("editor.main.QApplication.activeModalWidget", return_value=msg_box),
-            patch.object(ctrl_modal.app, "exit", side_effect=codigos_modal.append),
-        ):
-            t_mod = _instalar_condutor_smoke_test(ctrl_modal, timeout_segundos=10.0)
-            qtbot.wait_until(lambda: codigos_modal == [1], timeout=2000)
-            t_mod.stop()
+        t_mod = _instalar_condutor_smoke_test(
+            ctrl_modal,
+            timeout_segundos=10.0,
+            obter_modal_ativo=lambda: msg_box,
+        )
+        qtbot.wait_until(lambda: codigos_modal == [1], timeout=2000)
+        t_mod.stop()
         msg_box.close()
         ctrl_modal.encerrar_servidores_locais()
         ctrl_modal.abertura.close()
@@ -1831,8 +1836,6 @@ def test_condutor_smoke_test_em_memoria_e_validacao_dependencias_nativas(
         controlador.encerrar_servidores_locais()
         if controlador.abertura:
             controlador.abertura.close()
-
-        import sys
 
         from editor.main import main
         from editor.release_tools.smoke_test_pacote import (
@@ -1847,17 +1850,13 @@ def test_condutor_smoke_test_em_memoria_e_validacao_dependencias_nativas(
             monkeypatch.setenv("ARESTA_SUPABASE_URL", srv_auth.url_base)
             monkeypatch.setenv("ARESTA_SUPABASE_PUBLISHABLE_KEY", "sb_publishable_smoke_fake")
             monkeypatch.setenv("ARESTA_DESATIVAR_TELEMETRIA", "1")
-            monkeypatch.setattr(
-                sys,
-                "argv",
-                [
-                    "editor/main.py",
-                    "--smoke-test",
-                    str(amb_e2e.caminho_repo_upstream / "database" / amb_e2e.id_croqui_oficial),
-                ],
-            )
             with pytest.raises(SystemExit) as exc_info:
-                main()
+                main(
+                    [
+                        "--smoke-test",
+                        str(amb_e2e.caminho_repo_upstream / "database" / amb_e2e.id_croqui_oficial),
+                    ]
+                )
             assert exc_info.value.code == 0
             assert (amb_e2e.diretorio_dados / ".smoke_test_concluido.json").is_file()
             assert srv_auth.contagem_verify >= 1
@@ -1870,11 +1869,10 @@ def test_condutor_smoke_test_em_memoria_e_validacao_dependencias_nativas(
             controlador.abertura.close()
 
 
-def test_main_modo_headless_sucesso_e_erros_argumento(monkeypatch, tmp_path: Path, capsys) -> None:
+def test_main_modo_headless_sucesso_e_erros_argumento(tmp_path: Path, capsys) -> None:
     """Valida a 3ª porta oficial de entrada (--headless) via main() com stdio JSON-RPC real."""
     import io
     import json
-    import sys
 
     from PIL import Image
 
@@ -1882,16 +1880,14 @@ def test_main_modo_headless_sucesso_e_erros_argumento(monkeypatch, tmp_path: Pat
     from scripts.migrador import obter_ultima_versao_migracao
 
     # 1. Sem caminho do croqui -> erro código 1
-    monkeypatch.setattr(sys, "argv", ["editor/main.py", "--headless"])
     with pytest.raises(SystemExit) as exc_sem_arg:
-        main()
+        main(["--headless"])
     assert exc_sem_arg.value.code == 1
     assert "--headless" in capsys.readouterr().err
 
     # 2. Caminho inexistente -> erro código 1
-    monkeypatch.setattr(sys, "argv", ["editor/main.py", "--headless", str(tmp_path / "nao_existe")])
     with pytest.raises(SystemExit) as exc_inexistente:
-        main()
+        main(["--headless", str(tmp_path / "nao_existe")])
     assert exc_inexistente.value.code == 1
     assert "croqui.yaml" in capsys.readouterr().err
 
@@ -1919,10 +1915,8 @@ def test_main_modo_headless_sucesso_e_erros_argumento(monkeypatch, tmp_path: Pat
         )
         + "\n"
     )
-    monkeypatch.setattr(sys, "stdin", entrada_jsonrpc)
-    monkeypatch.setattr(sys, "argv", ["editor/main.py", "--headless", str(pasta_db)])
     with pytest.raises(SystemExit) as exc_ok:
-        main()
+        main(["--headless", str(pasta_db)], entrada_stdio=entrada_jsonrpc)
     assert exc_ok.value.code == 0
     saida = capsys.readouterr().out.strip()
     resposta = json.loads(saida)
@@ -2509,7 +2503,6 @@ def test_main_encaminha_flags_experimentais_cli_para_gui_e_headless(
     """Valida que main() interpreta flags experimentais de CLI em modo GUI, local e --headless."""
     import io
     import json
-    import sys
     import uuid
 
     from PIL import Image
@@ -2576,12 +2569,8 @@ def test_main_encaminha_flags_experimentais_cli_para_gui_e_headless(
     entrada = io.StringIO(
         json.dumps({"jsonrpc": "2.0", "id": 1, "method": "tools/list", "params": {}}) + "\n"
     )
-    monkeypatch.setattr(sys, "stdin", entrada)
-    monkeypatch.setattr(
-        sys, "argv", ["editor/main.py", "--headless", "--habilitar-navegacao", str(pasta_db)]
-    )
     with pytest.raises(SystemExit) as exc_hl:
-        main()
+        main(["--headless", "--habilitar-navegacao", str(pasta_db)], entrada_stdio=entrada)
     assert exc_hl.value.code == 0
     resp_hl = json.loads(capsys.readouterr().out.strip())
     nomes_hl = {t["name"] for t in resp_hl["result"]["tools"]}

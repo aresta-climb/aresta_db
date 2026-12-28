@@ -11,6 +11,7 @@ import base64
 import re
 import sys
 import unicodedata
+from collections.abc import Callable
 from io import BytesIO
 from pathlib import Path
 from typing import Any, cast
@@ -123,6 +124,8 @@ def gerar_qrcode_com_logo(
     tamanho_px: int = 500,
     cor_borda: str = "preta",
     border: int = 2,
+    *,
+    fabrica_imagem_qr: Callable[[qrcode.QRCode[Any]], Any] | None = None,
 ) -> Image.Image:
     """Gera o QR Code com correção de erro nível H e insere o logo oficial centralizado."""
     qr = qrcode.QRCode(
@@ -134,7 +137,11 @@ def gerar_qrcode_com_logo(
     qr.add_data(url)
     qr.make(fit=True)
 
-    img_raw = qr.make_image(fill_color="black", back_color="white")
+    img_raw = (
+        fabrica_imagem_qr(qr)
+        if fabrica_imagem_qr is not None
+        else qr.make_image(fill_color="black", back_color="white")
+    )
     if hasattr(img_raw, "get_image"):
         imagem_qr: Image.Image = cast(Any, img_raw).get_image().convert("RGBA")
     else:
@@ -278,7 +285,12 @@ def obter_logo_topo_padrao(
     return None
 
 
-def _obter_fonte(tamanho: int, negrito: bool = False) -> FreeTypeFont | PILImageFont:
+def _obter_fonte(
+    tamanho: int,
+    negrito: bool = False,
+    *,
+    carregador_fonte: Callable[[str, int], FreeTypeFont] = ImageFont.truetype,
+) -> FreeTypeFont | PILImageFont:
     """Tenta carregar fonte do sistema com tamanho especificado ou recorre à padrão."""
     nomes_fontes = [
         "arialbd.ttf" if negrito else "arial.ttf",
@@ -287,7 +299,7 @@ def _obter_fonte(tamanho: int, negrito: bool = False) -> FreeTypeFont | PILImage
     ]
     for nome in nomes_fontes:
         try:
-            return ImageFont.truetype(nome, tamanho)
+            return carregador_fonte(nome, tamanho)
         except OSError:
             continue
     return ImageFont.load_default()

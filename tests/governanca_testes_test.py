@@ -151,14 +151,14 @@ def test_proibicoes_absolutas_detectam_fake_em_prod_sem_espelho_prefixo_e_py_em_
 
 def test_validar_ratchet_bloqueia_novo_regressao_e_exige_auto_aperto() -> None:
     baseline = {
-        "a_test.py": {"unittest_mock": 4},
-        "b_test.py": {"monkeypatch_mutacao": 2},
-        "removido_test.py": {"unittest_mock": 1},
+        "a_test.py": {"chamadas_privadas": 4},
+        "b_test.py": {"pragma_no_cover": 2},
+        "removido_test.py": {"chamadas_privadas": 1},
     }
     medido = {
-        "a_test.py": MetricasArquivoGovernanca(unittest_mock=5),  # Regressão
-        "b_test.py": MetricasArquivoGovernanca(monkeypatch_mutacao=1),  # Auto-aperto
-        "novo_test.py": MetricasArquivoGovernanca(unittest_mock=1),  # Novo violador
+        "a_test.py": MetricasArquivoGovernanca(chamadas_privadas=5),  # Regressão
+        "b_test.py": MetricasArquivoGovernanca(pragma_no_cover=1),  # Auto-aperto
+        "novo_test.py": MetricasArquivoGovernanca(chamadas_privadas=1),  # Novo violador
     }
     erros = validar_ratchet_governanca(medido, baseline)
     texto = "\n".join(erros)
@@ -168,10 +168,31 @@ def test_validar_ratchet_bloqueia_novo_regressao_e_exige_auto_aperto() -> None:
     assert "removido_test.py" in texto and "Auto-aperto" in texto
 
 
-def test_validar_ratchet_aceita_correspondencia_exata() -> None:
-    baseline = {"a_test.py": {"unittest_mock": 3, "chamadas_privadas": 1}}
+def test_validar_ratchet_proibe_absolutamente_unittest_mock_e_monkeypatch_mesmo_no_baseline() -> (
+    None
+):
+    baseline = {
+        "legado_test.py": {"unittest_mock": 2},
+        "env_test.py": {"monkeypatch_mutacao": 1},
+    }
     medido = {
-        "a_test.py": MetricasArquivoGovernanca(unittest_mock=3, chamadas_privadas=1),
+        "legado_test.py": MetricasArquivoGovernanca(unittest_mock=2),
+        "env_test.py": MetricasArquivoGovernanca(),
+        "novo_mp_test.py": MetricasArquivoGovernanca(monkeypatch_mutacao=1),
+    }
+    erros = validar_ratchet_governanca(medido, baseline)
+    texto = "\n".join(erros)
+    assert "legado_test.py (unittest_mock): encontrado 2" in texto
+    assert "legado_test.py (unittest_mock): entrada no baseline (2)" in texto
+    assert "env_test.py (monkeypatch_mutacao): entrada no baseline (1)" in texto
+    assert "novo_mp_test.py (monkeypatch_mutacao): encontrado 1" in texto
+    assert "injeção de dependência explícita ou Fake determinístico" in texto
+
+
+def test_validar_ratchet_aceita_correspondencia_exata() -> None:
+    baseline = {"a_test.py": {"chamadas_privadas": 3, "pragma_no_cover": 1}}
+    medido = {
+        "a_test.py": MetricasArquivoGovernanca(chamadas_privadas=3, pragma_no_cover=1),
         "limpo_test.py": MetricasArquivoGovernanca(),
     }
     assert validar_ratchet_governanca(medido, baseline) == []

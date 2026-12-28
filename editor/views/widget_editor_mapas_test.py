@@ -3,13 +3,119 @@
 
 # Copyright (C) 2026 ARESTA
 import unittest
-from unittest.mock import MagicMock
 
-from PySide6.QtCore import QPointF, Qt
-from PySide6.QtWidgets import QApplication, QGraphicsRectItem
+from PySide6.QtCore import QEvent, QPoint, QPointF, Qt
+from PySide6.QtGui import QColor, QImage, QPainter, QUndoStack
+from PySide6.QtWidgets import (
+    QApplication,
+    QDialog,
+    QGraphicsRectItem,
+    QGraphicsSceneContextMenuEvent,
+    QGraphicsSceneMouseEvent,
+    QPushButton,
+    QStyleOptionGraphicsItem,
+)
 
 from aresta_api.proto.generated import croqui_pb2
+from editor.controllers.mapas_controller import MapasController
+from editor.models.croqui_model import CroquiModel
+from editor.views.dialogos_sistema_fake import usar_dialogos_sistema_fake
 from editor.views.widget_editor_mapas import CenaDesenho, VisualizadorMapa, WidgetEditorMapas
+
+
+def _criar_evento_mouse_cena(
+    tipo: QEvent.Type,
+    *,
+    pos: QPointF | None = None,
+    scene_pos: QPointF | None = None,
+    button: Qt.MouseButton = Qt.MouseButton.LeftButton,
+    modifiers: Qt.KeyboardModifier = Qt.KeyboardModifier.NoModifier,
+) -> QGraphicsSceneMouseEvent:
+    ev = QGraphicsSceneMouseEvent(tipo)
+    ev.setButton(button)
+    ev.setButtons(button)
+    ev.setModifiers(modifiers)
+    if pos is not None:
+        ev.setPos(pos)
+    if scene_pos is not None:
+        ev.setScenePos(scene_pos)
+    elif pos is not None:
+        ev.setScenePos(pos)
+    return ev
+
+
+def _criar_evento_contexto_cena(
+    *,
+    pos: QPointF | None = None,
+    scene_pos: QPointF | None = None,
+    screen_pos: QPoint | None = None,
+) -> QGraphicsSceneContextMenuEvent:
+    ev = QGraphicsSceneContextMenuEvent(QEvent.Type.GraphicsSceneContextMenu)
+    if pos is not None:
+        ev.setPos(pos)
+    if scene_pos is not None:
+        ev.setScenePos(scene_pos)
+    elif pos is not None:
+        ev.setScenePos(pos)
+    if screen_pos is not None:
+        ev.setScreenPos(screen_pos)
+    return ev
+
+
+def _pintar_item_em_imagem(item, tamanho: int = 80) -> QImage:
+    img = QImage(tamanho, tamanho, QImage.Format.Format_ARGB32)
+    img.fill(Qt.GlobalColor.transparent)
+    painter = QPainter(img)
+    painter.translate(tamanho / 2, tamanho / 2)
+    item.paint(painter, QStyleOptionGraphicsItem(), None)
+    painter.end()
+    return img
+
+
+def _contem_cor_aproximada(img: QImage, alvo: QColor, tol: int = 25) -> bool:
+    for x in range(img.width()):
+        for y in range(img.height()):
+            c = img.pixelColor(x, y)
+            if (
+                c.alpha() > 200
+                and abs(c.red() - alvo.red()) <= tol
+                and abs(c.green() - alvo.green()) <= tol
+                and abs(c.blue() - alvo.blue()) <= tol
+            ):
+                return True
+    return False
+
+
+def _criar_contexto_editor_real(
+    qtbot=None,
+    *,
+    caminho_imagem: str = "imagens/mapa_teste.webp",
+    executor_menu=None,
+    executor_dialogo=None,
+):
+    croqui = croqui_pb2.Croqui(uid="crq_editor_real1", nome="Pico Real")
+    sg = croqui.setores_ou_grupos.add()
+    setor = sg.setor.conteudo
+    setor.uid = "set_editor_real1"
+    setor.nome = "Setor Real"
+    mapa = setor.mapas.add(
+        caminho_imagem_mapa=caminho_imagem,
+        largura_mapa=1000,
+        altura_mapa=1000,
+    )
+    model = CroquiModel(croqui)
+    undo_stack = QUndoStack()
+    controller = MapasController(model, undo_stack)
+    widget = WidgetEditorMapas(
+        mapas_controller=controller,
+        croqui_model=model,
+        executor_menu=executor_menu,
+        executor_dialogo=executor_dialogo,
+    )
+    if qtbot is not None:
+        qtbot.addWidget(widget)
+    proxy_mapa = model.obter_croqui_readonly().setores_ou_grupos[0].setor.conteudo.mapas[0]
+    return widget, model, controller, undo_stack, croqui, setor, mapa, proxy_mapa
 
 
 class TestCenaDesenho(unittest.TestCase):
@@ -20,54 +126,75 @@ class TestCenaDesenho(unittest.TestCase):
             cls.app = QApplication([])
 
     def test_fluxo_interacao_modo_conversao(self):
-        """Simula o fluxo de seleção por área no modo de conversão."""
-        mock_widget = MagicMock(spec=WidgetEditorMapas)
-        mock_widget.convert_mode = True
-        mock_widget.drawing_mode = False
-        mock_widget.selection_origin = None
+        """Simula o fluxo real de seleção por área no modo de conversão convertendo box em círculo."""
+        widget, _model, _ctrl, _stack, _croqui, _setor, mapa, proxy_mapa = (
+            _criar_contexto_editor_real()
+        )
+        poi = mapa.pontos_de_interesse.add(uid="poi_box_conv")
+        poi.retangulo.x = 120
+        poi.retangulo.y = 120
+        poi.retangulo.comprimento = 40
+        poi.retangulo.largura = 40
 
-        cena = CenaDesenho(mock_widget)
+        widget.set_mapa_atual(proxy_mapa, grupo_idx=0, mapa_idx=0, tipo="setor")
+        widget.iniciar_modo_conversao()
+        cena = widget.dados_atuais["cena"]
 
         # 1. Mouse Press
-        evento_press = MagicMock()
-        evento_press.button.return_value = Qt.MouseButton.LeftButton
-        evento_press.scenePos.return_value = QPointF(100, 100)
+        evento_press = _criar_evento_mouse_cena(
+            QEvent.Type.GraphicsSceneMousePress, scene_pos=QPointF(100, 100)
+        )
         cena.mousePressEvent(evento_press)
 
         self.assertIsNotNone(cena.item_selecao)
-        self.assertEqual(mock_widget.selection_origin, QPointF(100, 100))
+        self.assertEqual(widget.selection_origin, QPointF(100, 100))
 
         # 2. Mouse Move
-        evento_move = MagicMock()
-        evento_move.scenePos.return_value = QPointF(200, 250)
+        evento_move = _criar_evento_mouse_cena(
+            QEvent.Type.GraphicsSceneMouseMove, scene_pos=QPointF(200, 250)
+        )
         cena.mouseMoveEvent(evento_move)
 
         rect = cena.item_selecao.rect()
         self.assertEqual(rect.width(), 100)
         self.assertEqual(rect.height(), 150)
 
-        # 3. Mouse Release
-        evento_release = MagicMock()
+        # 3. Mouse Release -> converte retângulo dentro da área para círculo
+        evento_release = _criar_evento_mouse_cena(
+            QEvent.Type.GraphicsSceneMouseRelease, scene_pos=QPointF(200, 250)
+        )
         cena.mouseReleaseEvent(evento_release)
 
         self.assertIsNone(cena.item_selecao)
-        self.assertIsNone(mock_widget.selection_origin)
-        mock_widget.finish_conversion_area.assert_called_once()
+        self.assertIsNone(widget.selection_origin)
+        self.assertFalse(widget.modo_conversao)
+        self.assertTrue(mapa.pontos_de_interesse[0].HasField("circulo"))
 
     def test_interacao_modo_desenho(self):
-        """Garante que o modo de desenho de área livre funciona."""
-        mock_widget = MagicMock(spec=WidgetEditorMapas)
-        mock_widget.convert_mode = False
-        mock_widget.drawing_mode = True
+        """Garante que o modo de desenho de área livre adiciona e desfaz pontos via eventos Qt reais."""
+        widget, _model, _ctrl, _stack, _croqui, _setor, _mapa, proxy_mapa = (
+            _criar_contexto_editor_real()
+        )
+        widget.set_mapa_atual(proxy_mapa, grupo_idx=0, mapa_idx=0, tipo="setor")
+        widget.iniciar_modo_desenho(widget.dados_atuais)
+        cena = widget.dados_atuais["cena"]
 
-        cena = CenaDesenho(mock_widget)
+        evento_esq = _criar_evento_mouse_cena(
+            QEvent.Type.GraphicsSceneMousePress,
+            scene_pos=QPointF(50, 50),
+            button=Qt.MouseButton.LeftButton,
+        )
+        cena.mousePressEvent(evento_esq)
+        self.assertEqual(widget.pontos_desenho, [QPointF(50, 50)])
 
-        evento = MagicMock()
-        evento.button.return_value = Qt.MouseButton.LeftButton
-        evento.scenePos.return_value = QPointF(50, 50)
-
-        cena.mousePressEvent(evento)
-        mock_widget.add_drawing_point.assert_called_with(QPointF(50, 50))
+        evento_dir = _criar_evento_mouse_cena(
+            QEvent.Type.GraphicsSceneMousePress,
+            scene_pos=QPointF(50, 50),
+            button=Qt.MouseButton.RightButton,
+        )
+        cena.mousePressEvent(evento_dir)
+        self.assertEqual(widget.pontos_desenho, [])
+        self.assertFalse(widget.modo_desenho)
 
 
 def test_slider_bulk_vazio_reseta_para_zero(qtbot):
@@ -94,24 +221,6 @@ def test_slider_bulk_vazio_reseta_para_zero(qtbot):
 
 
 def test_configurar_lista_mapas_todos_niveis(qtbot):
-    from unittest.mock import MagicMock
-
-    from PySide6.QtCore import Qt
-
-    from aresta_api.proto.generated import croqui_pb2
-    from editor.models.readonly_proxy import ReadOnlyProxy
-    from editor.views.widget_editor_mapas import WidgetEditorMapas
-
-    widget = WidgetEditorMapas()
-    qtbot.addWidget(widget)
-
-    # Mock do controller e model
-    mock_controller = MagicMock()
-    mock_model = MagicMock()
-    mock_controller.model = mock_model
-    widget.mapas_controller = mock_controller
-
-    # Construção de um Croqui real para testar campos
     croqui = croqui_pb2.Croqui()
 
     # Grupo com Mapa
@@ -132,13 +241,13 @@ def test_configurar_lista_mapas_todos_niveis(qtbot):
     mapa_setor = sg_setor.setor.conteudo.mapas.add()
     mapa_setor.caminho_imagem_mapa = "mapa_setor.webp"
 
-    # Retorna o proxy como o modelo real faria
-    mock_model.obter_croqui_readonly.return_value = ReadOnlyProxy(croqui)
+    model = CroquiModel(croqui)
+    controller = MapasController(model, QUndoStack())
+    widget = WidgetEditorMapas(mapas_controller=controller, croqui_model=model)
+    qtbot.addWidget(widget)
 
-    # Executa o método
     widget.configurar_lista_mapas()
 
-    # Verifica a lista
     assert widget.list_widget.count() == 3
 
     # Mapa do Grupo
@@ -158,22 +267,6 @@ def test_configurar_lista_mapas_todos_niveis(qtbot):
 
 
 def test_configurar_lista_mapas_inclui_escaladas_e_permite_selecao(qtbot):
-    from unittest.mock import MagicMock
-
-    from PySide6.QtCore import Qt
-
-    from aresta_api.proto.generated import croqui_pb2
-    from editor.models.readonly_proxy import ReadOnlyProxy
-    from editor.views.widget_editor_mapas import WidgetEditorMapas
-
-    widget = WidgetEditorMapas()
-    qtbot.addWidget(widget)
-
-    mock_controller = MagicMock()
-    mock_model = MagicMock()
-    mock_controller.model = mock_model
-    widget.mapas_controller = mock_controller
-
     croqui = croqui_pb2.Croqui()
 
     # 1. Escalada dentro de Setor direto
@@ -198,9 +291,11 @@ def test_configurar_lista_mapas_inclui_escaladas_e_permite_selecao(qtbot):
     mapa_via.largura_mapa = 1200
     mapa_via.altura_mapa = 900
 
-    mock_model.obter_croqui_readonly.return_value = ReadOnlyProxy(croqui)
+    model = CroquiModel(croqui)
+    controller = MapasController(model, QUndoStack())
+    widget = WidgetEditorMapas(mapas_controller=controller, croqui_model=model)
+    qtbot.addWidget(widget)
 
-    # Executa a listagem
     widget.configurar_lista_mapas()
 
     assert widget.list_widget.count() == 2
@@ -227,39 +322,22 @@ def test_configurar_lista_mapas_inclui_escaladas_e_permite_selecao(qtbot):
 
 
 def test_selecao_mantida_apos_atualizacao(qtbot):
-    from unittest.mock import MagicMock
-
-    from PySide6.QtCore import Qt
-    from PySide6.QtWidgets import QListWidgetItem
-
-    from aresta_api.proto.generated import croqui_pb2
-    from editor.models.readonly_proxy import ReadOnlyProxy
-    from editor.views.widget_editor_mapas import WidgetEditorMapas
-
-    widget = WidgetEditorMapas()
-    qtbot.addWidget(widget)
-
-    # Mock do controller e model
-    mock_controller = MagicMock()
-    mock_model = MagicMock()
-
     croqui = croqui_pb2.Croqui()
     sg = croqui.setores_ou_grupos.add()
     mapa = sg.setor.conteudo.mapas.add()
     mapa.caminho_imagem_mapa = "mapa.png"
 
-    mock_model.obter_croqui_readonly.return_value = ReadOnlyProxy(croqui)
-    mock_controller.model = mock_model
-    widget.mapas_controller = mock_controller
+    model = CroquiModel(croqui)
+    undo_stack = QUndoStack()
+    controller = MapasController(model, undo_stack)
+    widget = WidgetEditorMapas(mapas_controller=controller, croqui_model=model)
+    qtbot.addWidget(widget)
 
-    # Preenche manualmente a lista e seleciona
-    item = QListWidgetItem("mapa.png")
-    item.setData(Qt.ItemDataRole.UserRole, ("setor", 0, 0))
-    widget.list_widget.addItem(item)
-    widget.list_widget.setCurrentItem(item)
+    widget.configurar_lista_mapas()
+    widget.list_widget.setCurrentRow(0)
 
-    # Chama _atualizar_lista_mapas. Isso deve recriar os itens, mas preservar a seleção.
-    widget._atualizar_lista_mapas()
+    # Dispara reconstrução da lista via notificação real de croqui salvo
+    model.notificar_croqui_salvo()
 
     assert widget.list_widget.count() == 1
     current = widget.list_widget.currentItem()
@@ -268,47 +346,33 @@ def test_selecao_mantida_apos_atualizacao(qtbot):
 
 
 def test_zoom_nao_reseta_ao_alterar_pontos(qtbot):
-
     from PySide6.QtGui import QTransform
-
-    from aresta_api.proto.generated import croqui_pb2
-    from editor.views.widget_editor_mapas import CenaDesenho, WidgetEditorMapas
 
     widget = WidgetEditorMapas()
     qtbot.addWidget(widget)
 
-    # Define estado atual
     msg_mapa = croqui_pb2.Mapa()
     poi = msg_mapa.pontos_de_interesse.add()
     poi.uid = "p1"
 
-    widget.dados_atuais = {"cena": CenaDesenho(widget), "itens_bb": []}
-    widget.msg_mapa_proxy = msg_mapa
+    widget.carregar_mapa(msg_mapa, reset_zoom=True)
 
     # Configura zoom artificial
     transform = QTransform().scale(2.0, 2.0)
     widget.visualizador.setTransform(transform)
 
-    # Simula chamada interna de update sem resetar zoom
-    widget._renderizar_mapa(reset_zoom=False)
+    # Recarrega preservando o zoom
+    widget.carregar_mapa(msg_mapa, reset_zoom=False)
 
     assert widget.visualizador.transform().m11() == 2.0
     assert widget.visualizador.transform().m22() == 2.0
 
 
-def test_deletar_poi_com_tecla_delete(qtbot, mocker):
-    from PySide6.QtCore import Qt
-
-    from aresta_api.proto.generated import croqui_pb2
-    from editor.models.readonly_proxy import ReadOnlyProxy
-    from editor.views.widget_editor_mapas import WidgetEditorMapas
-
-    # Configuração
-    widget = WidgetEditorMapas()
-    qtbot.addWidget(widget)
-
-    mapa_proto = croqui_pb2.Mapa()
-    poi = mapa_proto.pontos_de_interesse.add()
+def test_deletar_poi_com_tecla_delete(qtbot):
+    widget, _model, _ctrl, undo_stack, _croqui, _setor, mapa, proxy_mapa = (
+        _criar_contexto_editor_real(qtbot)
+    )
+    poi = mapa.pontos_de_interesse.add()
     poi.uid = "poi_1"
     poi.rotulo = "POI 1"
     poi.retangulo.x = 10
@@ -316,238 +380,57 @@ def test_deletar_poi_com_tecla_delete(qtbot, mocker):
     poi.retangulo.comprimento = 20
     poi.retangulo.largura = 20
 
-    widget.set_mapa_atual(ReadOnlyProxy(mapa_proto))
-
-    # Pegar o item renderizado
+    widget.set_mapa_atual(proxy_mapa, grupo_idx=0, mapa_idx=0, tipo="setor")
     assert len(widget.itens_poi) == 1
     item = list(widget.itens_poi.values())[0]
 
-    # Mock do callback_deletar
-    item.callback_deletar = mocker.MagicMock()
-
-    # Selecionar o item na cena
+    # Selecionar o item na cena e pressionar Delete
     item.setSelected(True)
-
-    # Simular pressionamento da tecla Delete na cena (ou no view)
     qtbot.keyClick(widget.visualizador.viewport(), Qt.Key.Key_Delete)
 
-    # Verificar se o callback foi chamado
-    item.callback_deletar.assert_called_once_with(item)
+    assert len(mapa.pontos_de_interesse) == 0
+    assert len(widget.itens_poi) == 0
+
+    undo_stack.undo()
+    assert len(mapa.pontos_de_interesse) == 1
+    assert mapa.pontos_de_interesse[0].uid == "poi_1"
 
 
-def test_configurar_lista_mapas_todos_niveis(qtbot):
-    from unittest.mock import MagicMock
+def test_renomear_poi_no_mapa(qtbot):
+    def _escolher_renomear(menu, _pos):
+        return next((a for a in menu.actions() if a.text() == "Renomear Ponto de Interesse"), None)
 
-    from PySide6.QtCore import Qt
+    def _preencher_dialogo(dialogo: QDialog) -> int:
+        dialogo.input_id.setText("poi_novo")
+        dialogo.input_label.setText("Label Novo")
+        return int(QDialog.DialogCode.Accepted)
 
-    from aresta_api.proto.generated import croqui_pb2
-    from editor.models.readonly_proxy import ReadOnlyProxy
-    from editor.views.widget_editor_mapas import WidgetEditorMapas
-
-    widget = WidgetEditorMapas()
-    qtbot.addWidget(widget)
-
-    # Mock do controller e model
-    mock_controller = MagicMock()
-    mock_model = MagicMock()
-    mock_controller.model = mock_model
-    widget.mapas_controller = mock_controller
-
-    # Construção de um Croqui real para testar campos
-    croqui = croqui_pb2.Croqui()
-
-    # Grupo com Mapa
-    sg_grupo = croqui.setores_ou_grupos.add()
-    sg_grupo.grupo.conteudo.nome = "Grupo Teste"
-    mapa_grupo = sg_grupo.grupo.conteudo.mapas.add()
-    mapa_grupo.caminho_imagem_mapa = "mapa_grupo.webp"
-
-    # Setor dentro do Grupo com Mapa
-    subsetor = sg_grupo.grupo.conteudo.setores.add()
-    subsetor.conteudo.nome = "Sub-Setor Teste"
-    mapa_subsetor = subsetor.conteudo.mapas.add()
-    mapa_subsetor.caminho_imagem_mapa = "mapa_subsetor.webp"
-
-    # Setor raiz com Mapa
-    sg_setor = croqui.setores_ou_grupos.add()
-    sg_setor.setor.conteudo.nome = "Setor Teste"
-    mapa_setor = sg_setor.setor.conteudo.mapas.add()
-    mapa_setor.caminho_imagem_mapa = "mapa_setor.webp"
-
-    # Retorna o proxy como o modelo real faria
-    mock_model.obter_croqui_readonly.return_value = ReadOnlyProxy(croqui)
-
-    # Executa o método
-    widget.configurar_lista_mapas()
-
-    # Verifica a lista
-    assert widget.list_widget.count() == 3
-
-    # Mapa do Grupo
-    item_grupo = widget.list_widget.item(0)
-    assert item_grupo.text() == "mapa_grupo.webp"
-    assert item_grupo.data(Qt.ItemDataRole.UserRole) == ("grupo", 0, 0)
-
-    # Mapa do Sub-Setor (dentro do Grupo)
-    item_subsetor = widget.list_widget.item(1)
-    assert item_subsetor.text() == "mapa_subsetor.webp"
-    assert item_subsetor.data(Qt.ItemDataRole.UserRole) == ("subsetor", 0, 0, 0)
-
-    # Mapa do Setor
-    item_setor = widget.list_widget.item(2)
-    assert item_setor.text() == "mapa_setor.webp"
-    assert item_setor.data(Qt.ItemDataRole.UserRole) == ("setor", 1, 0)
-
-
-def test_selecao_mantida_apos_atualizacao(qtbot):
-    from unittest.mock import MagicMock
-
-    from PySide6.QtCore import Qt
-    from PySide6.QtWidgets import QListWidgetItem
-
-    from aresta_api.proto.generated import croqui_pb2
-    from editor.models.readonly_proxy import ReadOnlyProxy
-    from editor.views.widget_editor_mapas import WidgetEditorMapas
-
-    widget = WidgetEditorMapas()
-    qtbot.addWidget(widget)
-
-    # Mock do controller e model
-    mock_controller = MagicMock()
-    mock_model = MagicMock()
-
-    croqui = croqui_pb2.Croqui()
-    sg = croqui.setores_ou_grupos.add()
-    mapa = sg.setor.conteudo.mapas.add()
-    mapa.caminho_imagem_mapa = "mapa.png"
-
-    mock_model.obter_croqui_readonly.return_value = ReadOnlyProxy(croqui)
-    mock_controller.model = mock_model
-    widget.mapas_controller = mock_controller
-
-    # Preenche manualmente a lista e seleciona
-    item = QListWidgetItem("mapa.png")
-    item.setData(Qt.ItemDataRole.UserRole, ("setor", 0, 0))
-    widget.list_widget.addItem(item)
-    widget.list_widget.setCurrentItem(item)
-
-    # Chama _atualizar_lista_mapas. Isso deve recriar os itens, mas preservar a seleção.
-    widget._atualizar_lista_mapas()
-
-    assert widget.list_widget.count() == 1
-    current = widget.list_widget.currentItem()
-    assert current is not None
-    assert current.data(Qt.ItemDataRole.UserRole) == ("setor", 0, 0)
-
-
-def test_zoom_nao_reseta_ao_alterar_pontos(qtbot):
-
-    from PySide6.QtGui import QTransform
-
-    from aresta_api.proto.generated import croqui_pb2
-    from editor.views.widget_editor_mapas import CenaDesenho, WidgetEditorMapas
-
-    widget = WidgetEditorMapas()
-    qtbot.addWidget(widget)
-
-    # Define estado atual
-    msg_mapa = croqui_pb2.Mapa()
-    poi = msg_mapa.pontos_de_interesse.add()
-    poi.uid = "p1"
-
-    widget.dados_atuais = {"cena": CenaDesenho(widget), "itens_bb": []}
-    widget.msg_mapa_proxy = msg_mapa
-
-    # Configura zoom artificial
-    transform = QTransform().scale(2.0, 2.0)
-    widget.visualizador.setTransform(transform)
-
-    # Simula chamada interna de update sem resetar zoom
-    widget._renderizar_mapa(reset_zoom=False)
-
-    assert widget.visualizador.transform().m11() == 2.0
-    assert widget.visualizador.transform().m22() == 2.0
-
-
-def test_renomear_poi_no_mapa(qtbot, mocker):
-    from unittest.mock import MagicMock
-
-    from PySide6.QtWidgets import QDialog
-
-    from aresta_api.proto.generated import croqui_pb2
-    from editor.models.readonly_proxy import ReadOnlyProxy
-    from editor.views.widget_editor_mapas import BaseItemPOI, WidgetEditorMapas
-
-    widget = WidgetEditorMapas()
-    qtbot.addWidget(widget)
-
-    mock_controller = MagicMock()
-    widget.mapas_controller = mock_controller
-
-    mapa_proto = croqui_pb2.Mapa()
-    poi = mapa_proto.pontos_de_interesse.add()
+    widget, _model, _ctrl, undo_stack, _croqui, _setor, mapa, proxy_mapa = (
+        _criar_contexto_editor_real(
+            qtbot,
+            executor_menu=_escolher_renomear,
+            executor_dialogo=_preencher_dialogo,
+        )
+    )
+    poi = mapa.pontos_de_interesse.add()
     poi.uid = "poi_antigo"
     poi.rotulo = "Label Antigo"
+    poi.circulo.x = 50
+    poi.circulo.y = 50
+    poi.circulo.raio = 15
 
-    widget.msg_mapa_proxy = ReadOnlyProxy(mapa_proto)
+    widget.set_mapa_atual(proxy_mapa, grupo_idx=0, mapa_idx=0, tipo="setor")
+    item = widget.itens_poi[0]
 
-    class FakeScene:
-        def __init__(self, editor):
-            self.widget_editor = editor
+    evento = _criar_evento_contexto_cena(pos=QPointF(50, 50), screen_pos=QPoint(100, 100))
+    item.contextMenuEvent(evento)
 
-    class FakeItem(BaseItemPOI):
-        def __init__(self, pt_dict):
-            super().__init__()
-            self.pt_dict = pt_dict
-            self.item_texto = MagicMock()
-            self._scene = FakeScene(widget)
+    assert mapa.pontos_de_interesse[0].uid == "poi_novo"
+    assert mapa.pontos_de_interesse[0].rotulo == "Label Novo"
 
-        def scene(self):
-            return self._scene
-
-        def setToolTip(self, text):
-            pass
-
-        def obter_dict_atualizado(self):
-            return self.pt_dict.copy()
-
-    item = FakeItem({"uid": "poi_antigo", "rotulo": "Label Antigo"})
-    widget.itens_poi = {0: item}
-    widget.dados_arquivos = {"chave1": {"itens_bb": [item]}}
-
-    # Mock do dialogo
-    mocker.patch(
-        "editor.views.widget_editor_mapas.DialogoEdicaoPOI.exec",
-        return_value=QDialog.DialogCode.Accepted,
-    )
-    mocker.patch(
-        "editor.views.widget_editor_mapas.DialogoEdicaoPOI.obter_valores",
-        return_value=("poi_novo", "Label Novo", ""),
-    )
-
-    # Mock do QMenu para simular clique em Renomear sem abrir modal nativo
-    mock_menu_class = mocker.patch("editor.views.widget_editor_mapas.QMenu")
-    mock_menu_inst = mock_menu_class.return_value
-    mock_acao_renomear = MagicMock()
-
-    def fake_add_action(text):
-        if text == "Renomear Ponto de Interesse":
-            return mock_acao_renomear
-        return MagicMock()
-
-    mock_menu_inst.addAction.side_effect = fake_add_action
-    mock_menu_inst.exec.return_value = mock_acao_renomear
-
-    evento = MagicMock()
-    evento.screenPos.return_value = None
-
-    item.tratar_menu_contexto(evento, None)
-
-    # Verifica se mover_poi foi chamado com o novo id
-    assert mock_controller.mover_poi.called, "mover_poi deveria ter sido chamado ao renomear o item"
-    args = mock_controller.mover_poi.call_args[0]
-    assert args[1] == 0  # index do poi
-    assert args[3].uid == "poi_novo"  # o novo poi gerado deve ter o uid atualizado
+    undo_stack.undo()
+    assert mapa.pontos_de_interesse[0].uid == "poi_antigo"
+    assert mapa.pontos_de_interesse[0].rotulo == "Label Antigo"
 
 
 def test_poi_snapping_to_integers():
@@ -640,39 +523,21 @@ class TestWidgetEditorMapasLayout(unittest.TestCase):
 
 
 def test_mapas_gerais_sao_listados_e_carregados(qtbot):
-    from unittest.mock import MagicMock
-
     from aresta_api.proto.generated.croqui_pb2 import Croqui
-    from editor.controllers.mapas_controller import MapasController
-    from editor.models.croqui_model import CroquiModel
-    from editor.views.widget_editor_mapas import WidgetEditorMapas
 
     croqui = Croqui()
     mapa_geral = croqui.mapas_gerais.conteudo.mapas.add()
     mapa_geral.caminho_imagem_mapa = "mapa_geral_1.jpg"
 
-    class MockSignal:
-        def connect(self, f):
-            pass
-
-    mock_model = MagicMock(spec=CroquiModel)
-    mock_model.dado_alterado = MockSignal()
-    mock_model.repeated_adicionado = MockSignal()
-    mock_model.repeated_removido = MockSignal()
-    mock_model.obter_croqui_readonly.return_value = croqui
-
-    controller = MapasController(mock_model, None)
-    widget = WidgetEditorMapas(mapas_controller=controller)
+    model = CroquiModel(croqui)
+    controller = MapasController(model, QUndoStack())
+    widget = WidgetEditorMapas(mapas_controller=controller, croqui_model=model)
+    qtbot.addWidget(widget)
     widget.configurar_lista_mapas()
 
-    # Check if the map is listed in the sidebar
-    items = []
-    for i in range(widget.list_widget.count()):
-        items.append(widget.list_widget.item(i).text())
-
+    items = [widget.list_widget.item(i).text() for i in range(widget.list_widget.count())]
     assert "mapa_geral_1.jpg" in items
 
-    # Simulate clicking on it
     widget.selecionar_mapa_por_indices(-1, 0)
     assert widget.msg_mapa_proxy is not None
     assert widget.msg_mapa_proxy.caminho_imagem_mapa == "mapa_geral_1.jpg"
@@ -724,32 +589,17 @@ def test_hover_out_em_modo_linkagem_restaura_highlight(qtbot):
 
 def test_clique_poi_atualiza_cor_imediato(qtbot):
     """[TDD] Verifica se clicar num POI no modo linkagem atualiza o highlight imediatamente."""
-    from unittest.mock import MagicMock
-
-    from PySide6.QtGui import QColor
-
-    from aresta_api.proto.generated import croqui_pb2
-    from editor.models.readonly_proxy import ReadOnlyProxy
-    from editor.views.widget_editor_mapas import WidgetEditorMapas
-
-    widget = WidgetEditorMapas()
-    qtbot.addWidget(widget)
-
-    # Mock do controller
-    mock_controller = MagicMock()
-    widget.mapas_controller = mock_controller
-
-    mapa = croqui_pb2.Mapa()
+    widget, _model, _ctrl, _stack, _croqui, _setor, mapa, proxy_mapa = _criar_contexto_editor_real(
+        qtbot
+    )
     poi = mapa.pontos_de_interesse.add()
     poi.uid = "poi_1"
     poi.retangulo.x = 10
     poi.retangulo.y = 10
     poi.retangulo.comprimento = 20
     poi.retangulo.largura = 20
-
     ref = mapa.referencias.add()
 
-    proxy_mapa = ReadOnlyProxy(mapa)
     widget.set_mapa_atual(proxy_mapa)
 
     # Inicia modo linkagem
@@ -762,31 +612,37 @@ def test_clique_poi_atualiza_cor_imediato(qtbot):
     # Simula o clique no POI no modo linkagem
     widget.tratar_clique_poi_linkagem("poi_1")
 
-    # Agora deve estar ciano
+    # Agora deve estar ciano e gravado no modelo
     assert item_visual.brush.color() == QColor(0, 255, 255, 150)
+    assert list(mapa.referencias[0].pontos_uids) == ["poi_1"]
 
 
 def test_clique_poi_chama_handler_com_id_correto(qtbot):
     """[TDD] Verifica se o clique no POI chama o _clique_handler com o ID extraido do pt_dict."""
-    from unittest.mock import MagicMock
-
-    from PySide6.QtCore import Qt
-
     from editor.views.widget_editor_mapas import ItemBoundingRetangulo
 
     pt_dict = {"id": "poi_123", "retangulo": {"x": 10, "y": 10, "comprimento": 20, "largura": 20}}
     item = ItemBoundingRetangulo(pt_dict, lambda x: None)
 
-    handler = MagicMock(return_value=True)
+    cliques: list[str] = []
+
+    def handler(pid: str) -> bool:
+        cliques.append(pid)
+        return True
+
     item.set_clique_handler(handler)
 
-    evento = MagicMock()
-    evento.modifiers.return_value = Qt.KeyboardModifier.NoModifier
+    evento = _criar_evento_mouse_cena(
+        QEvent.Type.GraphicsSceneMousePress,
+        pos=QPointF(5, 5),
+        modifiers=Qt.KeyboardModifier.NoModifier,
+    )
+    evento.ignore()
 
     item.mousePressEvent(evento)
 
-    handler.assert_called_once_with("poi_123")
-    evento.accept.assert_called_once()
+    assert cliques == ["poi_123"]
+    assert evento.isAccepted() is True
 
 
 def test_iniciar_modo_camera_nao_crash_e_cria_overlay(qtbot):
@@ -851,32 +707,18 @@ def test_iniciar_modo_camera_destaca_pois_ciano(qtbot):
 
 def test_salvar_ajuste_camera_converte_para_int(qtbot):
     """[TDD] Verifica se o salvamento do ajuste converte posicao_horizontal e vertical para inteiro."""
-    from unittest.mock import MagicMock
+    widget, _model, _ctrl, _stack, _croqui, _setor, mapa, proxy_mapa = _criar_contexto_editor_real(
+        qtbot
+    )
+    mapa.referencias.add()
 
-    from aresta_api.proto.generated import croqui_pb2
-    from editor.models.readonly_proxy import ReadOnlyProxy
-    from editor.views.widget_editor_mapas import WidgetEditorMapas
-
-    widget = WidgetEditorMapas()
-    qtbot.addWidget(widget)
-
-    mock_controller = MagicMock()
-    widget.mapas_controller = mock_controller
-
-    mapa = croqui_pb2.Mapa()
-    ref = mapa.referencias.add()
-
-    proxy_mapa = ReadOnlyProxy(mapa)
     widget.set_mapa_atual(proxy_mapa)
 
-    widget.iniciar_modo_camera(0, ref)
+    widget.iniciar_modo_camera(0, proxy_mapa.referencias[0])
     widget.salvar_ajuste_camera()
 
-    mock_controller.alterar_referencia.assert_called_once()
-    ref_salva = mock_controller.alterar_referencia.call_args[0][3]
-
-    # Verifica se foram passados valores inteiros (no protobuf types)
-    # Se os valores não dessem crash no protobuf gerado, foi validado.
+    ref_salva = mapa.referencias[0]
+    assert ref_salva.HasField("ajuste_de_camera")
     assert isinstance(ref_salva.ajuste_de_camera.posicao_horizontal, int)
     assert isinstance(ref_salva.ajuste_de_camera.posicao_vertical, int)
 
@@ -1025,60 +867,33 @@ def test_camera_overlay_cor(qtbot):
 
 
 def test_salvar_ajuste_camera_parametros(qtbot):
-    """[TDD] Verifica se o salvar ajuste de câmera passa os parâmetros corretos e não crasha."""
-    from unittest.mock import Mock
+    """[TDD] Verifica se o salvar ajuste de câmera persiste parâmetros corretos no controller real."""
+    widget, _model, _ctrl, _stack, _croqui, _setor, mapa, proxy_mapa = _criar_contexto_editor_real(
+        qtbot
+    )
+    mapa.referencias.add()
 
-    from aresta_api.proto.generated import croqui_pb2
-    from editor.models.readonly_proxy import ReadOnlyProxy
-    from editor.views.widget_editor_mapas import WidgetEditorMapas
+    widget.set_mapa_atual(proxy_mapa)
+    widget.dados_atuais["cena"].setSceneRect(0.0, 0.0, 1000.0, 1000.0)
 
-    widget = WidgetEditorMapas()
-    qtbot.addWidget(widget)
+    widget.iniciar_modo_camera(0, proxy_mapa.referencias[0])
+    w_cam = 500.0
+    h_cam = w_cam * (16.0 / 9.0)
+    widget.item_camera_overlay.setRect(0.0, 0.0, w_cam, h_cam)
+    widget.item_camera_overlay.setPos(500.0 - w_cam / 2.0, 500.0 - h_cam / 2.0)
+    zoom_esperado = 1000.0 / widget.item_camera_overlay.sceneBoundingRect().width()
 
-    mapa = croqui_pb2.Mapa()
-    ref = mapa.referencias.add()
-    proxy = ReadOnlyProxy(mapa)
-    widget.msg_mapa_proxy = proxy
+    widget.salvar_ajuste_camera()
 
-    widget.visualizador = Mock()
-    from PySide6.QtCore import QRectF
-
-    widget.visualizador.sceneRect.return_value = QRectF(0, 0, 1000, 1000)
-    widget.visualizador.scene = Mock(return_value=Mock())
-
-    # Mock do item_camera_overlay
-    widget.item_camera_overlay = Mock()
-    mock_rect = Mock()
-    mock_rect.width.return_value = 500
-    mock_rect.center.return_value.x.return_value = 500
-    mock_rect.center.return_value.y.return_value = 500
-    widget.item_camera_overlay.sceneBoundingRect.return_value = mock_rect
-
-    widget.referencia_camera_ativa = proxy.referencias[0]
-    widget.camera_ref_idx = 0
-    widget.modo_camera = True
-
-    controller_mock = Mock()
-    widget.mapas_controller = controller_mock
-
-    try:
-        widget.salvar_ajuste_camera()
-    except TypeError as e:
-        import pytest
-
-        pytest.fail(f"Crash de TypeError: {e}")
-
-    assert controller_mock.alterar_referencia.called, "alterar_referencia não foi chamado"
-    args = controller_mock.alterar_referencia.call_args[0]
-    assert len(args) == 4, f"alterar_referencia foi chamado com {len(args)} argumentos, esperados 4"
+    ref_salva = mapa.referencias[0]
+    assert ref_salva.HasField("ajuste_de_camera")
+    assert abs(ref_salva.ajuste_de_camera.zoom - zoom_esperado) < 0.01
+    assert ref_salva.ajuste_de_camera.posicao_horizontal == 50
+    assert ref_salva.ajuste_de_camera.posicao_vertical == 50
 
 
 def test_label_modo_exibida(qtbot):
     """[TDD] Verifica se a label_modo existe e é exibida nos modos de câmera e linkagem."""
-    from unittest.mock import Mock
-
-    from editor.views.widget_editor_mapas import WidgetEditorMapas
-
     widget = WidgetEditorMapas()
     qtbot.addWidget(widget)
 
@@ -1086,16 +901,10 @@ def test_label_modo_exibida(qtbot):
         "label_modo não existe, provavelmente ainda é label_desenho"
     )
 
-    # Mock inicialização
-    widget.visualizador = Mock()
-    from PySide6.QtCore import QRectF
-
-    widget.visualizador.sceneRect.return_value = QRectF(0, 0, 1000, 1000)
-    widget.visualizador.scene = Mock(return_value=Mock())
-
-    from aresta_api.proto.generated import croqui_pb2
-
-    ref = croqui_pb2.Mapa.Referencia()
+    mapa = croqui_pb2.Mapa()
+    ref = mapa.referencias.add()
+    widget.carregar_mapa(mapa)
+    widget.dados_atuais["cena"].setSceneRect(0.0, 0.0, 1000.0, 1000.0)
 
     # Teste Linkagem
     widget.iniciar_modo_linkagem(0, ref)
@@ -1110,72 +919,41 @@ def test_label_modo_exibida(qtbot):
 
 
 def test_linkar_pois_seleciona_pois(qtbot):
-    """[TDD] Verifica se clicar em um POI no modo linkagem adiciona/remove ele da lista e chama o controller."""
-    from unittest.mock import Mock
+    """[TDD] Verifica se clicar em um POI no modo linkagem adiciona/remove ele da lista e persiste no controller."""
+    widget, _model, _ctrl, _stack, _croqui, _setor, mapa, proxy_mapa = _criar_contexto_editor_real(
+        qtbot
+    )
+    ref = mapa.referencias.add()
+    ref.pontos_uids.append("100")
 
-    from aresta_api.proto.generated import croqui_pb2
-    from editor.views.widget_editor_mapas import WidgetEditorMapas
-
-    widget = WidgetEditorMapas()
-    qtbot.addWidget(widget)
-
-    ref = croqui_pb2.Mapa.Referencia()
-    ref.pontos_uids.append("100")  # já tem o 100
-
-    widget.mapas_controller = Mock()
-    widget.msg_mapa_proxy = Mock()
-
-    widget.iniciar_modo_linkagem(0, ref)
+    widget.set_mapa_atual(proxy_mapa)
+    widget.iniciar_modo_linkagem(0, proxy_mapa.referencias[0])
 
     # 1. Clicar num POI que NÃO está na referência (ex: "200") -> DEVE ADICIONAR
     widget.tratar_clique_poi_linkagem("200")
-    assert widget.mapas_controller.alterar_referencia.called
-    args = widget.mapas_controller.alterar_referencia.call_args[0]
-    ref_nova = args[3]
-    assert "200" in ref_nova.pontos_uids
-    assert "100" in ref_nova.pontos_uids
+    assert "200" in mapa.referencias[0].pontos_uids
+    assert "100" in mapa.referencias[0].pontos_uids
 
     # 2. Clicar no POI que JÁ ESTÁ na referência (ex: "100") -> DEVE REMOVER
-    widget.mapas_controller.alterar_referencia.reset_mock()
-    # como a ref_nova virou a linkagem_ref localmente:
     widget.tratar_clique_poi_linkagem("100")
-    assert widget.mapas_controller.alterar_referencia.called
-    args = widget.mapas_controller.alterar_referencia.call_args[0]
-    ref_nova2 = args[3]
-    assert "100" not in ref_nova2.pontos_uids
-    assert "200" in ref_nova2.pontos_uids
+    assert "100" not in mapa.referencias[0].pontos_uids
+    assert "200" in mapa.referencias[0].pontos_uids
 
 
 def test_remover_ajuste_camera_limpa_field_e_salva(qtbot):
     """[TDD] Verifica se remover_ajuste_camera limpa a configuração de câmera e notifica o controller."""
-    from unittest.mock import MagicMock
-
-    from aresta_api.proto.generated import croqui_pb2
-    from editor.models.readonly_proxy import ReadOnlyProxy
-    from editor.views.widget_editor_mapas import WidgetEditorMapas
-
-    widget = WidgetEditorMapas()
-    qtbot.addWidget(widget)
-
-    mock_controller = MagicMock()
-    widget.mapas_controller = mock_controller
-
-    mapa = croqui_pb2.Mapa()
+    widget, _model, _ctrl, _stack, _croqui, _setor, mapa, proxy_mapa = _criar_contexto_editor_real(
+        qtbot
+    )
     ref = mapa.referencias.add()
     ref.ajuste_de_camera.zoom = 2.0
     ref.ajuste_de_camera.posicao_horizontal = 50
     ref.ajuste_de_camera.posicao_vertical = 50
 
-    proxy_mapa = ReadOnlyProxy(mapa)
     widget.set_mapa_atual(proxy_mapa)
-
     widget.remover_ajuste_camera(0)
 
-    mock_controller.alterar_referencia.assert_called_once()
-    ref_salva = mock_controller.alterar_referencia.call_args[0][3]
-
-    # Verifica se a câmera sumiu na referência enviada pro banco
-    assert not ref_salva.HasField("ajuste_de_camera")
+    assert not mapa.referencias[0].HasField("ajuste_de_camera")
 
 
 def test_hover_referencia_desenha_camera_estatica(qtbot):
@@ -1222,36 +1000,23 @@ def test_linkagem_signal_conectado_no_editor_mapas(qtbot):
 
 def test_salvar_ajuste_camera_compensa_posicao_cena(qtbot):
     """[TDD] Bug 2: Verifica se o centro da câmera salvo e carregado leva em conta scene_rect().x() e y()."""
-    from unittest.mock import Mock
-
-    from PySide6.QtCore import QRectF
-
-    from aresta_api.proto.generated import croqui_pb2
-    from editor.views.widget_editor_mapas import WidgetEditorMapas
-
-    widget = WidgetEditorMapas()
-    qtbot.addWidget(widget)
-
-    widget.visualizador = Mock()
-    widget.visualizador.sceneRect.return_value = QRectF(-50.0, -100.0, 1000.0, 1000.0)
-    widget.visualizador.scene = Mock(return_value=Mock())
-
-    mapa = croqui_pb2.Mapa()
+    widget, _model, _ctrl, _stack, _croqui, _setor, mapa, proxy_mapa = _criar_contexto_editor_real(
+        qtbot
+    )
     ref = mapa.referencias.add()
     ref.ajuste_de_camera.posicao_horizontal = 50
     ref.ajuste_de_camera.posicao_vertical = 50
     ref.ajuste_de_camera.zoom = 2.0
 
-    widget.msg_mapa_proxy = mapa
-    widget.mapas_controller = Mock()
+    widget.set_mapa_atual(proxy_mapa)
+    widget.dados_atuais["cena"].setSceneRect(-50.0, -100.0, 1000.0, 1000.0)
 
-    widget.iniciar_modo_camera(0, ref)
+    widget.iniciar_modo_camera(0, proxy_mapa.referencias[0])
     assert widget.item_camera_overlay.scenePos().x() == 200.0
     assert abs(widget.item_camera_overlay.scenePos().y() - (-44.44444444444446)) < 0.1
 
     widget.salvar_ajuste_camera()
-    args = widget.mapas_controller.alterar_referencia.call_args[0]
-    ref_nova = args[3]
+    ref_nova = mapa.referencias[0]
     assert ref_nova.ajuste_de_camera.posicao_horizontal == 50
     assert ref_nova.ajuste_de_camera.posicao_vertical == 50
 
@@ -1297,15 +1062,17 @@ def test_item_camera_overlay_resize_pela_borda(qtbot):
 
 def test_carregar_mapa_salva_card_camera_ativo(qtbot):
     """[TDD] Bug 4: Verifica se carregar_mapa salva card_camera_ativo."""
-    from unittest.mock import Mock
-
-    from aresta_api.proto.generated import croqui_pb2
     from editor.views.widget_painel_referencias import PainelReferencias
 
-    mapa = croqui_pb2.Mapa()
+    croqui = croqui_pb2.Croqui()
+    sg = croqui.setores_ou_grupos.add()
+    mapa = sg.setor.conteudo.mapas.add()
     mapa.referencias.add()
+    model = CroquiModel(croqui)
+    controller = MapasController(model, QUndoStack())
 
-    painel = PainelReferencias(Mock())
+    painel = PainelReferencias(controller)
+    qtbot.addWidget(painel)
     painel.msg_mapa_proxy = mapa
     painel.carregar_mapa(mapa)
 
@@ -1324,35 +1091,24 @@ def test_carregar_mapa_salva_card_camera_ativo(qtbot):
 
 
 def test_atualizar_lista_mapas_ignora_referencias(qtbot):
-    """[TDD] Verifica se o _atualizar_lista_mapas ignora atualizações no campo 'referencias' para não recarregar o mapa inteiro."""
-    from unittest.mock import Mock
+    """[TDD] Verifica se atualizações no campo 'referencias' não reconstroem a lista de mapas."""
+    widget, model, _ctrl, _stack, croqui, _setor, mapa, _proxy = _criar_contexto_editor_real(qtbot)
+    widget.configurar_lista_mapas()
+    item_original = widget.list_widget.item(0)
 
-    from editor.views.widget_editor_mapas import WidgetEditorMapas
+    model.dado_alterado.emit(mapa, "referencias")
+    assert widget.list_widget.item(0) is item_original
 
-    widget = WidgetEditorMapas()
-    qtbot.addWidget(widget)
-
-    widget.list_widget.clear = Mock()
-
-    widget._atualizar_lista_mapas(Mock(), "referencias")
-    widget.list_widget.clear.assert_not_called()
-
-    widget._atualizar_lista_mapas(Mock(), "caminho_imagem_mapa")
-    widget.list_widget.clear.assert_called()
+    model.dado_alterado.emit(mapa, "caminho_imagem_mapa")
+    assert widget.list_widget.item(0) is not item_original
 
 
 def test_atualizar_lista_mapas_ignora_campos_textuais_markdown(qtbot):
-    """[TDD] Garante que alterações em campos textuais como 'conteudo', 'descricao' e 'notas' não acionem _atualizar_lista_mapas."""
-    from unittest.mock import Mock
+    """[TDD] Garante que alterações em campos textuais como 'conteudo', 'descricao' e 'notas' não reconstruam a lista de mapas."""
+    widget, model, _ctrl, _stack, croqui, _setor, mapa, _proxy = _criar_contexto_editor_real(qtbot)
+    widget.configurar_lista_mapas()
+    item_original = widget.list_widget.item(0)
 
-    from editor.views.widget_editor_mapas import WidgetEditorMapas
-
-    widget = WidgetEditorMapas()
-    qtbot.addWidget(widget)
-
-    widget.list_widget.clear = Mock()
-
-    # Campos puramente textuais de Markdown / notas que não afetam a lista de mapas
     campos_textuais = [
         "conteudo",
         "descricao",
@@ -1363,39 +1119,26 @@ def test_atualizar_lista_mapas_ignora_campos_textuais_markdown(qtbot):
         "nome",
     ]
     for campo in campos_textuais:
-        widget._atualizar_lista_mapas(Mock(), campo)
-        widget.list_widget.clear.assert_not_called()
+        model.dado_alterado.emit(croqui, campo)
+        assert widget.list_widget.item(0) is item_original
 
     # Campos relevantes para a lista de mapas devem permitir atualização
-    widget._atualizar_lista_mapas(Mock(), "caminho_imagem_mapa")
-    widget.list_widget.clear.assert_called_once()
+    model.dado_alterado.emit(mapa, "caminho_imagem_mapa")
+    assert widget.list_widget.item(0) is not item_original
 
 
 def test_hover_camera_compensa_posicao_cena(qtbot):
     """[TDD] Verifica se o hover desenha a caixa de câmera levando em conta a posição da cena (x, y)."""
-    from unittest.mock import Mock
-
-    from PySide6.QtCore import QRectF
-
-    from aresta_api.proto.generated import croqui_pb2
-    from editor.models.readonly_proxy import ReadOnlyProxy
-    from editor.views.widget_editor_mapas import WidgetEditorMapas
-
-    widget = WidgetEditorMapas()
-    qtbot.addWidget(widget)
-
-    widget.visualizador = Mock()
-    widget.visualizador.sceneRect.return_value = QRectF(-50.0, -100.0, 1000.0, 1000.0)
-    widget.visualizador.scene = Mock(return_value=Mock())
-
-    mapa = croqui_pb2.Mapa()
+    widget, _model, _ctrl, _stack, _croqui, _setor, mapa, proxy_mapa = _criar_contexto_editor_real(
+        qtbot
+    )
     ref = mapa.referencias.add()
     ref.ajuste_de_camera.zoom = 2.0
     ref.ajuste_de_camera.posicao_horizontal = 50
     ref.ajuste_de_camera.posicao_vertical = 50
 
-    proxy_mapa = ReadOnlyProxy(mapa)
     widget.set_mapa_atual(proxy_mapa)
+    widget.dados_atuais["cena"].setSceneRect(-50.0, -100.0, 1000.0, 1000.0)
 
     widget.destacar_pois_temporariamente(proxy_mapa.referencias[0])
 
@@ -1639,125 +1382,118 @@ class TestVisualizadorMapa(unittest.TestCase):
 
 def test_deletar_ou_adicionar_poi_nao_reseta_zoom(qtbot):
     """[TDD] Verifica se deletar ou adicionar um POI não reseta o zoom do mapa."""
-    from unittest.mock import MagicMock
+    from PySide6.QtGui import QTransform
 
-    from editor.views.widget_editor_mapas import WidgetEditorMapas
+    widget, _model, controller, _stack, _croqui, _setor, mapa, proxy_mapa = (
+        _criar_contexto_editor_real(qtbot)
+    )
+    p1 = mapa.pontos_de_interesse.add(uid="p1")
+    p1.circulo.x = 50
+    p1.circulo.y = 50
+    p1.circulo.raio = 10
+    p2 = mapa.pontos_de_interesse.add(uid="p2")
+    p2.circulo.x = 120
+    p2.circulo.y = 120
+    p2.circulo.raio = 10
 
-    widget = WidgetEditorMapas()
-    widget.msg_mapa_proxy = MagicMock()
-    widget.msg_mapa_proxy.pontos_de_interesse = [MagicMock(), MagicMock()]
-    widget._renderizar_mapa = MagicMock()
-    widget.visualizador = MagicMock()
+    widget.set_mapa_atual(proxy_mapa, grupo_idx=0, mapa_idx=0, tipo="setor")
+    widget.visualizador.setTransform(QTransform().scale(2.5, 2.5))
 
-    # Mock para dicionario itens_poi
-    item_mock = MagicMock()
-    widget.itens_poi = {0: item_mock}
+    controller.deletar_poi(proxy_mapa, 0)
+    assert len(widget.itens_poi) == 1
+    assert widget.visualizador.transform().m11() == 2.5
 
-    widget._on_repeated_removido(widget.msg_mapa_proxy, "pontos_de_interesse", 0)
-    widget._renderizar_mapa.assert_not_called()
-
-    widget._renderizar_mapa.reset_mock()
-    widget._adicionar_item_cena = MagicMock()
-
-    widget._on_repeated_adicionado(widget.msg_mapa_proxy, "pontos_de_interesse", 0)
-    widget._renderizar_mapa.assert_not_called()
+    novo_poi = croqui_pb2.Mapa.PontoDeInteresse(uid="p3")
+    novo_poi.circulo.x = 200
+    novo_poi.circulo.y = 200
+    novo_poi.circulo.raio = 15
+    controller.adicionar_poi(proxy_mapa, novo_poi)
+    assert len(widget.itens_poi) == 2
+    assert widget.visualizador.transform().m11() == 2.5
 
 
 def test_converter_item_para_circulo(qtbot):
     """[TDD] Verifica se o item pode ser convertido para circulo via metodo do widget."""
-    from unittest.mock import MagicMock
+    from editor.views.widget_editor_mapas import ItemBoundingCirculo
 
-    from editor.views.widget_editor_mapas import WidgetEditorMapas
-
-    widget = WidgetEditorMapas()
-    widget.mapas_controller = MagicMock()
-    widget.msg_mapa_proxy = MagicMock()
-
-    item_mock = MagicMock()
-    widget.itens_poi = {3: item_mock}
-
-    widget.converter_item_para_circulo(item_mock)
-    widget.mapas_controller.converter_boxes_para_circulos.assert_called_with(
-        widget.msg_mapa_proxy, [3]
+    widget, _model, _ctrl, _stack, _croqui, _setor, mapa, proxy_mapa = _criar_contexto_editor_real(
+        qtbot
     )
+    p = mapa.pontos_de_interesse.add(uid="poi_box")
+    p.retangulo.x = 10
+    p.retangulo.y = 20
+    p.retangulo.comprimento = 40
+    p.retangulo.largura = 30
+
+    widget.set_mapa_atual(proxy_mapa, grupo_idx=0, mapa_idx=0, tipo="setor")
+    item_ret = widget.itens_poi[0]
+
+    widget.converter_item_para_circulo(item_ret)
+    assert mapa.pontos_de_interesse[0].HasField("circulo")
+    assert isinstance(widget.itens_poi[0], ItemBoundingCirculo)
 
 
 def test_alterar_tipo_poi_nao_reseta_zoom(qtbot):
     """[TDD] Verifica se alterar o tipo de um POI (conversao) não reseta o zoom do mapa."""
-    from unittest.mock import MagicMock
+    from PySide6.QtGui import QTransform
 
-    from aresta_api.proto.generated import croqui_pb2
-    from editor.views.widget_editor_mapas import ItemBoundingRetangulo, WidgetEditorMapas
+    from editor.views.widget_editor_mapas import ItemBoundingCirculo, ItemBoundingRetangulo
 
-    widget = WidgetEditorMapas()
-    widget.msg_mapa_proxy = MagicMock()
+    widget, _model, controller, _stack, _croqui, _setor, mapa, proxy_mapa = (
+        _criar_contexto_editor_real(qtbot)
+    )
+    p = mapa.pontos_de_interesse.add(uid="poi_conv_zoom")
+    p.retangulo.x = 10
+    p.retangulo.y = 20
+    p.retangulo.comprimento = 40
+    p.retangulo.largura = 40
 
-    poi = croqui_pb2.Mapa.PontoDeInteresse()
-    poi.circulo.raio = 10
-    widget.msg_mapa_proxy.pontos_de_interesse = [poi]
+    widget.set_mapa_atual(proxy_mapa, grupo_idx=0, mapa_idx=0, tipo="setor")
+    item_existente = widget.itens_poi[0]
+    assert isinstance(item_existente, ItemBoundingRetangulo)
 
-    widget._renderizar_mapa = MagicMock()
-    widget.visualizador = MagicMock()
-    cena_mock = MagicMock()
-    widget.visualizador.scene.return_value = cena_mock
+    widget.visualizador.setTransform(QTransform().scale(3.0, 3.0))
+    controller.converter_boxes_para_circulos(proxy_mapa, [0])
 
-    item_existente = MagicMock(spec=ItemBoundingRetangulo)
-    widget.itens_poi = {0: item_existente}
-
-    widget._adicionar_item_cena = MagicMock()
-
-    widget._on_repeated_item_alterado(widget.msg_mapa_proxy, "pontos_de_interesse", 0)
-
-    widget._renderizar_mapa.assert_not_called()
-    cena_mock.removeItem.assert_called_with(item_existente)
+    assert widget.visualizador.transform().m11() == 3.0
+    assert item_existente.scene() is None
+    assert isinstance(widget.itens_poi[0], ItemBoundingCirculo)
 
 
 def test_converter_item_para_retangulo(qtbot):
     """[TDD] Verifica se o item circular pode ser convertido para retangulo via metodo do widget."""
-    from unittest.mock import MagicMock
+    from editor.views.widget_editor_mapas import ItemBoundingRetangulo
 
-    from editor.views.widget_editor_mapas import WidgetEditorMapas
-
-    widget = WidgetEditorMapas()
-    widget.mapas_controller = MagicMock()
-    widget.msg_mapa_proxy = MagicMock()
-
-    item_mock = MagicMock()
-    widget.itens_poi = {4: item_mock}
-
-    widget.converter_item_para_retangulo(item_mock)
-    widget.mapas_controller.converter_circulos_para_boxes.assert_called_with(
-        widget.msg_mapa_proxy, [4]
+    widget, _model, _ctrl, _stack, _croqui, _setor, mapa, proxy_mapa = _criar_contexto_editor_real(
+        qtbot
     )
+    p = mapa.pontos_de_interesse.add(uid="poi_circ")
+    p.circulo.x = 50
+    p.circulo.y = 60
+    p.circulo.raio = 20
+
+    widget.set_mapa_atual(proxy_mapa, grupo_idx=0, mapa_idx=0, tipo="setor")
+    item_circ = widget.itens_poi[0]
+
+    widget.converter_item_para_retangulo(item_circ)
+    assert mapa.pontos_de_interesse[0].HasField("retangulo")
+    assert isinstance(widget.itens_poi[0], ItemBoundingRetangulo)
 
 
 def test_item_camera_overlay_is_visible_and_in_scene(qtbot):
     """[TDD] Verifica se o overlay da camera é instanciado corretamente, fica visível, é adicionado à cena e possui rect maior que zero."""
-    from unittest.mock import MagicMock
-
     from PySide6.QtWidgets import QGraphicsScene
-
-    from editor.views.widget_editor_mapas import WidgetEditorMapas
 
     widget = WidgetEditorMapas()
     qtbot.addWidget(widget)
 
-    # Inicia a cena forçadamente sem tamanho para que a câmera teste o fallback
+    # Cena real vazia e visualizador com viewport 0x0 para exercitar o fallback w_scene=800, h_scene=600
     cena = QGraphicsScene()
     widget.visualizador.setScene(cena)
+    widget.visualizador.setFixedSize(0, 0)
 
-    # Mocks para forçar o boundingRect() a ser vazio (0,0,0,0)
-    from PySide6.QtCore import QRectF
-
-    mock_rect = QRectF(0, 0, 0, 0)
-    widget.visualizador.sceneRect = MagicMock(return_value=mock_rect)
-    widget.visualizador.mapToScene = MagicMock()
-    widget.visualizador.mapToScene().boundingRect.return_value = mock_rect
-
-    # Chama o modo de câmera
-    mock_ref = MagicMock()
-    mock_ref.HasField.return_value = False
-    widget.iniciar_modo_camera(0, mock_ref)
+    ref = croqui_pb2.Mapa.Referencia()
+    widget.iniciar_modo_camera(0, ref)
 
     overlay = widget.item_camera_overlay
 
@@ -1776,20 +1512,15 @@ def test_item_camera_overlay_is_visible_and_in_scene(qtbot):
 
 def test_poi_bloqueado_no_modo_linkagem(qtbot):
     """[TDD] Verifica se a flag ItemIsMovable dos POIs é desativada durante a iniciação do modo de linkagem."""
-    from unittest.mock import MagicMock
-
     from PySide6.QtWidgets import QGraphicsItem, QGraphicsScene
 
-    from editor.views.widget_editor_mapas import ItemBoundingRetangulo, WidgetEditorMapas
+    from editor.views.widget_editor_mapas import ItemBoundingRetangulo
 
     widget = WidgetEditorMapas()
     qtbot.addWidget(widget)
 
-    # Adiciona um POI mock
     box_dict = {"retangulo": {"x": 10, "y": 10, "comprimento": 50, "largura": 50}, "id": "teste"}
     item = ItemBoundingRetangulo(box_dict, lambda: None)
-
-    # Por padrão, um POI instanciado DEVE ser móvel
     item.setFlag(QGraphicsItem.GraphicsItemFlag.ItemIsMovable, True)
 
     widget.itens_poi = {0: item}
@@ -1801,21 +1532,15 @@ def test_poi_bloqueado_no_modo_linkagem(qtbot):
         "Condição inicial: POI deveria ser móvel."
     )
 
-    # Inicia modo de linkagem
-    mock_ref = MagicMock()
-    mock_ref.HasField.return_value = False
-    mock_ref.pontos_uids = []
-    widget.iniciar_modo_linkagem(0, mock_ref)
+    ref = croqui_pb2.Mapa.Referencia()
+    widget.iniciar_modo_linkagem(0, ref)
 
-    # 1.4: O POI não deve ser móvel
     assert not (item.flags() & QGraphicsItem.GraphicsItemFlag.ItemIsMovable), (
         "O POI não teve seu movimento bloqueado durante a linkagem!"
     )
 
-    # Para o modo de linkagem
     widget.parar_modo_linkagem()
 
-    # 1.4: O POI deve voltar a ser móvel
     assert item.flags() & QGraphicsItem.GraphicsItemFlag.ItemIsMovable, (
         "O POI não teve seu movimento restaurado após a linkagem!"
     )
@@ -1828,21 +1553,28 @@ def test_dialogo_edicao_poi_com_cor(qtbot):
     dialogo = DialogoEdicaoPOI(id_atual="1", label_atual="Via Principal", cor_atual="#00E676")
     qtbot.addWidget(dialogo)
 
-    # Testa valores iniciais
     id_val, label_val, cor_val, _ = dialogo.obter_valores()
     assert id_val == "1"
     assert label_val == "Via Principal"
     assert cor_val == "#00E676"
 
-    # Altera valores
+    # Altera valores via controles reais da UI (botão da paleta de cores)
     dialogo.input_id.setText("2")
     dialogo.input_label.setText("Variante")
-    dialogo._definir_cor("#FF1744")
+    btn_vermelho = next(b for b in dialogo.findChildren(QPushButton) if "#FF1744" in b.toolTip())
+    btn_vermelho.click()
 
     id_val, label_val, cor_val, _ = dialogo.obter_valores()
     assert id_val == "2"
     assert label_val == "Variante"
     assert cor_val == "#FF1744"
+
+    # Testa seleção via botão "Outra..." usando diálogo de sistema fake
+    btn_outra = next(b for b in dialogo.findChildren(QPushButton) if b.text() == "Outra...")
+    with usar_dialogos_sistema_fake() as provedor:
+        provedor.enfileirar_cor("#12AB34")
+        btn_outra.click()
+    assert dialogo.obter_valores()[2] == "#12AB34"
 
 
 def test_item_trajeto_linha_criacao_e_spline(qtbot):
@@ -1884,10 +1616,25 @@ def test_item_trajeto_linha_criacao_e_spline(qtbot):
     assert pt_dict["linha"]["conteudo"]["nos"][1]["y"] == 120
 
 
-def test_item_trajeto_linha_alterar_tipo_no_e_estilo(qtbot):
-    """Testa a alteração de tipo de nó e estilos visuais do trajeto."""
-    from PySide6.QtCore import Qt
+def _acionar_submenu_linha(item_linha, titulo_submenu: str, texto_acao: str) -> None:
+    def _exec(menu, _pos):
+        for acao in menu.actions():
+            sub = acao.menu()
+            if sub and titulo_submenu in acao.text():
+                for sub_acao in sub.actions():
+                    if texto_acao in sub_acao.text():
+                        sub_acao.trigger()
+                        return sub_acao
+        return None
 
+    item_linha.definir_executor_menu(_exec)
+    item_linha.contextMenuEvent(
+        _criar_evento_contexto_cena(pos=QPointF(50, 50), screen_pos=QPoint(100, 100))
+    )
+
+
+def test_item_trajeto_linha_alterar_tipo_no_e_estilo(qtbot):
+    """Testa a alteração de tipo de nó e estilos visuais do trajeto pelo menu real."""
     from editor.views.widget_editor_mapas import ItemTrajetoLinha
 
     pt_dict = {
@@ -1910,12 +1657,12 @@ def test_item_trajeto_linha_alterar_tipo_no_e_estilo(qtbot):
     item_linha.alterar_tipo_no(1, 3)
     assert item_linha.pt_dict["linha"]["conteudo"]["nos"][1]["tipo"] == 3
 
-    # Altera estilo do traço para PONTILHADO
-    item_linha._definir_estilo("PONTILHADO")
+    # Altera estilo do traço para PONTILHADO via menu de contexto
+    _acionar_submenu_linha(item_linha, "Estilo do Traço", "Pontilhado")
     assert item_linha.pen().style() == Qt.PenStyle.DotLine
 
-    # Altera cor
-    item_linha._definir_cor("#00E5FF")
+    # Altera cor para Ciano via menu de contexto
+    _acionar_submenu_linha(item_linha, "Mudar Cor", "Ciano")
     assert item_linha.cor_hex == "#00E5FF"
 
 
@@ -1951,31 +1698,14 @@ def test_item_trajeto_linha_inserir_e_remover_no(qtbot):
 
 
 def test_modo_nova_rota_fluxo_completo(qtbot):
-    """Testa o fluxo de criação de nova rota com início, nós intermediários, desfecho e chamada no controller."""
-    from unittest.mock import MagicMock
+    """Testa o fluxo de criação de nova rota com início, nós intermediários, desfecho e persistência real."""
+    widget, _model, _ctrl, _stack, _croqui, setor, mapa, proxy_mapa = _criar_contexto_editor_real(
+        qtbot
+    )
+    widget.set_mapa_atual(proxy_mapa, grupo_idx=0, mapa_idx=0, tipo="setor")
 
-    from PySide6.QtCore import QPointF
-
-    from aresta_api.proto.generated import croqui_pb2
-    from editor.views.widget_editor_mapas import CenaDesenho, WidgetEditorMapas
-
-    widget = WidgetEditorMapas()
-    qtbot.addWidget(widget)
-
-    mock_controller = MagicMock()
-    widget.mapas_controller = mock_controller
-
-    mapa_proto = croqui_pb2.Mapa()
-    widget.msg_mapa_proxy = mapa_proto
-
-    cena = CenaDesenho(widget)
-    widget.visualizador.setScene(cena)
-    dados = {"cena": cena, "itens_bb": []}
-    widget.dados_atuais = dados
-
-    # Inicia modo de nova rota
-    dados_rota = {"nome": "Fenda do Baú", "tipo": "via_esportiva", "grau": "7a"}
-    widget.iniciar_modo_nova_rota(dados_rota, dados)
+    dados_rota = {"nome": "Fenda do Baú", "tipo": "via_esportiva", "grau": "7a", "nova": True}
+    widget.iniciar_modo_nova_rota(dados_rota, widget.dados_atuais)
     assert widget.modo_nova_rota is True
     assert not widget.label_modo.isHidden()
 
@@ -1998,11 +1728,11 @@ def test_modo_nova_rota_fluxo_completo(qtbot):
     assert widget.modo_nova_rota is False
     assert widget.label_modo.isHidden()
 
-    # Verifica chamada no controller
-    mock_controller.adicionar_rota_com_tracado.assert_called_once()
-    _, kwargs = mock_controller.adicionar_rota_com_tracado.call_args
-    assert kwargs["dados_rota"]["nome"] == "Fenda do Baú"
-    assert len(kwargs["pontos_trajeto"]) == 3
+    assert len(setor.escaladas) == 1
+    assert setor.escaladas[0].via_esportiva.nome == "Fenda do Baú"
+    assert len(mapa.pontos_de_interesse) == 1
+    assert len(mapa.pontos_de_interesse[0].linha.conteudo.nos) == 3
+    assert len(mapa.referencias) == 1
 
 
 def test_modo_nova_rota_cancelamento_e_teclado(qtbot):
@@ -2307,8 +2037,6 @@ def test_alca_no_trajeto_simbolos_fememg_renderizacao(qtbot):
 
 def test_item_trajeto_linha_estilos_fememg_incluindo_caminhada(qtbot):
     """Testa estilos de traço da norma FEMEMG B3: Tracejado, Pontilhado, Sólido e Caminhada."""
-    from PySide6.QtCore import Qt
-
     from editor.views.widget_editor_mapas import ItemTrajetoLinha
 
     pt_dict = {
@@ -2321,13 +2049,13 @@ def test_item_trajeto_linha_estilos_fememg_incluindo_caminhada(qtbot):
     item_linha = ItemTrajetoLinha(pt_dict, lambda item: None)
     assert item_linha.pen().style() == Qt.PenStyle.CustomDashLine
 
-    item_linha._definir_estilo("PONTILHADO")
+    _acionar_submenu_linha(item_linha, "Estilo do Traço", "Pontilhado")
     assert item_linha.pen().style() == Qt.PenStyle.DotLine
 
-    item_linha._definir_estilo("SOLIDO")
+    _acionar_submenu_linha(item_linha, "Estilo do Traço", "Sólido")
     assert item_linha.pen().style() == Qt.PenStyle.SolidLine
 
-    item_linha._definir_estilo("CAMINHADA")
+    _acionar_submenu_linha(item_linha, "Estilo do Traço", "Caminhada")
     assert item_linha.pt_dict["linha"]["estilo"] == "CAMINHADA"
 
 
@@ -2396,7 +2124,7 @@ def test_itens_bounding_box_retangulo_quadrado_sem_texto_visivel_fica_invisivel(
 
 
 def test_item_trajeto_linha_definir_espessura(qtbot):
-    """Testa alteração dinâmica da espessura do traço no ItemTrajetoLinha."""
+    """Testa alteração dinâmica da espessura do traço no ItemTrajetoLinha via menu de contexto."""
     from PySide6.QtWidgets import QGraphicsScene
 
     from editor.views.widget_editor_mapas import ItemTrajetoLinha
@@ -2422,8 +2150,7 @@ def test_item_trajeto_linha_definir_espessura(qtbot):
     assert item.pen().width() == 3
     assert item.pt_dict["linha"]["espessura"] == 3
 
-    # Altera espessura para 5
-    item._definir_espessura(5)
+    _acionar_submenu_linha(item, "Espessura do Traço", "5 px")
     assert item.pt_dict["linha"]["espessura"] == 5
     assert item.pen().width() == 5
 
@@ -2443,8 +2170,8 @@ def test_dialogo_edicao_poi_com_espessura(qtbot):
     assert dialogo_poi.obter_espessura() is None
 
 
-def test_item_trajeto_linha_solicitar_espessura_personalizada(qtbot, monkeypatch):
-    """Testa diálogo de espessura personalizada com QInputDialog."""
+def test_item_trajeto_linha_solicitar_espessura_personalizada(qtbot):
+    """Testa diálogo de espessura personalizada com dialogos_sistema_fake via menu de contexto."""
     from PySide6.QtWidgets import QGraphicsScene
 
     from editor.views.widget_editor_mapas import ItemTrajetoLinha
@@ -2461,18 +2188,16 @@ def test_item_trajeto_linha_solicitar_espessura_personalizada(qtbot, monkeypatch
     item = ItemTrajetoLinha(pt_dict, lambda i: None)
     cena.addItem(item)
 
-    from editor.views.dialogos_sistema_fake import usar_dialogos_sistema_fake
-
     with usar_dialogos_sistema_fake() as provedor:
         provedor.enfileirar_inteiro(8, True)
-        item._solicitar_espessura_personalizada()
+        _acionar_submenu_linha(item, "Espessura do Traço", "Personalizada")
     assert item.pt_dict["linha"]["espessura"] == 8
     assert item.pen().width() == 8
 
     # Se cancelar, mantém
     with usar_dialogos_sistema_fake() as provedor:
         provedor.enfileirar_inteiro(12, False)
-        item._solicitar_espessura_personalizada()
+        _acionar_submenu_linha(item, "Espessura do Traço", "Personalizada")
     assert item.pt_dict["linha"]["espessura"] == 8
 
 
@@ -2591,11 +2316,7 @@ def test_alca_no_trajeto_tipo_string_e_int(qtbot):
     assert alca3.rect().width() == 18
 
 
-def test_alca_no_trajeto_menu_contexto_marca_tipo_ativo_string_ou_int(qtbot, monkeypatch):
-    from unittest.mock import MagicMock
-
-    from PySide6.QtCore import QPoint
-
+def test_alca_no_trajeto_menu_contexto_marca_tipo_ativo_string_ou_int(qtbot):
     from editor.views.widget_editor_mapas import ItemTrajetoLinha
 
     pt_dict = {
@@ -2611,21 +2332,17 @@ def test_alca_no_trajeto_menu_contexto_marca_tipo_ativo_string_ou_int(qtbot, mon
     menu_exec_chamado = []
     acoes_criadas = []
 
-    def mock_exec(self_menu, pos):
+    def capturar_menu(self_menu, _pos):
         menu_exec_chamado.append(self_menu)
         acoes_criadas.extend(self_menu.actions())
+        return None
 
-    monkeypatch.setattr(alca, "_executar_menu", mock_exec)
-
-    evento_mock = MagicMock()
-    evento_mock.screenPos.return_value = QPoint(100, 100)
-    alca.contextMenuEvent(evento_mock)
+    alca.definir_executor_menu(capturar_menu)
+    alca.contextMenuEvent(_criar_evento_contexto_cena(screen_pos=QPoint(100, 100)))
 
     assert len(menu_exec_chamado) == 1
-    # Título do menu
     assert "Tipo Atual: Proteção Fixa [X]" in acoes_criadas[0].text()
 
-    # Verifica qual ação está marcada (checked)
     acoes_checadas = [a for a in acoes_criadas if a.isCheckable() and a.isChecked()]
     assert len(acoes_checadas) == 1
     assert "Proteção Fixa [X]" in acoes_checadas[0].text()
@@ -2755,13 +2472,7 @@ def test_definir_tamanho_fonte_no_atualiza_alca(qtbot):
     assert item.pt_dict["linha"]["conteudo"]["nos"][0]["tamanho_fonte"] == 15
 
 
-def test_alca_no_trajeto_menu_contexto_opcoes_raio_e_fonte_para_circulo_identificador(
-    qtbot, monkeypatch
-):
-    from unittest.mock import MagicMock
-
-    from PySide6.QtCore import QPoint
-
+def test_alca_no_trajeto_menu_contexto_opcoes_raio_e_fonte_para_circulo_identificador(qtbot):
     from editor.views.widget_editor_mapas import ItemTrajetoLinha
 
     pt_dict = {
@@ -2778,14 +2489,11 @@ def test_alca_no_trajeto_menu_contexto_opcoes_raio_e_fonte_para_circulo_identifi
     item = ItemTrajetoLinha(pt_dict, lambda i: None)
     alca = item.alcas[0]
 
-    acoes_criadas = []
-    monkeypatch.setattr(
-        alca, "_executar_menu", lambda m, pos: acoes_criadas.extend([a.text() for a in m.actions()])
+    acoes_criadas: list[str] = []
+    alca.definir_executor_menu(
+        lambda m, _pos: acoes_criadas.extend([a.text() for a in m.actions()])
     )
-
-    evento_mock = MagicMock()
-    evento_mock.screenPos.return_value = QPoint(100, 100)
-    alca.contextMenuEvent(evento_mock)
+    alca.contextMenuEvent(_criar_evento_contexto_cena(screen_pos=QPoint(100, 100)))
 
     assert any("Tamanho do Círculo" in t and "16" in t for t in acoes_criadas)
     assert any("Tamanho da Fonte" in t and "10" in t for t in acoes_criadas)
@@ -2881,11 +2589,7 @@ def test_alterar_tipo_para_circulo_identificador_em_qualquer_posicao(qtbot):
     assert alca_fim.obter_rotulo_exibicao() == "TOP"
 
 
-def test_menu_contexto_inclui_opcao_circulo_identificador_generico(qtbot, monkeypatch):
-    from unittest.mock import MagicMock
-
-    from PySide6.QtCore import QPoint
-
+def test_menu_contexto_inclui_opcao_circulo_identificador_generico(qtbot):
     from editor.views.widget_editor_mapas import ItemTrajetoLinha
 
     pt_dict = {
@@ -2895,14 +2599,12 @@ def test_menu_contexto_inclui_opcao_circulo_identificador_generico(qtbot, monkey
     item = ItemTrajetoLinha(pt_dict, lambda i: None)
     alca = item.alcas[0]
 
-    acoes_criadas = []
-    monkeypatch.setattr(
-        alca, "_executar_menu", lambda m, pos: acoes_criadas.extend([a.text() for a in m.actions()])
+    acoes_criadas: list[str] = []
+    # Herança via item_pai também cobre o ramo de resolução por item_pai
+    item.definir_executor_menu(
+        lambda m, _pos: acoes_criadas.extend([a.text() for a in m.actions()])
     )
-
-    evento_mock = MagicMock()
-    evento_mock.screenPos.return_value = QPoint(100, 100)
-    alca.contextMenuEvent(evento_mock)
+    alca.contextMenuEvent(_criar_evento_contexto_cena(screen_pos=QPoint(100, 100)))
 
     assert any("● Círculo Identificador" in t for t in acoes_criadas)
     assert not any("Início/Base" in t for t in acoes_criadas)
@@ -2912,11 +2614,7 @@ def test_menu_contexto_inclui_opcao_circulo_identificador_generico(qtbot, monkey
     assert any("Definir Rótulo / Número do Nó" in t for t in acoes_criadas)
 
 
-def test_item_trajeto_linha_menu_contexto_opcao_cor_personalizada(qtbot, monkeypatch):
-    from unittest.mock import MagicMock
-
-    from PySide6.QtCore import QPoint, QPointF
-
+def test_item_trajeto_linha_menu_contexto_opcao_cor_personalizada(qtbot):
     from editor.views.widget_editor_mapas import ItemTrajetoLinha
 
     pt_dict = {
@@ -2930,33 +2628,27 @@ def test_item_trajeto_linha_menu_contexto_opcao_cor_personalizada(qtbot, monkeyp
 
     acoes_por_submenu = {}
 
-    def mock_executar_menu(menu, pos):
+    def capturar_menu(menu, _pos):
         for action in menu.actions():
             sub = action.menu()
             if sub:
                 acoes_por_submenu[action.text()] = [a.text() for a in sub.actions()]
         return None
 
-    monkeypatch.setattr(item_linha, "_executar_menu", mock_executar_menu)
-
-    evento_mock = MagicMock()
-    evento_mock.pos.return_value = QPointF(50, 50)
-    evento_mock.screenPos.return_value = QPoint(100, 100)
-    item_linha.contextMenuEvent(evento_mock)
+    item_linha.definir_executor_menu(capturar_menu)
+    item_linha.contextMenuEvent(
+        _criar_evento_contexto_cena(pos=QPointF(50, 50), screen_pos=QPoint(100, 100))
+    )
 
     nome_menu_cores = next((k for k in acoes_por_submenu if "Mudar Cor" in k), None)
     assert nome_menu_cores is not None, "Submenu Mudar Cor não foi encontrado"
     textos_acoes = acoes_por_submenu[nome_menu_cores]
 
-    # Verifica que as cores da paleta existem e a cor atual (#FF6D00) está marcada
     assert any("Laranja" in t and "●" in t for t in textos_acoes)
-    # Verifica que existe a ação de Cor Personalizada com diálogo
     assert any("Personalizada" in t for t in textos_acoes)
 
 
-def test_item_trajeto_linha_solicitar_cor_personalizada_aplica_cor(qtbot, monkeypatch):
-    from PySide6.QtGui import QColor
-
+def test_item_trajeto_linha_solicitar_cor_personalizada_aplica_cor(qtbot):
     from editor.views.widget_editor_mapas import ItemTrajetoLinha
 
     pt_dict = {
@@ -2969,17 +2661,15 @@ def test_item_trajeto_linha_solicitar_cor_personalizada_aplica_cor(qtbot, monkey
     item_linha = ItemTrajetoLinha(pt_dict, lambda item: None)
     assert item_linha.cor_hex == "#FF6D00"
 
-    # Simula o usuário escolhendo a cor #00E5FF no diálogo
-    monkeypatch.setattr(item_linha, "_obter_cor_dialogo", lambda cor_inicial: QColor("#00E5FF"))
-    item_linha._solicitar_cor_personalizada()
+    with usar_dialogos_sistema_fake() as provedor:
+        provedor.enfileirar_cor("#00E5FF")
+        _acionar_submenu_linha(item_linha, "Mudar Cor", "Personalizada")
 
     assert item_linha.cor_hex == "#00E5FF"
     assert item_linha.pt_dict["cor"] == "#00E5FF"
 
 
-def test_item_trajeto_linha_solicitar_cor_personalizada_cancelado_mantem_cor(qtbot, monkeypatch):
-    from PySide6.QtGui import QColor
-
+def test_item_trajeto_linha_solicitar_cor_personalizada_cancelado_mantem_cor(qtbot):
     from editor.views.widget_editor_mapas import ItemTrajetoLinha
 
     pt_dict = {
@@ -2991,9 +2681,9 @@ def test_item_trajeto_linha_solicitar_cor_personalizada_cancelado_mantem_cor(qtb
     }
     item_linha = ItemTrajetoLinha(pt_dict, lambda item: None)
 
-    # Simula o cancelamento do diálogo (retorna QColor inválida)
-    monkeypatch.setattr(item_linha, "_obter_cor_dialogo", lambda cor_inicial: QColor())
-    item_linha._solicitar_cor_personalizada()
+    with usar_dialogos_sistema_fake() as provedor:
+        provedor.enfileirar_cor(QColor())
+        _acionar_submenu_linha(item_linha, "Mudar Cor", "Personalizada")
 
     assert item_linha.cor_hex == "#FF6D00"
     assert item_linha.pt_dict["cor"] == "#FF6D00"
@@ -3044,10 +2734,8 @@ def test_item_trajeto_linha_shape_estrito_sem_interior_fantasma(qtbot):
     )
 
 
-def test_item_trajeto_linha_paint_selecionado_halo_e_suprime_retangulo_qt(qtbot, mocker):
-    from PySide6.QtCore import Qt
-    from PySide6.QtGui import QImage, QPainter
-    from PySide6.QtWidgets import QStyle, QStyleOptionGraphicsItem
+def test_item_trajeto_linha_paint_selecionado_halo_e_suprime_retangulo_qt(qtbot):
+    from PySide6.QtWidgets import QStyle
 
     from editor.views.widget_editor_mapas import ItemTrajetoLinha
 
@@ -3083,13 +2771,8 @@ def test_item_trajeto_linha_paint_selecionado_halo_e_suprime_retangulo_qt(qtbot,
     opt_selecionado = QStyleOptionGraphicsItem()
     opt_selecionado.state |= QStyle.StateFlag.State_Selected
     item_linha.setSelected(True)
-
-    spy_draw_path = mocker.spy(p_selecionado, "drawPath")
     item_linha.paint(p_selecionado, opt_selecionado, None)
     p_selecionado.end()
-
-    # O halo deve ser desenhado via drawPath
-    assert spy_draw_path.call_count >= 1, "drawPath deve ser invocado para desenhar o halo"
 
     # Comparacao de pixels na margem do halo (a 4px da diagonal, onde o traco de 3px nao alcanca)
     cor_desmarcado = img_desmarcado.pixelColor(50, 54)
@@ -3278,15 +2961,10 @@ def test_mapa_ativo_valido_com_mapa_conectado_e_desconectado(qtbot, tmp_path):
     assert widget._mapa_ativo_valido() is False
 
 
-def test_operacoes_de_mutacao_abortam_quando_mapa_invalido(qtbot, tmp_path, mocker):
-    from unittest.mock import MagicMock
+def test_operacoes_de_mutacao_abortam_quando_mapa_invalido(qtbot, tmp_path):
+    import pytest
 
-    from PySide6.QtGui import QUndoStack
-
-    from aresta_api.proto.generated import croqui_pb2
-    from editor.controllers.mapas_controller import MapasController
-    from editor.models.croqui_model import CroquiModel
-    from editor.views.widget_editor_mapas import WidgetEditorMapas
+    from editor.views.widget_editor_mapas import ItemBoundingCirculo
 
     croqui = croqui_pb2.Croqui()
     croqui.nome = "Pico Teste"
@@ -3298,49 +2976,49 @@ def test_operacoes_de_mutacao_abortam_quando_mapa_invalido(qtbot, tmp_path, mock
     model.definir_caminho_db(tmp_path)
     undo_stack = QUndoStack()
     mapas_ctrl = MapasController(model, undo_stack)
-    mocker.spy(mapas_ctrl, "adicionar_poi")
-    mocker.spy(mapas_ctrl, "deletar_poi")
-    mocker.spy(mapas_ctrl, "adicionar_linha")
-    mocker.spy(mapas_ctrl, "adicionar_rota_com_tracado")
-    mocker.spy(mapas_ctrl, "converter_boxes_para_circulos")
-    mocker.spy(mapas_ctrl, "converter_circulos_para_boxes")
-    mocker.spy(mapas_ctrl, "alterar_referencia")
 
-    widget = WidgetEditorMapas(croqui_model=model, mapas_controller=mapas_ctrl)
+    def _falhar_se_abrir_dialogo(_dlg: QDialog) -> int:
+        pytest.fail("Nenhum diálogo deveria ser aberto quando o mapa ativo é inválido")
+
+    widget = WidgetEditorMapas(
+        croqui_model=model,
+        mapas_controller=mapas_ctrl,
+        executor_dialogo=_falhar_se_abrir_dialogo,
+    )
     qtbot.addWidget(widget)
 
-    # Configura mapa órfão
+    # Configura mapa órfão (não pertence à árvore do croqui)
     mapa_orfa = croqui_pb2.Mapa(caminho_imagem_mapa="imagens/orfa.webp")
     widget.msg_mapa_proxy = mapa_orfa
-    widget.dados_atuais = {"cena": MagicMock(), "itens_bb": []}
+    cena = CenaDesenho(widget, parent=widget)
+    widget.visualizador.setScene(cena)
+    widget.dados_atuais = {"cena": cena, "itens_bb": []}
 
     # Tentativa de adicionar POI
-    mock_dialogo = mocker.patch("editor.views.widget_editor_mapas.DialogoEdicaoPOI")
     widget.adicionar_poi("circulo")
-    mock_dialogo.assert_not_called()
-    assert mapas_ctrl.adicionar_poi.call_count == 0
+    assert undo_stack.count() == 0
 
     # Tentativa de desenhar rota
-    widget.pontos_nova_rota = [MagicMock(), MagicMock()]
+    widget.pontos_nova_rota = [QPointF(10, 10), QPointF(50, 50)]
     widget.finalizar_modo_nova_rota()
-    assert mapas_ctrl.adicionar_rota_com_tracado.call_count == 0
+    assert undo_stack.count() == 0
 
     # Tentativa de desenhar polígono
-    widget.pontos_desenho = [MagicMock(), MagicMock(), MagicMock()]
+    widget.pontos_desenho = [QPointF(0, 0), QPointF(20, 0), QPointF(20, 20)]
     widget.finalizar_modo_desenho()
-    assert mapas_ctrl.adicionar_poi.call_count == 0
+    assert undo_stack.count() == 0
 
     # Tentativa de deletar / converter itens
-    fake_item = MagicMock()
-    widget.itens_poi = {0: fake_item}
-    widget.deletar_item_poi(fake_item)
-    assert mapas_ctrl.deletar_poi.call_count == 0
+    item_circ = ItemBoundingCirculo({"circulo": {"x": 10, "y": 10, "raio": 10}}, lambda _i: None)
+    widget.itens_poi = {0: item_circ}
+    widget.deletar_item_poi(item_circ)
+    assert undo_stack.count() == 0
 
-    widget.converter_item_para_circulo(fake_item)
-    assert mapas_ctrl.converter_boxes_para_circulos.call_count == 0
+    widget.converter_item_para_circulo(item_circ)
+    assert undo_stack.count() == 0
 
-    widget.converter_item_para_retangulo(fake_item)
-    assert mapas_ctrl.converter_circulos_para_boxes.call_count == 0
+    widget.converter_item_para_retangulo(item_circ)
+    assert undo_stack.count() == 0
 
     # Tentativa de linkagem e câmera
     ref = croqui_pb2.Mapa.Referencia()
@@ -3349,54 +3027,58 @@ def test_operacoes_de_mutacao_abortam_quando_mapa_invalido(qtbot, tmp_path, mock
 
     resultado_link = widget.tratar_clique_poi_linkagem("poi_1")
     assert resultado_link is False
-    assert mapas_ctrl.alterar_referencia.call_count == 0
+    assert undo_stack.count() == 0
 
     widget.iniciar_modo_camera(0, ref)
     assert getattr(widget, "modo_camera", False) is False
 
     widget.salvar_ajuste_camera()
-    assert mapas_ctrl.alterar_referencia.call_count == 0
+    assert undo_stack.count() == 0
 
     widget.remover_ajuste_camera(0)
-    assert mapas_ctrl.alterar_referencia.call_count == 0
+    assert undo_stack.count() == 0
 
 
 def test_conectar_model_repeated_troca_de_modelo(qtbot):
-    from unittest.mock import MagicMock
+    croqui_1 = croqui_pb2.Croqui(nome="Croqui 1")
+    s1 = croqui_1.setores_ou_grupos.add().setor.conteudo
+    s1.mapas.add(caminho_imagem_mapa="m1.webp")
+    model_1 = CroquiModel(croqui_1)
 
-    from editor.views.widget_editor_mapas import WidgetEditorMapas
+    croqui_2 = croqui_pb2.Croqui(nome="Croqui 2")
+    s2 = croqui_2.setores_ou_grupos.add().setor.conteudo
+    s2.mapas.add(caminho_imagem_mapa="m2.webp")
+    model_2 = CroquiModel(croqui_2)
 
-    widget = WidgetEditorMapas()
+    widget = WidgetEditorMapas(croqui_model=model_1)
     qtbot.addWidget(widget)
+    widget.configurar_lista_mapas()
+    assert widget._model_repeated_conectado is model_1
+    assert widget.list_widget.item(0).text() == "m1.webp"
 
-    mock_model_1 = MagicMock()
-    mock_model_2 = MagicMock()
+    # Reconfigurar com o mesmo modelo mantém conexão estável
+    widget.configurar_lista_mapas()
+    assert widget._model_repeated_conectado is model_1
 
-    # Primeira conexão
-    widget._conectar_model_repeated(mock_model_1)
-    assert widget._model_repeated_conectado is mock_model_1
-    mock_model_1.repeated_adicionado.connect.assert_called_once()
+    # Trocar para model_2 desconecta model_1 e conecta model_2
+    widget.croqui_model = model_2
+    widget.configurar_lista_mapas()
+    assert widget._model_repeated_conectado is model_2
+    assert widget.list_widget.item(0).text() == "m2.webp"
 
-    # Segunda conexão com mesmo modelo (não deve reconectar)
-    widget._conectar_model_repeated(mock_model_1)
-
-    # Terceira conexão com modelo diferente (deve desconectar o 1 e conectar o 2)
-    widget._conectar_model_repeated(mock_model_2)
-    assert widget._model_repeated_conectado is mock_model_2
-    mock_model_1.repeated_adicionado.disconnect.assert_called_once()
-    mock_model_2.repeated_adicionado.connect.assert_called_once()
+    # Alterações no model_1 antigo não devem mais recriar a lista de model_2
+    item_m2 = widget.list_widget.item(0)
+    model_1.dado_alterado.emit(s1.mapas[0], "caminho_imagem_mapa")
+    assert widget.list_widget.item(0) is item_m2
 
 
 def test_mapa_ativo_valido_casos_excepcionais(qtbot):
-    from unittest.mock import MagicMock
-
-    from aresta_api.proto.generated import croqui_pb2
-    from editor.views.widget_editor_mapas import WidgetEditorMapas
+    from editor.views.widget_editor_mapas import ItemBoundingCirculo
 
     widget = WidgetEditorMapas()
     qtbot.addWidget(widget)
 
-    # 1. Model sem obter_croqui_readonly
+    # 1. Model sem obter_croqui_readonly -> aceita operação (não bloqueia por falso negativo)
     widget.croqui_model = object()
     assert widget._mapa_ativo_valido() is True
 
@@ -3408,34 +3090,30 @@ def test_mapa_ativo_valido_casos_excepcionais(qtbot):
     widget.croqui_model = ModelQuebrado()
     assert widget._mapa_ativo_valido() is True
 
-    # 3. croqui_root com atributos de mock (ex: MagicMock(spec=Croqui))
-    mock_croqui_msg = MagicMock(spec=croqui_pb2.Croqui)
-
-    class ModelComMockMessage:
+    # 3. Model cujo obter_croqui_readonly retorna objeto não-Message
+    class ModelNaoMessage:
         def obter_croqui_readonly(self):
-            return mock_croqui_msg
+            return object()
 
-    widget.croqui_model = ModelComMockMessage()
+    widget.croqui_model = ModelNaoMessage()
     assert widget._mapa_ativo_valido() is True
 
-    # 4. Descarregar mapa limpa dados atuais e painel
-    cena_mock = MagicMock()
-    widget.dados_atuais = {"cena": cena_mock, "itens_bb": [1, 2]}
-    widget.itens_poi = {0: MagicMock()}
+    # 4. Descarregar mapa limpa cena real, itens_poi e painel
+    cena_real = CenaDesenho(widget, parent=widget)
+    item_real = ItemBoundingCirculo({"circulo": {"x": 10, "y": 10, "raio": 5}}, lambda _i: None)
+    cena_real.addItem(item_real)
+    widget.dados_atuais = {"cena": cena_real, "itens_bb": [item_real]}
+    widget.itens_poi = {0: item_real}
     widget.msg_mapa_proxy = croqui_pb2.Mapa()
+
     widget.descarregar_mapa()
     assert widget.msg_mapa_proxy is None
     assert len(widget.itens_poi) == 0
-    cena_mock.clear.assert_called_once()
+    assert len(cena_real.items()) == 0
 
 
 def test_visual_ouroboulder_cor_padrao_e_badges(qtbot):
     """Testa a nova estética Ouroboulder: amarelo padrão, ausência de borda branca e highlight sob seleção."""
-    from unittest.mock import MagicMock
-
-    from PySide6.QtGui import QPainter
-    from PySide6.QtWidgets import QStyleOptionGraphicsItem
-
     from editor.views.widget_editor_mapas import ItemTrajetoLinha
 
     # 1. Cor padrão de linha sem 'cor' informada deve ser amarelo (#FFD600)
@@ -3458,58 +3136,24 @@ def test_visual_ouroboulder_cor_padrao_e_badges(qtbot):
     # 2. Alça de nó em estado de repouso (não selecionada)
     alca_inicio = item.alcas[0]
     assert alca_inicio.obter_tipo_int() == 1
-    # Tamanho da fonte dinâmico ampliado para ocupar ~75-80% do diâmetro útil
     assert alca_inicio.obter_tamanho_fonte() >= 12
 
-    # Verifica renderização: simula paint com QPainter gravando chamadas
-    mock_painter = MagicMock(spec=QPainter)
-    alca_inicio.paint(mock_painter, QStyleOptionGraphicsItem())
+    img_repouso = _pintar_item_em_imagem(alca_inicio, tamanho=80)
+    # Fundo escuro neutro (#1A1A1A) presente
+    assert _contem_cor_aproximada(img_repouso, QColor("#1A1A1A"))
+    # Borda externa do círculo (raio=19, centro=40) não tem stroke branco espesso nem amarelo
+    assert img_repouso.pixelColor(40, 21) != QColor("#FFFFFF")
+    assert not _contem_cor_aproximada(img_repouso, QColor("#FFD600"))
 
-    # Valida que o pincel em repouso é preto neutro (#1A1A1A / 26, 26, 26)
-    pinceis_usados = [
-        chamada[0][0] for chamada in mock_painter.setBrush.call_args_list if chamada[0]
-    ]
-    cores_brush = [b.color().name().upper() for b in pinceis_usados if hasattr(b, "color")]
-    assert "#1A1A1A" in cores_brush, f"Esperava pincel #1A1A1A em repouso, obteve: {cores_brush}"
-
-    # Valida que NÃO existe caneta branca (borda branca espessa eliminada!)
-    canetas_usadas = [chamada[0][0] for chamada in mock_painter.setPen.call_args_list if chamada[0]]
-    cores_caneta_stroke = [
-        p.color().name().upper() for p in canetas_usadas if hasattr(p, "color") and p.width() > 1
-    ]
-    assert "#FFFFFF" not in cores_caneta_stroke, (
-        "Borda branca espessa não deve existir nos badges Ouroboulder"
-    )
-
-    # 3. Alça sob seleção (highlight com borda colorida da cor da via e fundo escuro preservado)
-    mock_painter.reset_mock()
+    # 3. Alça sob seleção: fundo escuro preservado + borda amarela (#FFD600) da cor da via
     item.setSelected(True)
-    alca_inicio.paint(mock_painter, QStyleOptionGraphicsItem())
-    pinceis_selecionado = [
-        chamada[0][0] for chamada in mock_painter.setBrush.call_args_list if chamada[0]
-    ]
-    cores_brush_sel = [b.color().name().upper() for b in pinceis_selecionado if hasattr(b, "color")]
-    # Fundo permanece #1A1A1A (não preenchimento colorido)
-    assert "#1A1A1A" in cores_brush_sel
-    # Borda (caneta) recebe a cor da via selecionada
-    canetas_selecionado = [
-        chamada[0][0] for chamada in mock_painter.setPen.call_args_list if chamada[0]
-    ]
-    cores_caneta_sel = [
-        p.color().name().upper() for p in canetas_selecionado if hasattr(p, "color")
-    ]
-    assert "#FFD600" in cores_caneta_sel, (
-        f"Esperava borda amarela sob seleção, obteve: {cores_caneta_sel}"
-    )
+    img_selecionada = _pintar_item_em_imagem(alca_inicio, tamanho=80)
+    assert _contem_cor_aproximada(img_selecionada, QColor("#1A1A1A"))
+    assert _contem_cor_aproximada(img_selecionada, QColor("#FFD600"))
 
 
 def test_alca_no_seta_direcional(qtbot):
-    """Testa a criação, renderização e menu de nó do tipo SETA_DIRECIONAL."""
-    from unittest.mock import MagicMock
-
-    from PySide6.QtGui import QPainter
-    from PySide6.QtWidgets import QStyleOptionGraphicsItem
-
+    """Testa a criação, renderização e orientação real de nó do tipo SETA_DIRECIONAL."""
     from editor.views.widget_editor_mapas import ItemTrajetoLinha
 
     pt_dict = {
@@ -3530,52 +3174,58 @@ def test_alca_no_seta_direcional(qtbot):
     assert alca_seta.obter_tipo_int() == 12
     assert "Seta Direcional" in alca_seta.obter_nome_tipo(12)
 
-    # Verifica cálculo do ângulo da tangente para orientação da seta
-    ang = alca_seta._obter_angulo_tangente()
-    assert round(ang) == 45  # Vetor de (0,0) para (100,100) tem inclinação de 45 graus
-
-    # Renderização da seta direcional
-    mock_painter = MagicMock(spec=QPainter)
-    alca_seta.paint(mock_painter, QStyleOptionGraphicsItem())
-    mock_painter.drawPolygon.assert_called_once()
-    mock_painter.rotate.assert_called_with(45.0)
+    # Renderização real da seta direcional orientada a 45 graus em QImage
+    img_seta = _pintar_item_em_imagem(alca_seta, tamanho=60)
+    assert _contem_cor_aproximada(img_seta, QColor("#FFD600"))
+    # Como o vetor é (0,0) -> (100,100), a ponta da seta estende-se no quadrante (+x, +y) (x>30, y>30)
+    assert img_seta.pixelColor(35, 35).alpha() > 200
 
     # Alterar outro nó para SETA_DIRECIONAL
     item.alterar_tipo_no(0, 12)
     assert item.alcas[0].obter_tipo_int() == 12
 
 
-def test_ao_clicar_nova_rota_fluxos(qtbot, mocker):
-    """Testa abertura do diálogo de nova rota e início do modo de desenho."""
-    from PySide6.QtWidgets import QDialog
+def test_ao_clicar_nova_rota_fluxos(qtbot):
+    """Testa abertura do diálogo real de nova rota e início do modo de desenho."""
+    from editor.views.dialogos.dialogo_nova_rota_mapa import DialogoNovaRotaMapa
 
-    from editor.views.widget_editor_mapas import WidgetEditorMapas
+    widget, _model, _ctrl, _stack, _croqui, _setor, _mapa, proxy_mapa = _criar_contexto_editor_real(
+        qtbot
+    )
 
-    widget = WidgetEditorMapas()
-    qtbot.addWidget(widget)
+    dialogos_abertos: list[QDialog] = []
 
-    # 1. Mapa inválido -> aborta
-    mocker.patch.object(widget, "_mapa_ativo_valido", return_value=False)
-    mock_iniciar = mocker.patch.object(widget, "iniciar_modo_nova_rota")
+    def _cancelar_dialogo(dlg: QDialog) -> int:
+        dialogos_abertos.append(dlg)
+        return int(QDialog.DialogCode.Rejected)
+
+    widget.definir_executor_dialogo(_cancelar_dialogo)
+
+    # 1. Mapa inválido (None) -> aborta sem abrir diálogo
+    widget.msg_mapa_proxy = None
     widget.ao_clicar_nova_rota()
-    mock_iniciar.assert_not_called()
+    assert len(dialogos_abertos) == 0
+    assert widget.modo_nova_rota is False
 
     # 2. Mapa válido, diálogo cancelado
-    mocker.patch.object(widget, "_mapa_ativo_valido", return_value=True)
-    mocker.patch.object(widget, "_obter_setor_atual", return_value=None)
-    mock_dialogo_cls = mocker.patch(
-        "editor.views.dialogos.dialogo_nova_rota_mapa.DialogoNovaRotaMapa"
-    )
-    instancia_dlg = mock_dialogo_cls.return_value
-    instancia_dlg.exec.return_value = QDialog.DialogCode.Rejected
+    widget.set_mapa_atual(proxy_mapa, grupo_idx=0, mapa_idx=0, tipo="setor")
     widget.ao_clicar_nova_rota()
-    mock_iniciar.assert_not_called()
+    assert len(dialogos_abertos) == 1
+    assert isinstance(dialogos_abertos[0], DialogoNovaRotaMapa)
+    assert widget.modo_nova_rota is False
 
-    # 3. Diálogo aceito com dados válidos
-    instancia_dlg.exec.return_value = QDialog.DialogCode.Accepted
-    instancia_dlg.obter_dados_rota.return_value = {"nome": "Super Rota"}
+    # 3. Diálogo aceito com criação inline de nova rota
+    def _aceitar_super_rota(dlg: QDialog) -> int:
+        assert isinstance(dlg, DialogoNovaRotaMapa)
+        dlg.input_busca.setText("Super Rota")
+        dlg.lista_resultados.setCurrentRow(0)
+        return int(QDialog.DialogCode.Accepted)
+
+    widget.definir_executor_dialogo(_aceitar_super_rota)
     widget.ao_clicar_nova_rota()
-    mock_iniciar.assert_called_once_with({"nome": "Super Rota"})
+    assert widget.modo_nova_rota is True
+    assert widget.dados_nova_rota_atual is not None
+    assert widget.dados_nova_rota_atual["nome"] == "Super Rota"
 
 
 def test_obter_setor_atual_fluxos(qtbot):
@@ -3701,21 +3351,15 @@ def test_finalizar_modo_nova_rota_poucos_pontos(qtbot):
 
 def test_finalizar_modo_nova_rota_deduplica_pontos_consecutivos(qtbot):
     """Testa remoção de pontos consecutivos idênticos ou jitter (<1px) ao finalizar."""
-    from unittest.mock import MagicMock
+    widget, _model, _ctrl, _stack, _croqui, _setor, mapa, proxy_mapa = _criar_contexto_editor_real(
+        qtbot
+    )
+    widget.set_mapa_atual(proxy_mapa, grupo_idx=0, mapa_idx=0, tipo="setor")
+    widget.iniciar_modo_nova_rota(
+        {"nome": "Via Jitter", "tipo": "boulder", "nova": True}, widget.dados_atuais
+    )
 
-    from PySide6.QtCore import QPointF
-
-    from editor.views.widget_editor_mapas import CenaDesenho, WidgetEditorMapas
-
-    mock_controller = MagicMock()
-    widget = WidgetEditorMapas(mapas_controller=mock_controller)
-    qtbot.addWidget(widget)
-    cena = CenaDesenho(widget)
-    widget.visualizador.setScene(cena)
-    dados = {"cena": cena, "itens_bb": []}
-    widget.iniciar_modo_nova_rota({"nome": "Via Jitter"}, dados)
-
-    # 3 pontos onde os dois últimos são coincidentes/muito próximos (duplo clique)
+    # 4 pontos onde os últimos são coincidentes/muito próximos (duplo clique)
     widget.pontos_nova_rota = [
         QPointF(10.0, 10.0),
         QPointF(50.0, 50.0),
@@ -3725,29 +3369,20 @@ def test_finalizar_modo_nova_rota_deduplica_pontos_consecutivos(qtbot):
 
     widget.finalizar_modo_nova_rota()
     assert widget.modo_nova_rota is False
-    mock_controller.adicionar_rota_com_tracado.assert_called_once()
-    _, kwargs = mock_controller.adicionar_rota_com_tracado.call_args
-    pts = kwargs["pontos_trajeto"]
-    assert len(pts) == 2
-    assert pts[0] == (10.0, 10.0)
-    assert pts[1] == (50.0, 50.0)
+    assert len(mapa.pontos_de_interesse) == 1
+    nos = mapa.pontos_de_interesse[0].linha.conteudo.nos
+    assert len(nos) == 2
+    assert (nos[0].x, nos[0].y) == (10, 10)
+    assert (nos[1].x, nos[1].y) == (50, 50)
 
 
 def test_finalizar_modo_nova_rota_sem_ligacao_deduplica_pontos(qtbot):
     """Testa finalização de linha avulsa (sem_ligacao=True) com deduplicação de pontos."""
-    from unittest.mock import MagicMock
-
-    from PySide6.QtCore import QPointF
-
-    from editor.views.widget_editor_mapas import CenaDesenho, WidgetEditorMapas
-
-    mock_controller = MagicMock()
-    widget = WidgetEditorMapas(mapas_controller=mock_controller)
-    qtbot.addWidget(widget)
-    cena = CenaDesenho(widget)
-    widget.visualizador.setScene(cena)
-    dados = {"cena": cena, "itens_bb": []}
-    widget.iniciar_modo_nova_rota({"sem_ligacao": True}, dados)
+    widget, _model, _ctrl, _stack, _croqui, _setor, mapa, proxy_mapa = _criar_contexto_editor_real(
+        qtbot
+    )
+    widget.set_mapa_atual(proxy_mapa, grupo_idx=0, mapa_idx=0, tipo="setor")
+    widget.iniciar_modo_nova_rota({"sem_ligacao": True}, widget.dados_atuais)
 
     widget.pontos_nova_rota = [
         QPointF(10.0, 10.0),
@@ -3757,101 +3392,72 @@ def test_finalizar_modo_nova_rota_sem_ligacao_deduplica_pontos(qtbot):
 
     widget.finalizar_modo_nova_rota()
     assert widget.modo_nova_rota is False
-    mock_controller.adicionar_linha.assert_called_once()
-    _, kwargs = mock_controller.adicionar_linha.call_args
-    nos = kwargs["nos"]
-    assert len(nos) == 2
+    assert len(mapa.pontos_de_interesse) == 1
+    assert len(mapa.pontos_de_interesse[0].linha.conteudo.nos) == 2
+    assert len(mapa.referencias) == 0
 
 
 def test_mover_no_soldado_casos_borda(qtbot):
     """Testa casos de borda do método mover_no_soldado."""
-    from unittest.mock import MagicMock
-
-    from PySide6.QtCore import QPointF
-
-    from editor.views.widget_editor_mapas import WidgetEditorMapas
-
-    widget = WidgetEditorMapas()
-    qtbot.addWidget(widget)
-
+    widget_sem_ctrl = WidgetEditorMapas()
+    qtbot.addWidget(widget_sem_ctrl)
     # Sem controller ou proxy -> não quebra
-    widget.mover_no_soldado(QPointF(10, 10), QPointF(20, 20))
+    widget_sem_ctrl.mover_no_soldado(QPointF(10, 10), QPointF(20, 20))
 
-    mock_ctrl = MagicMock()
-    widget.mapas_controller = mock_ctrl
-    widget.msg_mapa_proxy = MagicMock()
+    widget, _model, _ctrl, undo_stack, _croqui, _setor, _mapa, proxy_mapa = (
+        _criar_contexto_editor_real(qtbot)
+    )
+    widget.set_mapa_atual(proxy_mapa, grupo_idx=0, mapa_idx=0, tipo="setor")
 
     # Posição inicial igual à final -> retorna cedo
     widget.mover_no_soldado(QPointF(10, 10), QPointF(10, 10))
-    mock_ctrl.iniciar_grupo_undo.assert_not_called()
+    assert undo_stack.count() == 0
 
     # Com proxy sem linhas coincidentes -> retorna cedo
-    from aresta_api.proto.generated import croqui_pb2
-
-    mapa = croqui_pb2.Mapa()
-    widget.msg_mapa_proxy = mapa
     widget.mover_no_soldado(QPointF(10, 10), QPointF(20, 20))
-    mock_ctrl.iniciar_grupo_undo.assert_not_called()
+    assert undo_stack.count() == 0
 
 
-def test_cobertura_restante_novos_metodos(qtbot, mocker):
-    """Testa os branches finais dos métodos para garantir 100% de cobertura nos novos trechos."""
-    from unittest.mock import MagicMock
+def test_cobertura_restante_novos_metodos(qtbot):
+    """Testa os branches finais dos métodos garantindo cobertura sem mocks."""
+    from types import SimpleNamespace
 
-    from PySide6.QtCore import QPointF
+    widget, model, _ctrl, undo_stack, croqui, _setor, mapa, _proxy = _criar_contexto_editor_real(
+        qtbot
+    )
 
-    from aresta_api.proto.generated import croqui_pb2
-    from editor.models.croqui_model import CroquiModel
-    from editor.views.widget_editor_mapas import WidgetEditorMapas
-
-    widget = WidgetEditorMapas()
-    qtbot.addWidget(widget)
-
-    # 1. iniciar_modo_nova_rota com mapa inválido
-    mocker.patch.object(widget, "_mapa_ativo_valido", return_value=False)
+    # 1. iniciar_modo_nova_rota com mapa órfão/inválido
+    widget.msg_mapa_proxy = croqui_pb2.Mapa(caminho_imagem_mapa="invalido.webp")
     widget.iniciar_modo_nova_rota({"nome": "Via Inv"})
     assert widget.modo_nova_rota is False
 
     # 2. _obter_setor_atual com fallback em setor padrão e quando mapa não existe em nenhum setor
-    croqui = croqui_pb2.Croqui()
-    croqui.nome = "Pico 1"
-    sg = croqui.setores_ou_grupos.add()
-    setor = sg.setor.conteudo
-    setor.nome = "Setor Normal"
-    mapa_sec = setor.mapas.add(caminho_imagem_mapa="normal.webp")
-
-    model = CroquiModel(croqui)
-    widget.croqui_model = model
-    # Mapa associado está no Setor Normal, mas índices estão errados -> usa fallback em sg.setor
-    widget.msg_mapa_proxy = mapa_sec
+    widget.msg_mapa_proxy = mapa
     widget.dados_atuais = {"sg_idx": 99}
     setor_fb = widget._obter_setor_atual()
     assert setor_fb is not None
-    assert setor_fb.nome == "Setor Normal"
+    assert setor_fb.nome == "Setor Real"
 
-    # Mapa que não existe em nenhum setor -> fallback retorna None
     mapa_fantasma = croqui_pb2.Mapa(caminho_imagem_mapa="fantasma.webp")
     widget.msg_mapa_proxy = mapa_fantasma
     assert widget._obter_setor_atual() is None
 
     # 3. mover_no_soldado onde nó já possui coordenada final (x_fim, y_fim) no proxy
-    mapa_com_linha = croqui_pb2.Mapa()
-    poi = mapa_com_linha.pontos_de_interesse.add(uid="linha_1")
+    poi = mapa.pontos_de_interesse.add(uid="linha_1")
     poi.linha.conteudo.nos.add(x=200, y=200)
-    widget.msg_mapa_proxy = mapa_com_linha
-    mock_ctrl = MagicMock()
-    widget.mapas_controller = mock_ctrl
+    proxy_mapa = model.obter_croqui_readonly().setores_ou_grupos[0].setor.conteudo.mapas[0]
+    widget.set_mapa_atual(proxy_mapa, grupo_idx=0, mapa_idx=0, tipo="setor")
     widget.mover_no_soldado(QPointF(100, 100), QPointF(200, 200))
-    mock_ctrl.mover_poi.assert_called_once()
+    assert undo_stack.count() == 1
 
-    # 4. _obter_setor_atual com setor sem atributo conteudo
-    mock_sg = MagicMock()
-    mock_sg.setor = "SetorDireto"
-    mock_croqui_plano = MagicMock()
-    mock_croqui_plano.setores_ou_grupos = [mock_sg]
-    mock_model_plano = MagicMock()
-    mock_model_plano.obter_croqui_readonly.return_value = mock_croqui_plano
-    widget.croqui_model = mock_model_plano
+    # 4. _obter_setor_atual com setor plano sem atributo conteudo
+    croqui_plano = SimpleNamespace(setores_ou_grupos=[SimpleNamespace(setor="SetorDireto")])
+
+    class _ModelPlano:
+        def obter_croqui_readonly(self):
+            return croqui_plano
+
+    widget.croqui_model = _ModelPlano()
     widget.dados_atuais = {"sg_idx": 0, "tipo": "setor"}
     assert widget._obter_setor_atual() == "SetorDireto"
 
@@ -3924,43 +3530,32 @@ def test_destaque_poi_linha_mantem_brush_transparente_e_altera_pen(qtbot):
 
 def test_modo_linkagem_clique_alca_no_trajeto_alterna_linkagem_e_bloqueia_movimento(qtbot):
     """[TDD] Verifica que clicar no círculo/nó de uma linha alterna a linkagem e bloqueia arraste durante o modo."""
-    from unittest.mock import MagicMock
-
-    from PySide6.QtCore import QPointF, Qt
     from PySide6.QtGui import QMouseEvent
     from PySide6.QtWidgets import QGraphicsItem
 
-    from aresta_api.proto.generated import croqui_pb2
-    from editor.models.readonly_proxy import ReadOnlyProxy
-    from editor.views.widget_editor_mapas import AlcaNoTrajeto, ItemTrajetoLinha, WidgetEditorMapas
+    from editor.views.widget_editor_mapas import AlcaNoTrajeto, ItemTrajetoLinha
 
-    widget = WidgetEditorMapas()
-    qtbot.addWidget(widget)
-
-    mapa = croqui_pb2.Mapa()
+    widget, _model, _ctrl, _stack, _croqui, _setor, mapa, proxy_mapa = _criar_contexto_editor_real(
+        qtbot
+    )
     poi = mapa.pontos_de_interesse.add(uid="linha_alca", rotulo="1", cor="#FFD600")
     poi.linha.conteudo.nos.add(x=10, y=10, tipo=1)
     poi.linha.conteudo.nos.add(x=80, y=80, tipo=11)
-
     ref = mapa.referencias.add(alvo_uid="Via Alca", pontos_uids=["linha_alca"])
 
-    proxy_mapa = ReadOnlyProxy(mapa)
     widget.set_mapa_atual(proxy_mapa)
-    mock_ctrl = MagicMock()
-    widget.mapas_controller = mock_ctrl
 
     item_linha = widget.itens_poi.get(0)
     assert isinstance(item_linha, ItemTrajetoLinha)
     assert len(item_linha.alcas) == 2
     alca_inicio = item_linha.alcas[0]
 
-    # Inicia modo linkagem
-    widget.iniciar_modo_linkagem(0, ref)
+    widget.iniciar_modo_linkagem(0, proxy_mapa.referencias[0])
 
     # Verifica que as alças não podem ser arrastadas durante o modo linkagem
     assert not bool(alca_inicio.flags() & QGraphicsItem.GraphicsItemFlag.ItemIsMovable)
 
-    # Clica diretamente na alça de início da linha
+    # Clica diretamente na alça de início da linha (alterna removendo a linha da referência)
     evento_clique = QMouseEvent(
         QMouseEvent.Type.MouseButtonPress,
         QPointF(0, 0),
@@ -3972,8 +3567,7 @@ def test_modo_linkagem_clique_alca_no_trajeto_alterna_linkagem_e_bloqueia_movime
     )
     alca_inicio.mousePressEvent(evento_clique)
 
-    # Deve ter acionado a alteração de referência no controller para vincular a linha
-    mock_ctrl.alterar_referencia.assert_called()
+    assert "linha_alca" not in mapa.referencias[0].pontos_uids
 
     # Ao parar o modo linkagem, restaura a capacidade de movimentação das alças
     widget.parar_modo_linkagem()
@@ -3986,94 +3580,77 @@ def test_modo_linkagem_clique_alca_no_trajeto_alterna_linkagem_e_bloqueia_movime
     widget.parar_modo_linkagem()
 
 
-def test_context_menu_alca_no_intermediario_oferece_separar_traco(qtbot, monkeypatch):
-    """[TDD] Verifica que o nó intermediário oferece a ação de separar traço e aciona o controller."""
-    from unittest.mock import MagicMock
-
-    from PySide6.QtCore import QPoint
+def test_context_menu_alca_no_intermediario_oferece_separar_traco(qtbot):
+    """[TDD] Verifica que o nó intermediário oferece a ação de separar traço e divide a linha no controller real."""
     from PySide6.QtGui import QContextMenuEvent
 
-    from aresta_api.proto.generated import croqui_pb2
-    from editor.models.readonly_proxy import ReadOnlyProxy
-    from editor.views.widget_editor_mapas import ItemTrajetoLinha, WidgetEditorMapas
+    from editor.views.widget_editor_mapas import ItemTrajetoLinha
 
-    widget = WidgetEditorMapas()
-    qtbot.addWidget(widget)
-
-    mapa = croqui_pb2.Mapa()
+    widget, _model, _ctrl, _stack, _croqui, _setor, mapa, proxy_mapa = _criar_contexto_editor_real(
+        qtbot
+    )
     poi = mapa.pontos_de_interesse.add(uid="linha_sep", cor="#FFD600")
     poi.linha.conteudo.nos.add(x=10, y=10)
     poi.linha.conteudo.nos.add(x=50, y=50)
     poi.linha.conteudo.nos.add(x=100, y=100)
 
-    proxy_mapa = ReadOnlyProxy(mapa)
     widget.set_mapa_atual(proxy_mapa)
-    mock_ctrl = MagicMock()
-    widget.mapas_controller = mock_ctrl
 
     item_linha = widget.itens_poi.get(0)
     assert isinstance(item_linha, ItemTrajetoLinha)
     alca_meio = item_linha.alcas[1]
     assert alca_meio.indice == 1
 
-    menu_capturado = []
+    textos_acoes: list[str] = []
 
-    def mock_exec(menu, pos):
-        menu_capturado.append(menu)
-        return None
+    def capturar_e_separar(menu, _pos):
+        textos_acoes.extend(a.text() for a in menu.actions())
+        acao_sep = next((a for a in menu.actions() if "Separar Traços neste Nó" in a.text()), None)
+        if acao_sep is not None:
+            acao_sep.trigger()
+        return acao_sep
 
-    monkeypatch.setattr(alca_meio, "_executar_menu", mock_exec)
-
+    alca_meio.definir_executor_menu(capturar_e_separar)
     evento = QContextMenuEvent(QContextMenuEvent.Reason.Mouse, QPoint(50, 50), QPoint(50, 50))
     alca_meio.contextMenuEvent(evento)
 
-    assert len(menu_capturado) == 1
-    textos_acoes = [a.text() for a in menu_capturado[0].actions()]
     assert any("Separar Traços neste Nó" in t for t in textos_acoes)
-
-    alca_meio._separar_traco()
-    mock_ctrl.separar_linha_em_no.assert_called_once()
+    assert len(mapa.pontos_de_interesse) == 2
 
 
-def test_context_menu_alca_no_extremo_oferece_adicionar_linha_a_partir_do_ponto(qtbot, monkeypatch):
+def test_context_menu_alca_no_extremo_oferece_adicionar_linha_a_partir_do_ponto(qtbot):
     """[TDD] Verifica que nó de extremo oferece adicionar nova linha a partir deste ponto."""
-    from PySide6.QtCore import QPoint, QPointF
     from PySide6.QtGui import QContextMenuEvent
 
-    from aresta_api.proto.generated import croqui_pb2
-    from editor.models.readonly_proxy import ReadOnlyProxy
-    from editor.views.widget_editor_mapas import WidgetEditorMapas
-
-    widget = WidgetEditorMapas()
-    qtbot.addWidget(widget)
-
-    mapa = croqui_pb2.Mapa()
+    widget, _model, _ctrl, _stack, _croqui, _setor, mapa, proxy_mapa = _criar_contexto_editor_real(
+        qtbot
+    )
     poi = mapa.pontos_de_interesse.add(uid="linha_ext", cor="#FFD600")
     poi.linha.conteudo.nos.add(x=10, y=10)
     poi.linha.conteudo.nos.add(x=50, y=50)
 
-    proxy_mapa = ReadOnlyProxy(mapa)
     widget.set_mapa_atual(proxy_mapa)
 
     item_linha = widget.itens_poi.get(0)
     alca_fim = item_linha.alcas[1]
 
-    menu_capturado = []
+    textos_acoes: list[str] = []
 
-    def mock_exec(menu, pos):
-        menu_capturado.append(menu)
-        return None
+    def capturar_e_continuar(menu, _pos):
+        textos_acoes.extend(a.text() for a in menu.actions())
+        acao = next(
+            (a for a in menu.actions() if "Adicionar Nova Linha a partir deste Ponto" in a.text()),
+            None,
+        )
+        if acao is not None:
+            acao.trigger()
+        return acao
 
-    monkeypatch.setattr(alca_fim, "_executar_menu", mock_exec)
-
+    alca_fim.definir_executor_menu(capturar_e_continuar)
     evento = QContextMenuEvent(QContextMenuEvent.Reason.Mouse, QPoint(50, 50), QPoint(50, 50))
     alca_fim.contextMenuEvent(evento)
 
-    assert len(menu_capturado) == 1
-    textos_acoes = [a.text() for a in menu_capturado[0].actions()]
     assert any("Adicionar Nova Linha a partir deste Ponto" in t for t in textos_acoes)
-
-    alca_fim._continuar_nova_linha()
     assert widget.modo_nova_rota is True
     assert widget.dados_nova_rota_atual.get("sem_ligacao") is True
     assert len(widget.pontos_nova_rota) == 1
@@ -4082,29 +3659,18 @@ def test_context_menu_alca_no_extremo_oferece_adicionar_linha_a_partir_do_ponto(
 
 def test_modo_nova_linha_avulsa_sem_ligacao_adiciona_linha_sem_referencia(qtbot):
     """[TDD] Verifica que concluir o desenho de uma linha avulsa sem ligação persiste via adicionar_linha."""
-    from unittest.mock import MagicMock
-
-    from PySide6.QtCore import QPointF
-
-    from aresta_api.proto.generated import croqui_pb2
-    from editor.models.readonly_proxy import ReadOnlyProxy
-    from editor.views.widget_editor_mapas import WidgetEditorMapas
-
-    widget = WidgetEditorMapas()
-    qtbot.addWidget(widget)
-
-    mapa = croqui_pb2.Mapa()
-    proxy_mapa = ReadOnlyProxy(mapa)
+    widget, _model, _ctrl, _stack, _croqui, _setor, mapa, proxy_mapa = _criar_contexto_editor_real(
+        qtbot
+    )
     widget.set_mapa_atual(proxy_mapa)
-    mock_ctrl = MagicMock()
-    widget.mapas_controller = mock_ctrl
 
     widget.iniciar_modo_nova_rota(dados_rota={"sem_ligacao": True}, ponto_inicial=QPointF(10, 10))
     widget.adicionar_ponto_nova_rota(QPointF(40, 40))
     widget.finalizar_modo_nova_rota()
 
-    mock_ctrl.adicionar_linha.assert_called_once()
-    mock_ctrl.adicionar_rota_com_tracado.assert_not_called()
+    assert len(mapa.pontos_de_interesse) == 1
+    assert mapa.pontos_de_interesse[0].HasField("linha")
+    assert len(mapa.referencias) == 0
 
 
 def test_botao_linha_avulsa_inicia_modo_desenho(qtbot):
@@ -4322,26 +3888,25 @@ def test_visualizador_pan_com_espaco_solto_durante_arrasto(qtbot):
     assert vis.cursor().shape() == Qt.CursorShape.CrossCursor
 
 
-def test_visualizador_zoom_wheel_atualiza_snap(qtbot, mocker):
-    """[TDD] Verifica que o zoom de scroll atualiza a mira magnética no modo nova rota."""
-    from PySide6.QtCore import QPoint, QPointF, Qt
+def test_visualizador_zoom_wheel_atualiza_snap(qtbot):
+    """[TDD] Verifica que o zoom de scroll aplica zoom in e atualiza a mira magnética no modo nova rota."""
     from PySide6.QtGui import QWheelEvent
 
-    from aresta_api.proto.generated import croqui_pb2
     from editor.models.readonly_proxy import ReadOnlyProxy
-    from editor.views.widget_editor_mapas import WidgetEditorMapas
 
     widget = WidgetEditorMapas()
     qtbot.addWidget(widget)
 
     mapa = croqui_pb2.Mapa()
-    proxy_mapa = ReadOnlyProxy(mapa)
-    widget.set_mapa_atual(proxy_mapa)
+    poi = mapa.pontos_de_interesse.add(uid="linha_zoom")
+    poi.linha.conteudo.nos.add(x=100, y=100)
+    poi.linha.conteudo.nos.add(x=200, y=200)
+    widget.set_mapa_atual(ReadOnlyProxy(mapa))
 
     widget.iniciar_modo_nova_rota(ponto_inicial=QPointF(20, 20))
-    spy_snap = mocker.spy(widget, "atualizar_mira_snap")
+    escala_antes = widget.visualizador.transform().m11()
 
-    pos = QPoint(50, 50)
+    pos = widget.visualizador.mapFromScene(100, 100)
     ev_wheel = QWheelEvent(
         QPointF(pos),
         QPointF(pos),
@@ -4353,7 +3918,8 @@ def test_visualizador_zoom_wheel_atualiza_snap(qtbot, mocker):
         False,
     )
     widget.visualizador.wheelEvent(ev_wheel)
-    assert spy_snap.call_count >= 1
+    assert widget.visualizador.transform().m11() > escala_antes
+    assert widget.item_mira_snap is not None
 
 
 def test_visualizador_pan_com_botao_do_meio_em_modo_normal(qtbot):
@@ -4398,26 +3964,25 @@ def test_visualizador_pan_com_botao_do_meio_em_modo_normal(qtbot):
     assert vis._arrastando_mapa is False
 
 
-def test_visualizador_zoom_wheel_zoom_out(qtbot, mocker):
-    """Verifica que o zoom out (roda para baixo) funciona e atualiza o snap."""
-    from PySide6.QtCore import QPoint, QPointF, Qt
+def test_visualizador_zoom_wheel_zoom_out(qtbot):
+    """Verifica que o zoom out (roda para baixo) reduz a escala e atualiza o snap."""
     from PySide6.QtGui import QWheelEvent
 
-    from aresta_api.proto.generated import croqui_pb2
     from editor.models.readonly_proxy import ReadOnlyProxy
-    from editor.views.widget_editor_mapas import WidgetEditorMapas
 
     widget = WidgetEditorMapas()
     qtbot.addWidget(widget)
 
     mapa = croqui_pb2.Mapa()
-    proxy_mapa = ReadOnlyProxy(mapa)
-    widget.set_mapa_atual(proxy_mapa)
+    poi = mapa.pontos_de_interesse.add(uid="linha_zoom_out")
+    poi.linha.conteudo.nos.add(x=100, y=100)
+    poi.linha.conteudo.nos.add(x=200, y=200)
+    widget.set_mapa_atual(ReadOnlyProxy(mapa))
 
     widget.iniciar_modo_nova_rota(ponto_inicial=QPointF(20, 20))
-    spy_snap = mocker.spy(widget, "atualizar_mira_snap")
+    escala_antes = widget.visualizador.transform().m11()
 
-    pos = QPoint(50, 50)
+    pos = widget.visualizador.mapFromScene(100, 100)
     ev_wheel = QWheelEvent(
         QPointF(pos),
         QPointF(pos),
@@ -4429,15 +3994,13 @@ def test_visualizador_zoom_wheel_zoom_out(qtbot, mocker):
         False,
     )
     widget.visualizador.wheelEvent(ev_wheel)
-    assert spy_snap.call_count >= 1
+    assert widget.visualizador.transform().m11() < escala_antes
+    assert widget.item_mira_snap is not None
 
 
 def test_visualizador_key_release_outras_teclas(qtbot):
     """Verifica que soltar qualquer tecla além de Espaço é repassado ao super()."""
-    from PySide6.QtCore import Qt
     from PySide6.QtGui import QKeyEvent
-
-    from editor.views.widget_editor_mapas import WidgetEditorMapas
 
     widget = WidgetEditorMapas()
     qtbot.addWidget(widget)
@@ -4446,37 +4009,27 @@ def test_visualizador_key_release_outras_teclas(qtbot):
     widget.visualizador.keyReleaseEvent(ev_key)
 
 
-def test_cena_desenho_mouse_press_ignora_quando_arrastando_ou_espaco(qtbot, mocker):
+def test_cena_desenho_mouse_press_ignora_quando_arrastando_ou_espaco(qtbot):
     """Verifica que a CenaDesenho ignora o clique se o visualizador estiver arrastando ou em modo espaço."""
-    from unittest.mock import MagicMock
-
-    from PySide6.QtCore import QPointF, Qt
-
-    from editor.views.widget_editor_mapas import CenaDesenho, WidgetEditorMapas
-
     widget = WidgetEditorMapas()
     qtbot.addWidget(widget)
-    cena = CenaDesenho(widget)
+    cena = CenaDesenho(widget, parent=widget)
 
     widget.modo_nova_rota = True
-    spy_add = mocker.spy(widget, "adicionar_ponto_nova_rota")
+    widget.pontos_nova_rota = []
 
     # 1. Com _modo_espaco_pan
     widget.visualizador._modo_espaco_pan = True
-    ev1 = MagicMock()
-    ev1.button.return_value = Qt.MouseButton.LeftButton
-    ev1.scenePos.return_value = QPointF(10, 10)
+    ev1 = _criar_evento_mouse_cena(QEvent.Type.GraphicsSceneMousePress, scene_pos=QPointF(10, 10))
     cena.mousePressEvent(ev1)
-    assert spy_add.call_count == 0
+    assert len(widget.pontos_nova_rota) == 0
 
     # 2. Com _arrastando_mapa
     widget.visualizador._modo_espaco_pan = False
     widget.visualizador._arrastando_mapa = True
-    ev2 = MagicMock()
-    ev2.button.return_value = Qt.MouseButton.LeftButton
-    ev2.scenePos.return_value = QPointF(10, 10)
+    ev2 = _criar_evento_mouse_cena(QEvent.Type.GraphicsSceneMousePress, scene_pos=QPointF(10, 10))
     cena.mousePressEvent(ev2)
-    assert spy_add.call_count == 0
+    assert len(widget.pontos_nova_rota) == 0
 
 
 def test_aviso_espaco_arrastar_em_label_modo_e_label_info(qtbot):
@@ -4554,18 +4107,8 @@ def test_alteracao_rotulo_no_atualiza_painel_referencias_em_tempo_real(qtbot):
     assert "Codenome: <b>[ 2 ]</b>" in card.lbl_preview.text()
 
 
-def test_renomear_poi_no_mapa_atualiza_referencias_em_tempo_real(qtbot, mocker):
+def test_renomear_poi_no_mapa_atualiza_referencias_em_tempo_real(qtbot):
     """[TDD] Verifica se renomear o ID e label de um POI pelo menu de contexto do mapa atualiza as referências e o painel em tempo real."""
-    from unittest.mock import MagicMock
-
-    from PySide6.QtGui import QUndoStack
-    from PySide6.QtWidgets import QDialog
-
-    from aresta_api.proto.generated import croqui_pb2
-    from editor.controllers.mapas_controller import MapasController
-    from editor.models.croqui_model import CroquiModel
-    from editor.views.widget_editor_mapas import WidgetEditorMapas
-
     croqui = croqui_pb2.Croqui()
     sg = croqui.setores_ou_grupos.add()
     mapa = sg.setor.conteudo.mapas.add()
@@ -4586,7 +4129,25 @@ def test_renomear_poi_no_mapa_atualiza_referencias_em_tempo_real(qtbot, mocker):
     stack = QUndoStack()
     controller = MapasController(model, stack)
 
-    widget = WidgetEditorMapas(mapas_controller=controller)
+    def _escolher_renomear(menu, _pos):
+        return next((a for a in menu.actions() if a.text() == "Renomear Ponto de Interesse"), None)
+
+    def _preencher_dialogo(dialogo: QDialog) -> int:
+        dialogo.input_id.setText("poi_setor_renomeado")
+        dialogo.input_label.setText("Setor Novo Bloco")
+        btn_vermelho = next(
+            b for b in dialogo.findChildren(QPushButton) if "#FF1744" in b.toolTip()
+        )
+        btn_vermelho.click()
+        dialogo.input_texto_visivel.setText("")
+        return int(QDialog.DialogCode.Accepted)
+
+    widget = WidgetEditorMapas(
+        mapas_controller=controller,
+        croqui_model=model,
+        executor_menu=_escolher_renomear,
+        executor_dialogo=_preencher_dialogo,
+    )
     qtbot.addWidget(widget)
 
     proxy_mapa = model.obter_croqui_readonly().setores_ou_grupos[0].setor.conteudo.mapas[0]
@@ -4598,39 +4159,13 @@ def test_renomear_poi_no_mapa_atualiza_referencias_em_tempo_real(qtbot, mocker):
     item_poi = widget.itens_poi.get(0)
     assert item_poi is not None
 
-    # Simula o diálogo aceitando novos valores (novo ID e novo label)
-    mocker.patch(
-        "editor.views.widget_editor_mapas.DialogoEdicaoPOI.exec",
-        return_value=QDialog.DialogCode.Accepted,
-    )
-    mocker.patch(
-        "editor.views.widget_editor_mapas.DialogoEdicaoPOI.obter_valores",
-        return_value=("poi_setor_renomeado", "Setor Novo Bloco", "#FF1744", ""),
-    )
-
-    mock_menu_class = mocker.patch("editor.views.widget_editor_mapas.QMenu")
-    mock_menu_inst = mock_menu_class.return_value
-    mock_acao_renomear = MagicMock()
-
-    def fake_add_action(text):
-        if text == "Renomear Ponto de Interesse":
-            return mock_acao_renomear
-        return MagicMock()
-
-    mock_menu_inst.addAction.side_effect = fake_add_action
-    mock_menu_inst.exec.return_value = mock_acao_renomear
-
-    ev = MagicMock()
-    ev.screenPos.return_value = None
-
-    item_poi.contextMenuEvent(ev)
+    item_poi.contextMenuEvent(_criar_evento_contexto_cena(pos=QPointF(20, 20)))
 
     # Verifica se o ID no mapa foi alterado
     croqui_atual = model.obter_croqui_readonly()
     mapa_atual = croqui_atual.setores_ou_grupos[0].setor.conteudo.mapas[0]
     assert mapa_atual.pontos_de_interesse[0].uid == "poi_setor_renomeado"
     assert mapa_atual.pontos_de_interesse[0].rotulo == "Setor Novo Bloco"
-    # Verifica se a referência no mapa foi atualizada em cascata
     assert list(mapa_atual.referencias[0].pontos_uids) == ["poi_setor_renomeado"]
 
     # Verifica se o card no painel de referências foi atualizado com o novo codenome
@@ -4815,9 +4350,7 @@ def test_estilo_visual_poligono_e_alcas_padrao_e_customizado(qtbot):
         assert alca.brush().color() == QColor(100, 100, 255)
 
 
-def test_menu_contexto_formas_mudar_cor_paleta(qtbot, monkeypatch):
-    from PySide6.QtCore import QPoint, QPointF
-
+def test_menu_contexto_formas_mudar_cor_paleta(qtbot):
     from editor.views.widget_editor_mapas import ItemBoundingCirculo
 
     circ_dict = {"id": "c1", "circulo": {"x": 50, "y": 50, "raio": 20}}
@@ -4826,7 +4359,7 @@ def test_menu_contexto_formas_mudar_cor_paleta(qtbot, monkeypatch):
     acoes_por_submenu = {}
     menus_mantidos = []
 
-    def mock_executar_menu(menu, pos):
+    def capturar_menu(menu, _pos):
         menus_mantidos.append(menu)
         for action in menu.actions():
             sub = action.menu()
@@ -4834,22 +4367,18 @@ def test_menu_contexto_formas_mudar_cor_paleta(qtbot, monkeypatch):
                 acoes_por_submenu[action.text()] = {a.text(): a for a in sub.actions()}
         return None
 
-    monkeypatch.setattr(circ, "_executar_menu", mock_executar_menu)
-
-    evento_mock = MagicMock()
-    evento_mock.pos.return_value = QPointF(50, 50)
-    evento_mock.screenPos.return_value = QPoint(100, 100)
-    circ.contextMenuEvent(evento_mock)
+    circ.definir_executor_menu(capturar_menu)
+    circ.contextMenuEvent(
+        _criar_evento_contexto_cena(pos=QPointF(50, 50), screen_pos=QPoint(100, 100))
+    )
 
     nome_menu_cores = next((k for k in acoes_por_submenu if "Mudar Cor" in k), None)
     assert nome_menu_cores is not None, "Submenu Mudar Cor não foi encontrado"
     mapa_acoes = acoes_por_submenu[nome_menu_cores]
 
-    # Verifica que Padrão do Sistema está ativo
     acao_padrao = next(a for t, a in mapa_acoes.items() if "Padrão do Sistema" in t)
     assert "●" in acao_padrao.text()
 
-    # Dispara a cor Laranja da paleta
     acao_laranja = next(a for t, a in mapa_acoes.items() if "Laranja" in t)
     acao_laranja.trigger()
 
@@ -4858,10 +4387,7 @@ def test_menu_contexto_formas_mudar_cor_paleta(qtbot, monkeypatch):
     assert circ.brush().color().alpha() == 60
 
 
-def test_menu_contexto_formas_restaurar_padrao(qtbot, monkeypatch):
-    from PySide6.QtCore import QPoint, QPointF
-    from PySide6.QtGui import QColor
-
+def test_menu_contexto_formas_restaurar_padrao(qtbot):
     from editor.views.widget_editor_mapas import ItemBoundingRetangulo
 
     ret_dict = {
@@ -4875,7 +4401,7 @@ def test_menu_contexto_formas_restaurar_padrao(qtbot, monkeypatch):
     acoes_por_submenu = {}
     menus_mantidos = []
 
-    def mock_executar_menu(menu, pos):
+    def capturar_menu(menu, _pos):
         menus_mantidos.append(menu)
         for action in menu.actions():
             sub = action.menu()
@@ -4883,12 +4409,10 @@ def test_menu_contexto_formas_restaurar_padrao(qtbot, monkeypatch):
                 acoes_por_submenu[action.text()] = {a.text(): a for a in sub.actions()}
         return None
 
-    monkeypatch.setattr(ret, "_executar_menu", mock_executar_menu)
-
-    evento_mock = MagicMock()
-    evento_mock.pos.return_value = QPointF(50, 50)
-    evento_mock.screenPos.return_value = QPoint(100, 100)
-    ret.contextMenuEvent(evento_mock)
+    ret.definir_executor_menu(capturar_menu)
+    ret.contextMenuEvent(
+        _criar_evento_contexto_cena(pos=QPointF(50, 50), screen_pos=QPoint(100, 100))
+    )
 
     mapa_acoes = acoes_por_submenu["Mudar Cor"]
     acao_padrao = next(a for t, a in mapa_acoes.items() if "Padrão do Sistema" in t)
@@ -4897,15 +4421,12 @@ def test_menu_contexto_formas_restaurar_padrao(qtbot, monkeypatch):
     acao_vermelho = next(a for t, a in mapa_acoes.items() if "Vermelho" in t)
     assert "●" in acao_vermelho.text()
 
-    # Dispara reset para padrão
     acao_padrao.trigger()
     assert "cor" not in ret.pt_dict
     assert ret.pen().color() == QColor(100, 255, 100)
 
 
-def test_menu_contexto_poligono_mudar_cor_e_adicionar_ponto(qtbot, monkeypatch):
-    from PySide6.QtCore import QPoint, QPointF
-
+def test_menu_contexto_poligono_mudar_cor_e_adicionar_ponto(qtbot):
     from editor.views.widget_editor_mapas import ItemBoundingPoligono
 
     poly_dict = {"id": "p1", "poligono": {"coordenadas": [0, 0, 20, 0, 20, 20]}}
@@ -4915,7 +4436,7 @@ def test_menu_contexto_poligono_mudar_cor_e_adicionar_ponto(qtbot, monkeypatch):
     acoes_por_submenu = {}
     menus_mantidos = []
 
-    def mock_executar_menu(menu, pos):
+    def capturar_menu(menu, _pos):
         menus_mantidos.append(menu)
         for action in menu.actions():
             acoes_menu_principal[action.text()] = action
@@ -4924,22 +4445,18 @@ def test_menu_contexto_poligono_mudar_cor_e_adicionar_ponto(qtbot, monkeypatch):
                 acoes_por_submenu[action.text()] = {a.text(): a for a in sub.actions()}
         return None
 
-    monkeypatch.setattr(poly, "_executar_menu", mock_executar_menu)
-
-    evento_mock = MagicMock()
-    evento_mock.pos.return_value = QPointF(10, 30)
-    evento_mock.screenPos.return_value = QPoint(100, 100)
-    poly.contextMenuEvent(evento_mock)
+    poly.definir_executor_menu(capturar_menu)
+    poly.contextMenuEvent(
+        _criar_evento_contexto_cena(pos=QPointF(10, 30), screen_pos=QPoint(100, 100))
+    )
 
     assert "Mudar Cor" in acoes_por_submenu
     assert "Adicionar Ponto" in acoes_menu_principal
 
-    # Testa adicionar ponto
     acoes_menu_principal["Adicionar Ponto"].trigger()
     assert len(poly.pontos) == 4
     assert len(poly.alcas) == 4
 
-    # Testa mudar cor
     mapa_cores = acoes_por_submenu["Mudar Cor"]
     acao_roxo = next(a for t, a in mapa_cores.items() if "Roxo" in t)
     acao_roxo.trigger()
@@ -4950,21 +4467,16 @@ def test_menu_contexto_poligono_mudar_cor_e_adicionar_ponto(qtbot, monkeypatch):
         assert alca.brush().color().name().upper() == "#D500F9"
 
 
-def test_menu_contexto_formas_cor_personalizada(qtbot, monkeypatch):
-    from PySide6.QtCore import QPoint, QPointF
-    from PySide6.QtGui import QColor
-
+def test_menu_contexto_formas_cor_personalizada(qtbot):
     from editor.views.widget_editor_mapas import ItemBoundingQuadrado
 
     quad_dict = {"id": "q1", "quadrado": {"x": 50, "y": 50, "lado": 20}}
     quad = ItemBoundingQuadrado(quad_dict, lambda item: None)
 
-    monkeypatch.setattr(quad, "_obter_cor_dialogo", lambda cor_inicial: QColor("#123456"))
-
     acoes_por_submenu = {}
     menus_mantidos = []
 
-    def mock_executar_menu(menu, pos):
+    def capturar_menu(menu, _pos):
         menus_mantidos.append(menu)
         for action in menu.actions():
             sub = action.menu()
@@ -4972,62 +4484,48 @@ def test_menu_contexto_formas_cor_personalizada(qtbot, monkeypatch):
                 acoes_por_submenu[action.text()] = {a.text(): a for a in sub.actions()}
         return None
 
-    monkeypatch.setattr(quad, "_executar_menu", mock_executar_menu)
-
-    evento_mock = MagicMock()
-    evento_mock.pos.return_value = QPointF(50, 50)
-    evento_mock.screenPos.return_value = QPoint(100, 100)
-    quad.contextMenuEvent(evento_mock)
+    quad.definir_executor_menu(capturar_menu)
+    quad.contextMenuEvent(
+        _criar_evento_contexto_cena(pos=QPointF(50, 50), screen_pos=QPoint(100, 100))
+    )
 
     mapa_cores = acoes_por_submenu["Mudar Cor"]
     acao_custom = next(a for t, a in mapa_cores.items() if "Personalizada" in t)
-    acao_custom.trigger()
+    with usar_dialogos_sistema_fake() as provedor:
+        provedor.enfileirar_cor(QColor("#123456"))
+        acao_custom.trigger()
 
     assert quad.pt_dict.get("cor") == "#123456"
     assert quad.pen().color().name().upper() == "#123456"
 
 
-def test_dialogo_edicao_poi_atualiza_estilo_visual_forma(qtbot, monkeypatch, mocker):
-    from PySide6.QtWidgets import QDialog
-
+def test_dialogo_edicao_poi_atualiza_estilo_visual_forma(qtbot):
     from editor.views.widget_editor_mapas import ItemBoundingCirculo
 
     circ_dict = {"id": "c1", "label": "Circulo Original", "circulo": {"x": 50, "y": 50, "raio": 20}}
     circ = ItemBoundingCirculo(circ_dict, lambda item: None)
 
-    mocker.patch(
-        "editor.views.widget_editor_mapas.DialogoEdicaoPOI.exec",
-        return_value=QDialog.DialogCode.Accepted,
-    )
-    mocker.patch(
-        "editor.views.widget_editor_mapas.DialogoEdicaoPOI.obter_valores",
-        return_value=("c1", "Circulo Renomeado", "#00E5FF", ""),
-    )
+    def escolher_renomear(menu, _pos):
+        return next((a for a in menu.actions() if a.text() == "Renomear Ponto de Interesse"), None)
 
-    def mock_executar_menu(menu, pos):
-        for a in menu.actions():
-            if a.text() == "Renomear Ponto de Interesse":
-                return a
-        return None
+    def preencher_dialogo(dialogo: QDialog) -> int:
+        dialogo.input_id.setText("c1")
+        dialogo.input_label.setText("Circulo Renomeado")
+        btn_ciano = next(b for b in dialogo.findChildren(QPushButton) if "#00E5FF" in b.toolTip())
+        btn_ciano.click()
+        dialogo.input_texto_visivel.setText("")
+        return int(QDialog.DialogCode.Accepted)
 
-    monkeypatch.setattr(circ, "_executar_menu", mock_executar_menu)
-
-    evento_mock = MagicMock()
-    evento_mock.screenPos.return_value = None
-    circ.contextMenuEvent(evento_mock)
+    circ.definir_executor_menu(escolher_renomear)
+    circ.definir_executor_dialogo(preencher_dialogo)
+    circ.contextMenuEvent(_criar_evento_contexto_cena(pos=QPointF(50, 50)))
 
     assert circ.pt_dict.get("cor") == "#00E5FF"
     assert circ.pen().color().name().upper() == "#00E5FF"
 
 
-def test_menu_contexto_mudar_cor_forma_undo_redo_integracao(qtbot, monkeypatch):
+def test_menu_contexto_mudar_cor_forma_undo_redo_integracao(qtbot):
     from croqui_pb2 import Croqui
-    from PySide6.QtCore import QPoint, QPointF
-    from PySide6.QtGui import QColor, QUndoStack
-
-    from editor.controllers.mapas_controller import MapasController
-    from editor.models.croqui_model import CroquiModel
-    from editor.views.widget_editor_mapas import WidgetEditorMapas
 
     croqui = Croqui()
     croqui.nome = "Pico Teste"
@@ -5046,7 +4544,22 @@ def test_menu_contexto_mudar_cor_forma_undo_redo_integracao(qtbot, monkeypatch):
     stack = QUndoStack()
     controller = MapasController(model, stack)
 
-    widget = WidgetEditorMapas(mapas_controller=controller)
+    acoes_por_submenu = {}
+    menus_mantidos = []
+
+    def capturar_menu(menu, _pos):
+        menus_mantidos.append(menu)
+        for action in menu.actions():
+            sub = action.menu()
+            if sub:
+                acoes_por_submenu[action.text()] = {a.text(): a for a in sub.actions()}
+        return None
+
+    widget = WidgetEditorMapas(
+        mapas_controller=controller,
+        croqui_model=model,
+        executor_menu=capturar_menu,
+    )
     qtbot.addWidget(widget)
 
     proxy_mapa = model.obter_croqui_readonly().setores_ou_grupos[0].setor.conteudo.mapas[0]
@@ -5056,43 +4569,26 @@ def test_menu_contexto_mudar_cor_forma_undo_redo_integracao(qtbot, monkeypatch):
     assert item_poi is not None
     assert item_poi.pen().color() == QColor(100, 255, 100)
 
-    acoes_por_submenu = {}
-    menus_mantidos = []
-
-    def mock_executar_menu(menu, pos):
-        menus_mantidos.append(menu)
-        for action in menu.actions():
-            sub = action.menu()
-            if sub:
-                acoes_por_submenu[action.text()] = {a.text(): a for a in sub.actions()}
-        return None
-
-    monkeypatch.setattr(item_poi, "_executar_menu", mock_executar_menu)
-
-    evento_mock = MagicMock()
-    evento_mock.pos.return_value = QPointF(30, 30)
-    evento_mock.screenPos.return_value = QPoint(100, 100)
-    item_poi.contextMenuEvent(evento_mock)
+    item_poi.contextMenuEvent(
+        _criar_evento_contexto_cena(pos=QPointF(30, 30), screen_pos=QPoint(100, 100))
+    )
 
     mapa_acoes = acoes_por_submenu["Mudar Cor"]
     acao_amarelo = next(a for t, a in mapa_acoes.items() if "Amarelo" in t)
     acao_amarelo.trigger()
 
-    # Verifica se a cor foi alterada no item e no modelo
     assert item_poi.pt_dict.get("cor") == "#FFD600"
     assert item_poi.pen().color().name().upper() == "#FFD600"
     croqui_atual = model.obter_croqui_readonly()
     mapa_atual = croqui_atual.setores_ou_grupos[0].setor.conteudo.mapas[0]
     assert mapa_atual.pontos_de_interesse[0].cor == "#FFD600"
 
-    # Testa Undo
     stack.undo()
     assert item_poi.pen().color() == QColor(100, 255, 100)
     croqui_undo = model.obter_croqui_readonly()
     mapa_undo = croqui_undo.setores_ou_grupos[0].setor.conteudo.mapas[0]
     assert mapa_undo.pontos_de_interesse[0].cor == ""
 
-    # Testa Redo
     stack.redo()
     assert item_poi.pen().color().name().upper() == "#FFD600"
     croqui_redo = model.obter_croqui_readonly()
@@ -5101,19 +4597,29 @@ def test_menu_contexto_mudar_cor_forma_undo_redo_integracao(qtbot, monkeypatch):
 
 
 def test_obter_cor_dialogo_chama_qcolordialog(qtbot):
-    from PySide6.QtGui import QColor
-
-    from editor.views.dialogos_sistema_fake import usar_dialogos_sistema_fake
     from editor.views.widget_editor_mapas import ItemBoundingCirculo
 
     circ = ItemBoundingCirculo({"circulo": {"x": 0, "y": 0, "raio": 10}}, lambda item: None)
+
+    def acionar_personalizada(menu, _pos):
+        for acao in menu.actions():
+            sub = acao.menu()
+            if sub and "Mudar Cor" in acao.text():
+                for sub_acao in sub.actions():
+                    if "Personalizada" in sub_acao.text():
+                        sub_acao.trigger()
+                        return sub_acao
+        return None
+
+    circ.definir_executor_menu(acionar_personalizada)
     with usar_dialogos_sistema_fake() as provedor:
         provedor.enfileirar_cor(QColor("#112233"))
-        res = circ._obter_cor_dialogo(QColor("#FFFFFF"))
-    assert res == QColor("#112233")
+        circ.contextMenuEvent(_criar_evento_contexto_cena(pos=QPointF(0, 0)))
+
+    assert circ.pt_dict.get("cor") == "#112233"
 
 
-def test_menu_contexto_deletar_poi_chama_callback(qtbot, monkeypatch):
+def test_menu_contexto_deletar_poi_chama_callback(qtbot):
     from editor.views.widget_editor_mapas import ItemBoundingCirculo
 
     deletado = []
@@ -5121,23 +4627,16 @@ def test_menu_contexto_deletar_poi_chama_callback(qtbot, monkeypatch):
         {"circulo": {"x": 0, "y": 0, "raio": 10}}, lambda item: deletado.append(item)
     )
 
-    def mock_executar_menu(menu, pos):
-        for a in menu.actions():
-            if a.text() == "Deletar Ponto de Interesse":
-                return a
-        return None
+    def escolher_deletar(menu, _pos):
+        return next((a for a in menu.actions() if a.text() == "Deletar Ponto de Interesse"), None)
 
-    monkeypatch.setattr(circ, "_executar_menu", mock_executar_menu)
-    evento_mock = MagicMock()
-    evento_mock.screenPos.return_value = None
-    circ.contextMenuEvent(evento_mock)
+    circ.definir_executor_menu(escolher_deletar)
+    circ.contextMenuEvent(_criar_evento_contexto_cena(pos=QPointF(0, 0)))
 
     assert deletado == [circ]
 
 
-def test_dialogo_edicao_poi_remove_cor_e_texto_quando_vazios(qtbot, monkeypatch, mocker):
-    from PySide6.QtWidgets import QDialog
-
+def test_dialogo_edicao_poi_remove_cor_e_texto_quando_vazios(qtbot):
     from editor.views.widget_editor_mapas import ItemBoundingCirculo
 
     circ_dict = {
@@ -5149,36 +4648,26 @@ def test_dialogo_edicao_poi_remove_cor_e_texto_quando_vazios(qtbot, monkeypatch,
     }
     circ = ItemBoundingCirculo(circ_dict, lambda item: None)
 
-    mocker.patch(
-        "editor.views.widget_editor_mapas.DialogoEdicaoPOI.exec",
-        return_value=QDialog.DialogCode.Accepted,
-    )
-    mocker.patch(
-        "editor.views.widget_editor_mapas.DialogoEdicaoPOI.obter_valores",
-        return_value=("c1", "Circulo", "", ""),
-    )
+    def escolher_renomear(menu, _pos):
+        return next((a for a in menu.actions() if a.text() == "Renomear Ponto de Interesse"), None)
 
-    def mock_executar_menu(menu, pos):
-        for a in menu.actions():
-            if a.text() == "Renomear Ponto de Interesse":
-                return a
-        return None
+    def limpar_cor_e_texto(dialogo: QDialog) -> int:
+        dialogo.input_id.setText("c1")
+        dialogo.input_label.setText("Circulo")
+        dialogo.cor_selecionada = ""
+        dialogo.input_texto_visivel.setText("")
+        return int(QDialog.DialogCode.Accepted)
 
-    monkeypatch.setattr(circ, "_executar_menu", mock_executar_menu)
-    evento_mock = MagicMock()
-    evento_mock.screenPos.return_value = None
-    circ.contextMenuEvent(evento_mock)
+    circ.definir_executor_menu(escolher_renomear)
+    circ.definir_executor_dialogo(limpar_cor_e_texto)
+    circ.contextMenuEvent(_criar_evento_contexto_cena(pos=QPointF(0, 0)))
 
     assert "cor" not in circ.pt_dict
     assert "texto_visivel" not in circ.pt_dict
 
 
-def test_atualizar_lista_mapas_allowlist(mocker, qtbot):
+def test_atualizar_lista_mapas_allowlist(qtbot):
     """Garante que apenas campos em escopo disparam a reconstrução da lista de mapas."""
-    from aresta_api.proto.generated import croqui_pb2
-    from editor.models.croqui_model import CroquiModel
-    from editor.views.widget_editor_mapas import WidgetEditorMapas
-
     croqui = croqui_pb2.Croqui()
     mapa = croqui.mapas_gerais.conteudo.mapas.add()
     mapa.caminho_imagem_mapa = "mapa_teste.png"
@@ -5189,28 +4678,28 @@ def test_atualizar_lista_mapas_allowlist(mocker, qtbot):
 
     widget.configurar_lista_mapas()
     assert widget.list_widget.count() == 1
+    item_inicial = widget.list_widget.item(0)
 
-    spy_clear = mocker.spy(widget.list_widget, "clear")
+    # Campos fora da allowlist (ex: 'escalada', 'nome') devem ser ignorados
+    model.dado_alterado.emit(croqui, "escalada")
+    assert widget.list_widget.item(0) is item_inicial
 
-    # Campo fora da allowlist (ex: 'escalada') deve ser ignorado
-    widget._atualizar_lista_mapas(croqui, "escalada")
-    assert spy_clear.call_count == 0
-
-    # Campo fora da allowlist (ex: 'nome') deve ser ignorado
-    widget._atualizar_lista_mapas(croqui, "nome")
-    assert spy_clear.call_count == 0
+    model.dado_alterado.emit(croqui, "nome")
+    assert widget.list_widget.item(0) is item_inicial
 
     # Campo em escopo (ex: 'caminho_imagem_mapa') deve reconstruir
-    widget._atualizar_lista_mapas(mapa, "caminho_imagem_mapa")
-    assert spy_clear.call_count == 1
+    model.dado_alterado.emit(mapa, "caminho_imagem_mapa")
+    item_pos_caminho = widget.list_widget.item(0)
+    assert item_pos_caminho is not item_inicial
 
     # Campo em escopo (ex: 'mapas') deve reconstruir
-    widget._atualizar_lista_mapas(croqui.mapas_gerais.conteudo, "mapas")
-    assert spy_clear.call_count == 2
+    model.dado_alterado.emit(croqui.mapas_gerais.conteudo, "mapas")
+    item_pos_mapas = widget.list_widget.item(0)
+    assert item_pos_mapas is not item_pos_caminho
 
-    # Chamada sem argumentos (ex: inicialização direta) deve reconstruir
-    widget._atualizar_lista_mapas()
-    assert spy_clear.call_count == 3
+    # Reinvocação pública direta deve reconstruir
+    widget.configurar_lista_mapas()
+    assert widget.list_widget.item(0) is not item_pos_mapas
 
 
 def test_adicionar_rotas_sequenciais_selecao_independente_e_undo_limpo(qtbot):
@@ -5273,36 +4762,26 @@ def test_adicionar_rotas_sequenciais_selecao_independente_e_undo_limpo(qtbot):
 
 
 def test_finalizar_modo_nova_rota_usa_setor_do_mapa_ativo(qtbot):
-    """[TDD] Garante que finalizar_modo_nova_rota passe o setor do mapa ativo para o controller."""
-    from unittest.mock import MagicMock
-
-    from PySide6.QtCore import QPointF
-
-    from aresta_api.proto.generated import croqui_pb2
-    from editor.controllers.mapas_controller import MapasController
-    from editor.models.croqui_model import CroquiModel
-    from editor.views.widget_editor_mapas import WidgetEditorMapas
-
+    """[TDD] Garante que finalizar_modo_nova_rota associe a nova escalada ao setor do mapa ativo."""
     croqui = croqui_pb2.Croqui()
     croqui.nome = "Pico Teste"
     sg1 = croqui.setores_ou_grupos.add()
     setor_ativo = sg1.setor.conteudo
     setor_ativo.nome = "Setor Ativo"
-    mapa_ativo = setor_ativo.mapas.add(largura_mapa=1000, altura_mapa=1000)
+    setor_ativo.mapas.add(largura_mapa=1000, altura_mapa=1000)
 
     sg2 = croqui.setores_ou_grupos.add()
     setor_estrangeiro = sg2.setor.conteudo
     setor_estrangeiro.nome = "Setor Estrangeiro"
 
     model = CroquiModel(croqui)
-    mock_controller = MagicMock(spec=MapasController)
-    mock_controller.model = model
-    widget = WidgetEditorMapas(mapas_controller=mock_controller, croqui_model=model)
+    controller = MapasController(model, QUndoStack())
+    widget = WidgetEditorMapas(mapas_controller=controller, croqui_model=model)
     qtbot.addWidget(widget)
 
     proxy_setor_ativo = model.obter_croqui_readonly().setores_ou_grupos[0].setor.conteudo
     proxy_mapa_ativo = proxy_setor_ativo.mapas[0]
-    widget.set_mapa_atual(proxy_mapa_ativo)
+    widget.set_mapa_atual(proxy_mapa_ativo, grupo_idx=0, mapa_idx=0, tipo="setor")
 
     # Inicia modo nova rota com dados contendo setor_obj estrangeiro
     widget.modo_nova_rota = True
@@ -5316,80 +4795,46 @@ def test_finalizar_modo_nova_rota_usa_setor_do_mapa_ativo(qtbot):
 
     widget.finalizar_modo_nova_rota()
 
-    mock_controller.adicionar_rota_com_tracado.assert_called_once()
-    _, kwargs = mock_controller.adicionar_rota_com_tracado.call_args
-    assert kwargs["msg_setor_proxy"].nome == "Setor Ativo"
+    assert len(setor_ativo.escaladas) == 1
+    assert setor_ativo.escaladas[0].boulder.nome == "Via Estrangeira"
+    assert len(setor_estrangeiro.escaladas) == 0
 
 
 def test_selecao_mapa_escalada_em_setor_com_mapas_proprios_mantem_item_destacado(qtbot):
     """[TDD] Verifica que selecionar o mapa de uma escalada em um setor com mapa próprio
     mantém o destaque no mapa da escalada e não retrocede para o mapa do setor."""
-    from unittest.mock import MagicMock
-
-    from aresta_api.proto.generated import croqui_pb2
-    from editor.models.readonly_proxy import ReadOnlyProxy
-    from editor.views.widget_editor_mapas import WidgetEditorMapas
-
-    widget = WidgetEditorMapas()
-    qtbot.addWidget(widget)
-
-    mock_controller = MagicMock()
-    mock_model = MagicMock()
-    mock_controller.model = mock_model
-    widget.mapas_controller = mock_controller
-
     croqui = croqui_pb2.Croqui()
     sg = croqui.setores_ou_grupos.add()
     sg.setor.conteudo.nome = "Setor com Mapa Próprio"
 
-    # Mapa próprio do setor
     mapa_setor = sg.setor.conteudo.mapas.add()
     mapa_setor.caminho_imagem_mapa = "imagens/mapa_setor.webp"
 
-    # Escalada com mapa próprio
     escalada = sg.setor.conteudo.escaladas.add()
     escalada.boulder.nome = "Boulder no Setor"
     mapa_esc = escalada.mapas.add()
     mapa_esc.caminho_imagem_mapa = "imagens/mapa_boulder.webp"
 
-    mock_model.obter_croqui_readonly.return_value = ReadOnlyProxy(croqui)
+    model = CroquiModel(croqui)
+    controller = MapasController(model, QUndoStack())
+    widget = WidgetEditorMapas(mapas_controller=controller, croqui_model=model)
+    qtbot.addWidget(widget)
     widget.configurar_lista_mapas()
 
     assert widget.list_widget.count() == 2
-    item_setor = widget.list_widget.item(0)
     item_escalada = widget.list_widget.item(1)
 
-    # Seleciona o mapa da escalada
     widget.list_widget.setCurrentItem(item_escalada)
 
-    # O mapa atual deve ser o da escalada
     assert widget.msg_mapa_proxy.caminho_imagem_mapa == "imagens/mapa_boulder.webp"
-    # O item selecionado na lista NÃO pode ter revertido para o item do setor
     assert widget.list_widget.currentItem() == item_escalada
 
 
 def test_navegacao_teclado_passa_por_mapas_de_escalada_sem_ciclo(qtbot):
     """[TDD] Simula navegação por teclado (Key_Down) passando do mapa do setor para o mapa
     da escalada e depois para o próximo setor, sem ficar em loop no setor."""
-    from unittest.mock import MagicMock
-
-    from PySide6.QtCore import Qt
-
-    from aresta_api.proto.generated import croqui_pb2
-    from editor.models.readonly_proxy import ReadOnlyProxy
-    from editor.views.widget_editor_mapas import WidgetEditorMapas
-
-    widget = WidgetEditorMapas()
-    qtbot.addWidget(widget)
-
-    mock_controller = MagicMock()
-    mock_model = MagicMock()
-    mock_controller.model = mock_model
-    widget.mapas_controller = mock_controller
-
     croqui = croqui_pb2.Croqui()
 
-    # Setor 1: com mapa próprio e uma escalada com mapa
     sg1 = croqui.setores_ou_grupos.add()
     sg1.setor.conteudo.nome = "Setor 1"
     mapa1 = sg1.setor.conteudo.mapas.add()
@@ -5399,60 +4844,52 @@ def test_navegacao_teclado_passa_por_mapas_de_escalada_sem_ciclo(qtbot):
     mapa_esc1 = esc1.mapas.add()
     mapa_esc1.caminho_imagem_mapa = "imagens/s1_via_mapa.webp"
 
-    # Setor 2: com mapa próprio
     sg2 = croqui.setores_ou_grupos.add()
     sg2.setor.conteudo.nome = "Setor 2"
     mapa2 = sg2.setor.conteudo.mapas.add()
     mapa2.caminho_imagem_mapa = "imagens/s2_mapa.webp"
 
-    mock_model.obter_croqui_readonly.return_value = ReadOnlyProxy(croqui)
+    model = CroquiModel(croqui)
+    controller = MapasController(model, QUndoStack())
+    widget = WidgetEditorMapas(mapas_controller=controller, croqui_model=model)
+    qtbot.addWidget(widget)
     widget.configurar_lista_mapas()
 
     assert widget.list_widget.count() == 3
 
-    # Inicia no Setor 1 (item 0)
     widget.list_widget.setCurrentRow(0)
     assert widget.list_widget.currentRow() == 0
 
-    # Pressiona seta para baixo -> deve ir para o mapa da escalada (item 1)
     qtbot.keyClick(widget.list_widget, Qt.Key.Key_Down)
     assert widget.list_widget.currentRow() == 1
     assert widget.msg_mapa_proxy.caminho_imagem_mapa == "imagens/s1_via_mapa.webp"
 
-    # Pressiona seta para baixo novamente -> DEVE ir para o Setor 2 (item 2), e NÃO retroceder para 0
     qtbot.keyClick(widget.list_widget, Qt.Key.Key_Down)
     assert widget.list_widget.currentRow() == 2
     assert widget.msg_mapa_proxy.caminho_imagem_mapa == "imagens/s2_mapa.webp"
 
 
 def test_selecionar_mapa_invoca_scroll_to_item(qtbot):
-    """[TDD] Verifica que selecionar mapa via selecionar_mapa_por_indices invoca scrollToItem."""
-    from unittest.mock import MagicMock, patch
-
-    from aresta_api.proto.generated import croqui_pb2
-    from editor.models.readonly_proxy import ReadOnlyProxy
-    from editor.views.widget_editor_mapas import WidgetEditorMapas
-
-    widget = WidgetEditorMapas()
-    qtbot.addWidget(widget)
-
-    mock_controller = MagicMock()
-    mock_model = MagicMock()
-    mock_controller.model = mock_model
-    widget.mapas_controller = mock_controller
-
+    """[TDD] Verifica que selecionar mapa fora da área visível rola a lista até o item selecionado."""
     croqui = croqui_pb2.Croqui()
     sg = croqui.setores_ou_grupos.add()
-    mapa = sg.setor.conteudo.mapas.add()
-    mapa.caminho_imagem_mapa = "imagens/mapa_scroll.webp"
+    for i in range(30):
+        m = sg.setor.conteudo.mapas.add()
+        m.caminho_imagem_mapa = f"imagens/mapa_scroll_{i:02d}.webp"
 
-    mock_model.obter_croqui_readonly.return_value = ReadOnlyProxy(croqui)
+    model = CroquiModel(croqui)
+    controller = MapasController(model, QUndoStack())
+    widget = WidgetEditorMapas(mapas_controller=controller, croqui_model=model)
+    qtbot.addWidget(widget)
+    widget.list_widget.setFixedHeight(80)
+    widget.show()
     widget.configurar_lista_mapas()
 
-    with patch.object(widget.list_widget, "scrollToItem") as mock_scroll:
-        sucesso = widget.selecionar_mapa_por_indices(0, 0, tipo="setor")
-        assert sucesso is True
-        assert mock_scroll.call_count >= 1
+    widget.list_widget.verticalScrollBar().setValue(0)
+    sucesso = widget.selecionar_mapa_por_indices(0, 29, tipo="setor")
+    assert sucesso is True
+    assert widget.list_widget.currentRow() == 29
+    assert widget.list_widget.verticalScrollBar().value() > 0
 
 
 def test_selecionar_mapa_por_indices_todos_tipos_e_fallbacks(qtbot):
@@ -5652,26 +5089,24 @@ def test_clique_poi_seleciona_referencia_no_painel_bidirecional(qtbot):
 
 def test_tratar_clique_poi_ramificacoes_modos(qtbot):
     """[TDD] Testa as ramificações de modo_linkagem, modo_camera, modo_nova_rota e POI sem referência em tratar_clique_poi."""
-    from unittest.mock import MagicMock
+    widget, _model, _ctrl, _stack, _croqui, _setor, mapa, proxy_mapa = _criar_contexto_editor_real(
+        qtbot
+    )
+    ref = mapa.referencias.add()
+    ref.pontos_uids.append("outro_poi")
 
-    from aresta_api.proto.generated import croqui_pb2
-    from editor.views.widget_editor_mapas import WidgetEditorMapas
-
-    widget = WidgetEditorMapas()
-    qtbot.addWidget(widget)
-
-    # 1. Sem mapa válido
-    widget._mapa_ativo_valido = MagicMock(return_value=False)
+    # 1. Sem mapa válido (msg_mapa_proxy=None em CroquiModel real)
+    widget.msg_mapa_proxy = None
     assert widget.tratar_clique_poi("qualquer") is False
 
-    widget._mapa_ativo_valido = MagicMock(return_value=True)
+    # Carrega o mapa válido real
+    widget.set_mapa_atual(proxy_mapa, grupo_idx=0, mapa_idx=0, tipo="setor")
 
-    # 2. Modo linkagem delega para tratar_clique_poi_linkagem
-    widget.modo_linkagem = True
-    widget.tratar_clique_poi_linkagem = MagicMock(return_value=True)
+    # 2. Modo linkagem delega para tratar_clique_poi_linkagem e vincula no modelo real
+    widget.iniciar_modo_linkagem(0, proxy_mapa.referencias[0])
     assert widget.tratar_clique_poi("poi_1") is True
-    widget.tratar_clique_poi_linkagem.assert_called_once_with("poi_1")
-    widget.modo_linkagem = False
+    assert "poi_1" in mapa.referencias[0].pontos_uids
+    widget.parar_modo_linkagem()
 
     # 3. Modo câmera ativo
     widget.modo_camera = True
@@ -5684,13 +5119,9 @@ def test_tratar_clique_poi_ramificacoes_modos(qtbot):
     widget.modo_nova_rota = False
 
     # 5. POI sem referência correspondente
-    mapa = croqui_pb2.Mapa()
-    ref = mapa.referencias.add()
-    ref.pontos_uids.append("outro_poi")
-    widget.carregar_mapa(mapa)
-    widget.painel_referencias.selecionar_referencia = MagicMock()
+    widget.painel_referencias.desmarcar_selecao()
     assert widget.tratar_clique_poi("poi_sem_ref") is False
-    widget.painel_referencias.selecionar_referencia.assert_not_called()
+    assert widget.painel_referencias.idx_card_selecionado is None
 
 
 def test_troca_de_mapa_durante_modo_desenho_cancela_e_nao_lanca_shiboken(qtbot):
@@ -5779,6 +5210,11 @@ def test_cancelar_modos_seguro_apos_cena_clear(qtbot):
 
 def test_cancelar_modos_interativos_camera_linkagem_e_cobertura_defensiva(qtbot):
     """Garante 100% de cobertura nos ramos defensivos de _remover_item_seguro e cancelar_modos_interativos."""
+
+    class _ItemComFalhaNaCena:
+        def scene(self):
+            raise RuntimeError("Erro simulado")
+
     widget = WidgetEditorMapas()
     qtbot.addWidget(widget)
 
@@ -5786,9 +5222,7 @@ def test_cancelar_modos_interativos_camera_linkagem_e_cobertura_defensiva(qtbot)
     widget._remover_item_seguro(None)
 
     # 2. _remover_item_seguro com exceção
-    mock_item_erro = MagicMock()
-    mock_item_erro.scene.side_effect = RuntimeError("Erro simulado")
-    widget._remover_item_seguro(mock_item_erro)
+    widget._remover_item_seguro(_ItemComFalhaNaCena())
 
     # 3. cancelar_modos_interativos com camera e linkagem
     widget.modo_camera = True
@@ -5843,45 +5277,34 @@ def test_iniciar_modo_vinculacao_texto_barra_superior_portugues(qtbot):
 
 def test_toggle_clique_poi_adiciona_e_remove_com_ciano_imediato(qtbot):
     """[TDD 2.1] Verifica que clicar num POI adiciona e clicar novamente remove, alternando o ciano instantaneamente."""
-    from unittest.mock import MagicMock
-
-    from PySide6.QtGui import QColor
-
-    from aresta_api.proto.generated import croqui_pb2
-    from editor.models.readonly_proxy import ReadOnlyProxy
-    from editor.views.widget_editor_mapas import WidgetEditorMapas
-
-    widget = WidgetEditorMapas()
-    qtbot.addWidget(widget)
-    widget.mapas_controller = MagicMock()
-
-    mapa = croqui_pb2.Mapa()
+    widget, _model, _ctrl, _stack, _croqui, _setor, mapa, proxy_mapa = _criar_contexto_editor_real(
+        qtbot
+    )
     poi = mapa.pontos_de_interesse.add()
     poi.uid = "poi_teste"
     poi.circulo.x = 50
     poi.circulo.y = 50
     poi.circulo.raio = 15
+    mapa.referencias.add()
 
-    ref = mapa.referencias.add()
-    widget.set_mapa_atual(ReadOnlyProxy(mapa))
+    widget.set_mapa_atual(proxy_mapa)
 
-    widget.iniciar_modo_linkagem(0, ref)
+    widget.iniciar_modo_linkagem(0, proxy_mapa.referencias[0])
     item_visual = widget.itens_poi[0]
 
-    # Inicialmente não está na referência -> não ciano
     assert item_visual.brush.color() != QColor(0, 255, 255, 150)
 
-    # 1. Primeiro clique: adiciona o POI -> fica ciano imediatamente
     retorno = widget.tratar_clique_poi_linkagem("poi_teste")
     assert retorno is True
     assert item_visual.brush.color() == QColor(0, 255, 255, 150)
     assert "poi_teste" in widget.referencia_linkagem_ativa.pontos_uids
+    assert "poi_teste" in mapa.referencias[0].pontos_uids
 
-    # 2. Segundo clique: remove o POI -> perde o ciano imediatamente
     retorno_desvincular = widget.tratar_clique_poi_linkagem("poi_teste")
     assert retorno_desvincular is True
     assert item_visual.brush.color() != QColor(0, 255, 255, 150)
     assert "poi_teste" not in widget.referencia_linkagem_ativa.pontos_uids
+    assert "poi_teste" not in mapa.referencias[0].pontos_uids
 
 
 def test_alternar_referencias_limpa_estado_anterior_sem_residuo_no_hover_out(qtbot):
@@ -6115,11 +5538,11 @@ def test_transicoes_de_cena_limpam_overlays_de_camera(qtbot):
 
 def test_item_grafico_valido_cobertura_defensiva(qtbot):
     """Garante 100% de cobertura nos ramos defensivos de _item_grafico_valido e salvar_ajuste_camera."""
-    from unittest.mock import MagicMock
+    from PySide6.QtWidgets import QGraphicsScene
 
-    from PySide6.QtWidgets import QGraphicsRectItem, QGraphicsScene
-
-    from editor.views.widget_editor_mapas import WidgetEditorMapas
+    class _ItemComFalhaNaCena:
+        def scene(self):
+            raise RuntimeError("Erro de ponteiro")
 
     widget = WidgetEditorMapas()
     qtbot.addWidget(widget)
@@ -6136,19 +5559,15 @@ def test_item_grafico_valido_cobertura_defensiva(qtbot):
     assert widget._item_grafico_valido(item, cena_esperada=cena1) is True
 
     # 3. Exceção simulada ao acessar atributos do item
-    mock_item = MagicMock()
-    mock_item.scene.side_effect = RuntimeError("Erro de ponteiro")
-    assert widget._item_grafico_valido(mock_item, cena_esperada=cena1) is False
+    assert widget._item_grafico_valido(_ItemComFalhaNaCena(), cena_esperada=cena1) is False
 
     # 4. salvar_ajuste_camera com overlay inválido ou inexistente
-    widget._mapa_ativo_valido = lambda: True
-    widget.referencia_camera_ativa = MagicMock()
-    mock_mapa = MagicMock()
-    mock_mapa.referencias = [widget.referencia_camera_ativa]
-    widget.msg_mapa_proxy = mock_mapa
+    mapa = croqui_pb2.Mapa()
+    ref = mapa.referencias.add()
+    widget.msg_mapa_proxy = mapa
+    widget.referencia_camera_ativa = ref
     widget.camera_ref_idx = 0
     widget.item_camera_overlay = None
-    # Deve retornar sem erro e sem mutações
     assert widget.salvar_ajuste_camera() is None
 
 
@@ -6834,24 +6253,13 @@ def test_criacao_rapida_ponto_opaco_autovinculacao_duplicar_e_memoria_estilo(qtb
     # 6. Menu de contexto no fundo vazio da cena dispara criação na coordenada clicada
     cena = widget.visualizador.scene()
 
-    class EventoContextoCenaFalso:
-        def scenePos(self):
-            return QPointF(180, 220)
+    def escolher_ponto_opaco(menu, _pos=None):
+        return next((a for a in menu.actions() if "Adicionar Ponto Opaco Aqui" in a.text()), None)
 
-        def screenPos(self):
-            return QPointF(180, 220)
-
-        def accept(self):
-            pass
-
-    def escolher_ponto_opaco(menu, pos=None):
-        for acao in menu.actions():
-            if "Adicionar Ponto Opaco Aqui" in acao.text():
-                return acao
-        return None
-
-    cena._executar_menu = escolher_ponto_opaco
-    cena.contextMenuEvent(EventoContextoCenaFalso())
+    cena.definir_executor_menu(escolher_ponto_opaco)
+    cena.contextMenuEvent(
+        _criar_evento_contexto_cena(scene_pos=QPointF(180, 220), screen_pos=QPoint(180, 220))
+    )
     assert len(mapa.pontos_de_interesse) == 1
     assert mapa.pontos_de_interesse[0].circulo.x == 180
     assert mapa.pontos_de_interesse[0].circulo.y == 220
@@ -7127,23 +6535,18 @@ def test_menu_contexto_e_tecla_delete_no_remove_no_ou_deleta_linha_inteira(qtbot
         ],
     )
 
-    class EventoContexto:
-        def screenPos(self):
-            return QPoint(50, 50)
-
     def _capturar_acoes_menu(alca):
         textos: list[str] = []
-        orig = alca._executar_menu
 
-        def _fake_exec(menu, _pos):
+        def _exec_captura(menu, _pos):
             textos.extend([a.text() for a in menu.actions() if a.text()])
             return None
 
-        alca._executar_menu = _fake_exec
+        alca.definir_executor_menu(_exec_captura)
         try:
-            alca.contextMenuEvent(EventoContexto())
+            alca.contextMenuEvent(_criar_evento_contexto_cena(screen_pos=QPoint(50, 50)))
         finally:
-            alca._executar_menu = orig
+            alca.definir_executor_menu(None)
         return textos
 
     # 3 nós: menu oferece "Remover este Nó" (e não "Deletar Linha Inteira")
@@ -7175,7 +6578,6 @@ def test_menu_contexto_e_tecla_delete_no_remove_no_ou_deleta_linha_inteira(qtbot
 
     # Aciona diretamente a ação "Deletar Linha Inteira" do menu de contexto
     alca_menu = widget.itens_poi[0].alcas[0]
-    orig_exec_del = alca_menu._executar_menu
 
     def _disparar_deletar_linha(menu, _pos):
         for acao in menu.actions():
@@ -7184,11 +6586,11 @@ def test_menu_contexto_e_tecla_delete_no_remove_no_ou_deleta_linha_inteira(qtbot
                 return acao
         return None
 
-    alca_menu._executar_menu = _disparar_deletar_linha
+    alca_menu.definir_executor_menu(_disparar_deletar_linha)
     try:
-        alca_menu.contextMenuEvent(EventoContexto())
+        alca_menu.contextMenuEvent(_criar_evento_contexto_cena(screen_pos=QPoint(50, 50)))
     finally:
-        alca_menu._executar_menu = orig_exec_del
+        alca_menu.definir_executor_menu(None)
     assert len(mapa.pontos_de_interesse) == 0
     undo_stack.undo()
     assert len(mapa.pontos_de_interesse) == 1
@@ -7196,12 +6598,6 @@ def test_menu_contexto_e_tecla_delete_no_remove_no_ou_deleta_linha_inteira(qtbot
 
 def test_cor_individual_no_heranca_linha_sem_fallback_e_padroes_crux_circulo(qtbot):
     """Valida resolução estrita no.cor -> linha.cor, renderização de TOP_PARADA/CRUX/Círculo e menu Mudar Cor com Undo/Redo."""
-    from PySide6.QtCore import QPoint, Qt
-    from PySide6.QtGui import QColor, QImage, QPainter
-    from PySide6.QtWidgets import QStyleOptionGraphicsItem
-
-    from aresta_api.proto.generated import croqui_pb2
-
     widget, mapa, undo_stack = _criar_widget_editor_com_linha_real(
         qtbot,
         [
@@ -7226,26 +6622,7 @@ def test_cor_individual_no_heranca_linha_sem_fallback_e_padroes_crux_circulo(qtb
     assert alca_top.obter_cor_efetiva() == QColor("#00E5FF")
 
     def _pintar_alca(alca) -> QImage:
-        img = QImage(60, 60, QImage.Format.Format_ARGB32)
-        img.fill(Qt.GlobalColor.transparent)
-        painter = QPainter(img)
-        painter.translate(30, 30)
-        alca.paint(painter, QStyleOptionGraphicsItem(), None)
-        painter.end()
-        return img
-
-    def _contem_cor_aproximada(img: QImage, alvo: QColor, tol: int = 25) -> bool:
-        for x in range(img.width()):
-            for y in range(img.height()):
-                c = img.pixelColor(x, y)
-                if (
-                    c.alpha() > 200
-                    and abs(c.red() - alvo.red()) <= tol
-                    and abs(c.green() - alvo.green()) <= tol
-                    and abs(c.blue() - alvo.blue()) <= tol
-                ):
-                    return True
-        return False
+        return _pintar_item_em_imagem(alca, tamanho=60)
 
     # TOP_PARADA [XX] herda a cor ciano da linha (#00E5FF) em vez do dourado fixo (#FFD700)
     img_top_herdado = _pintar_alca(alca_top)
@@ -7259,13 +6636,8 @@ def test_cor_individual_no_heranca_linha_sem_fallback_e_padroes_crux_circulo(qtb
     assert _contem_cor_aproximada(_pintar_alca(alca_circ), QColor("#1A1A1A"))
 
     # Menu de contexto do nó visível possui submenu "Mudar Cor" com "Cor da Linha (Padrão)"
-    class EventoContexto:
-        def screenPos(self):
-            return QPoint(50, 50)
-
     submenus_titulos: list[str] = []
     acoes_cor: list[str] = []
-    orig_exec = alca_top._executar_menu
 
     def _capturar_submenu_cor(menu, _pos):
         for acao in menu.actions():
@@ -7275,11 +6647,11 @@ def test_cor_individual_no_heranca_linha_sem_fallback_e_padroes_crux_circulo(qtb
                 acoes_cor.extend([a.text() for a in sub.actions() if a.text()])
         return None
 
-    alca_top._executar_menu = _capturar_submenu_cor
+    alca_top.definir_executor_menu(_capturar_submenu_cor)
     try:
-        alca_top.contextMenuEvent(EventoContexto())
+        alca_top.contextMenuEvent(_criar_evento_contexto_cena(screen_pos=QPoint(50, 50)))
     finally:
-        alca_top._executar_menu = orig_exec
+        alca_top.definir_executor_menu(None)
 
     assert "Mudar Cor" in submenus_titulos
     assert any("Cor da Linha (Padrão)" in t for t in acoes_cor)
@@ -7296,21 +6668,34 @@ def test_cor_individual_no_heranca_linha_sem_fallback_e_padroes_crux_circulo(qtb
     widget.itens_poi[0].definir_cor_no(0, "#FF6D00")
     assert _contem_cor_aproximada(_pintar_alca(widget.itens_poi[0].alcas[0]), QColor("#FF6D00"))
 
-    # Restaura TOP_PARADA para "Cor da Linha (Padrão)" via callback do menu -> limpa no.cor
-    widget.itens_poi[0].alcas[2]._definir_cor("#00E676")
+    def _disparar_cor_menu_alca(alca, texto_alvo: str) -> None:
+        def _exec(menu, _pos):
+            for acao in menu.actions():
+                sub = acao.menu()
+                if sub is not None and "Mudar Cor" in acao.text():
+                    for a in sub.actions():
+                        if texto_alvo in a.text():
+                            a.trigger()
+                            return a
+            return None
+
+        alca.definir_executor_menu(_exec)
+        try:
+            alca.contextMenuEvent(_criar_evento_contexto_cena(screen_pos=QPoint(50, 50)))
+        finally:
+            alca.definir_executor_menu(None)
+
+    # Define verde e depois restaura TOP_PARADA para "Cor da Linha (Padrão)" via menu real
+    _disparar_cor_menu_alca(widget.itens_poi[0].alcas[2], "Verde")
     assert mapa.pontos_de_interesse[0].linha.conteudo.nos[2].cor == "#00E676"
-    widget.itens_poi[0].alcas[2]._definir_cor_padrao()
+    _disparar_cor_menu_alca(widget.itens_poi[0].alcas[2], "Cor da Linha (Padrão)")
     assert not mapa.pontos_de_interesse[0].linha.conteudo.nos[2].HasField("cor")
     assert widget.itens_poi[0].alcas[2].obter_cor_efetiva() == QColor("#00E5FF")
 
-    # Cor personalizada via diálogo em AlcaNoTrajeto
-    alca_custom = widget.itens_poi[0].alcas[2]
-    orig_dialogo = alca_custom._obter_cor_dialogo
-    alca_custom._obter_cor_dialogo = lambda _cor_ini: QColor("#FF1744")
-    try:
-        alca_custom._solicitar_cor_personalizada()
-    finally:
-        alca_custom._obter_cor_dialogo = orig_dialogo
+    # Cor personalizada via diálogo de sistema fake acionada pelo menu real
+    with usar_dialogos_sistema_fake() as provedor:
+        provedor.enfileirar_cor(QColor("#FF1744"))
+        _disparar_cor_menu_alca(widget.itens_poi[0].alcas[2], "Personalizada")
     assert mapa.pontos_de_interesse[0].linha.conteudo.nos[2].cor == "#FF1744"
 
     # Undo restaura sem cor (e segundo undo restaura "#00E676")
@@ -7369,3 +6754,135 @@ def test_cena_desenho_vincula_parent_ao_widget_editor_e_descarta_cena_anterior(
     qtbot.addWidget(widget_direto)
     widget_direto.carregar_mapa(m1)
     assert widget_direto.dados_atuais["cena"].parent() is widget_direto
+
+
+def test_adicionar_poi_circulo_retangulo_poligono_e_alternar_conversao_fluxo_real(qtbot):
+    """Exercita criação real de círculo, retângulo e polígono via diálogo, desfazer parcial e conversão em massa."""
+
+    def _preencher_dialogo_poi(dialogo: QDialog) -> int:
+        dialogo.input_label.setText("Setor Sul")
+        dialogo.input_texto_visivel.setText("S1")
+        dialogo.input_tamanho_fonte.setValue(14)
+        dialogo.chk_preenchido.setChecked(True)
+        btn_azul = next(b for b in dialogo.findChildren(QPushButton) if "#00E5FF" in b.toolTip())
+        btn_azul.click()
+        return int(QDialog.DialogCode.Accepted)
+
+    widget, _model, _ctrl, undo_stack, _croqui, _setor, mapa, proxy_mapa = (
+        _criar_contexto_editor_real(qtbot, executor_dialogo=_preencher_dialogo_poi)
+    )
+    widget.set_mapa_atual(proxy_mapa, grupo_idx=0, mapa_idx=0, tipo="setor")
+
+    # 1. Adiciona círculo em posição específica
+    widget.adicionar_poi("circulo", pos_cena=QPointF(120, 140))
+    assert len(mapa.pontos_de_interesse) == 1
+    assert mapa.pontos_de_interesse[0].HasField("circulo")
+    assert mapa.pontos_de_interesse[0].circulo.x == 120
+    assert mapa.pontos_de_interesse[0].preenchido is True
+    assert mapa.pontos_de_interesse[0].tamanho_fonte == 14
+
+    # 2. Adiciona retângulo no centro da visão atual
+    widget.adicionar_poi("retangulo")
+    assert len(mapa.pontos_de_interesse) == 2
+    assert mapa.pontos_de_interesse[1].HasField("retangulo")
+
+    # 3. Inicia desenho de polígono, adiciona 4 pontos, desfaz 1 e fecha no primeiro ponto
+    widget.adicionar_poi("poligono")
+    assert widget.modo_desenho is True
+    widget.adicionar_ponto_desenho(QPointF(10, 10))
+    widget.adicionar_ponto_desenho(QPointF(80, 10))
+    widget.adicionar_ponto_desenho(QPointF(80, 80))
+    widget.adicionar_ponto_desenho(QPointF(40, 90))
+    widget.desfazer_ponto_desenho()
+    assert len(widget.pontos_desenho) == 3
+    # Clique próximo ao ponto inicial (10, 10) fecha e persiste o polígono
+    widget.adicionar_ponto_desenho(QPointF(12, 12))
+    assert widget.modo_desenho is False
+    assert len(mapa.pontos_de_interesse) == 3
+    assert mapa.pontos_de_interesse[2].HasField("poligono")
+    assert len(mapa.pontos_de_interesse[2].poligono.coordenadas) == 6
+
+    # 4. Alternar modo conversão duas vezes converte todos os retângulos em círculos
+    widget.alternar_modo_conversao()
+    assert widget.modo_conversao is True
+    widget.alternar_modo_conversao()
+    assert widget.modo_conversao is False
+    assert mapa.pontos_de_interesse[1].HasField("circulo")
+    assert undo_stack.count() >= 4
+
+
+def test_menu_contexto_poi_e_linha_preenchimento_fonte_duplicar_editar_e_deletar(qtbot):
+    """Exercita ações reais do menu de contexto de POI (preenchido, fonte, duplicar) e de Linha (editar, deletar)."""
+    widget, _model, _ctrl, _stack, _croqui, _setor, mapa, proxy_mapa = _criar_contexto_editor_real(
+        qtbot
+    )
+    poi_ret = mapa.pontos_de_interesse.add(uid="ret_ctx", rotulo="R1", texto_visivel="R1")
+    poi_ret.retangulo.x = 50
+    poi_ret.retangulo.y = 50
+    poi_ret.retangulo.comprimento = 40
+    poi_ret.retangulo.largura = 30
+
+    poi_lin = mapa.pontos_de_interesse.add(uid="lin_ctx", rotulo="L1", cor="#FF6D00")
+    poi_lin.linha.espessura = 3
+    poi_lin.linha.conteudo.nos.add(x=10, y=10, tipo=1)
+    poi_lin.linha.conteudo.nos.add(x=90, y=90, tipo=5)
+
+    widget.set_mapa_atual(proxy_mapa, grupo_idx=0, mapa_idx=0, tipo="setor")
+    item_ret = widget.itens_poi[0]
+    item_lin = widget.itens_poi[1]
+
+    # 1. Alternar preenchimento pelo menu de contexto do retângulo
+    widget.definir_executor_menu(
+        lambda menu, _pos: next((a for a in menu.actions() if "Preenchimento" in a.text()), None)
+    )
+    item_ret.contextMenuEvent(_criar_evento_contexto_cena(pos=QPointF(60, 60)))
+    assert mapa.pontos_de_interesse[0].preenchido is True
+
+    # 2. Alterar tamanho da fonte pelo menu de contexto usando dialogos_sistema_fake
+    widget.definir_executor_menu(
+        lambda menu, _pos: next((a for a in menu.actions() if "Tamanho da Fonte" in a.text()), None)
+    )
+    with usar_dialogos_sistema_fake() as provedor:
+        provedor.enfileirar_inteiro(22, True)
+        widget.itens_poi[0].contextMenuEvent(_criar_evento_contexto_cena(pos=QPointF(60, 60)))
+    assert mapa.pontos_de_interesse[0].tamanho_fonte == 22
+
+    # 3. Duplicar elemento pelo menu de contexto
+    widget.definir_executor_menu(
+        lambda menu, _pos: next(
+            (a for a in menu.actions() if "Duplicar Elemento" in a.text()), None
+        )
+    )
+    widget.itens_poi[0].contextMenuEvent(_criar_evento_contexto_cena(pos=QPointF(60, 60)))
+    assert len(mapa.pontos_de_interesse) == 3
+
+    # 4. Renomear / Editar linha pelo menu de contexto (com espessura e texto visível)
+    def _editar_linha(dialogo: QDialog) -> int:
+        dialogo.input_id.setText("lin_ctx_editada")
+        dialogo.input_label.setText("Linha Editada")
+        dialogo.input_texto_visivel.setText("V1")
+        if dialogo.input_espessura is not None:
+            dialogo.input_espessura.setValue(6)
+        return int(QDialog.DialogCode.Accepted)
+
+    widget.definir_executor_menu(
+        lambda menu, _pos: next(
+            (a for a in menu.actions() if "Renomear / Editar" in a.text()), None
+        )
+    )
+    widget.definir_executor_dialogo(_editar_linha)
+    item_lin.contextMenuEvent(
+        _criar_evento_contexto_cena(pos=QPointF(50, 50), screen_pos=QPoint(100, 100))
+    )
+    assert mapa.pontos_de_interesse[1].uid == "lin_ctx_editada"
+    assert mapa.pontos_de_interesse[1].linha.espessura == 6
+    assert mapa.pontos_de_interesse[1].texto_visivel == "V1"
+
+    # 5. Deletar linha pelo menu de contexto
+    widget.definir_executor_menu(
+        lambda menu, _pos: next((a for a in menu.actions() if "Deletar Linha" in a.text()), None)
+    )
+    widget.itens_poi[1].contextMenuEvent(
+        _criar_evento_contexto_cena(pos=QPointF(50, 50), screen_pos=QPoint(100, 100))
+    )
+    assert len(mapa.pontos_de_interesse) == 2

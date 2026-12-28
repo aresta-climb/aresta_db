@@ -10,6 +10,7 @@ from PySide6.QtWidgets import QDialog
 
 from aresta_api.proto.generated import croqui_pb2
 from editor.controllers.croqui_controller import CroquiController
+from editor.controllers.mapas_controller import MapasController
 from editor.models.croqui_model import CroquiModel
 from editor.views.dialogos.dialogo_adicionar_mapa import DialogoAdicionarMapa
 from editor.views.widget_editor_mapas import WidgetEditorMapas
@@ -56,29 +57,32 @@ class TestWidgetEditorMapasImagem:
         assert widget.btn_abrir_editor_imagens.text() == " Abrir no Editor de Imagens"
 
     def test_substituir_imagem_mapa_via_wizard_com_reescala_pois_e_undo_redo(
-        self, qtbot, croqui_com_mapa, tmp_path, monkeypatch
+        self, qtbot, croqui_com_mapa, tmp_path
     ):
         model, mapa, bytes_iniciais = croqui_com_mapa
         undo_stack = QUndoStack()
         controller = CroquiController(model, undo_stack)
-        widget = WidgetEditorMapas(croqui_model=model, croqui_controller=controller)
-        qtbot.addWidget(widget)
-
-        widget.carregar_mapa(mapa)
 
         nova_img_path = tmp_path / "nova_foto.png"
         img_nova = Image.new("RGB", (800, 600), color=(200, 100, 50))
         img_nova.save(nova_img_path, format="PNG")
 
-        def fake_exec(self_dlg):
-            assert self_dlg.modo_substituicao_mapa is True
-            assert self_dlg.largura_mapa_antiga == 400
-            assert self_dlg.altura_mapa_antiga == 300
-            self_dlg.carregar_imagem_arquivo(str(nova_img_path))
-            return QDialog.DialogCode.Accepted
+        def executar_wizard(dialogo: QDialog) -> int:
+            assert isinstance(dialogo, DialogoAdicionarMapa)
+            assert dialogo.modo_substituicao_mapa is True
+            assert dialogo.largura_mapa_antiga == 400
+            assert dialogo.altura_mapa_antiga == 300
+            dialogo.carregar_imagem_arquivo(str(nova_img_path))
+            return int(QDialog.DialogCode.Accepted)
 
-        monkeypatch.setattr(DialogoAdicionarMapa, "exec", fake_exec)
+        widget = WidgetEditorMapas(
+            croqui_model=model,
+            croqui_controller=controller,
+            executor_dialogo=executar_wizard,
+        )
+        qtbot.addWidget(widget)
 
+        widget.carregar_mapa(mapa)
         widget.substituir_imagem_mapa()
 
         bytes_substituidos = model.obter_bytes_imagem("imagens/mapa_setor_a.webp")
@@ -108,27 +112,28 @@ class TestWidgetEditorMapasImagem:
         assert mapa.pontos_de_interesse[0].circulo.x == 400
 
     def test_substituir_imagem_mapa_via_mapas_controller_com_undo_redo(
-        self, qtbot, croqui_com_mapa, tmp_path, monkeypatch
+        self, qtbot, croqui_com_mapa, tmp_path
     ):
-        from editor.controllers.mapas_controller import MapasController
-
         model, mapa, bytes_iniciais = croqui_com_mapa
         undo_stack = QUndoStack()
         mapas_ctrl = MapasController(model, undo_stack)
-
-        widget = WidgetEditorMapas(croqui_model=model, mapas_controller=mapas_ctrl)
-        qtbot.addWidget(widget)
-        widget.carregar_mapa(mapa)
 
         nova_img_path = tmp_path / "nova_foto_mapas_ctrl.png"
         img_nova = Image.new("RGB", (600, 400), color=(10, 200, 150))
         img_nova.save(nova_img_path, format="PNG")
 
-        def fake_exec(self_dlg):
-            self_dlg.carregar_imagem_arquivo(str(nova_img_path))
-            return QDialog.DialogCode.Accepted
+        def executar_wizard(dialogo: QDialog) -> int:
+            assert isinstance(dialogo, DialogoAdicionarMapa)
+            dialogo.carregar_imagem_arquivo(str(nova_img_path))
+            return int(QDialog.DialogCode.Accepted)
 
-        monkeypatch.setattr(DialogoAdicionarMapa, "exec", fake_exec)
+        widget = WidgetEditorMapas(
+            croqui_model=model,
+            mapas_controller=mapas_ctrl,
+            executor_dialogo=executar_wizard,
+        )
+        qtbot.addWidget(widget)
+        widget.carregar_mapa(mapa)
 
         widget.substituir_imagem_mapa()
 
@@ -173,9 +178,12 @@ class TestWidgetEditorMapasImagem:
         assert len(focos) == 1
         assert "page:imagens/file:mapa_setor_a.webp" in focos[0]
 
-    def test_casos_borda_substituir_e_abrir(self, qtbot, croqui_com_mapa, monkeypatch):
+    def test_casos_borda_substituir_e_abrir(self, qtbot, croqui_com_mapa):
         model, mapa, _ = croqui_com_mapa
-        widget = WidgetEditorMapas(croqui_model=model)
+        widget = WidgetEditorMapas(
+            croqui_model=model,
+            executor_dialogo=lambda _dlg: int(QDialog.DialogCode.Rejected),
+        )
         qtbot.addWidget(widget)
 
         widget.msg_mapa_proxy = None
@@ -183,11 +191,10 @@ class TestWidgetEditorMapasImagem:
         widget.abrir_no_editor_imagens()
 
         widget.carregar_mapa(mapa)
-
-        monkeypatch.setattr(DialogoAdicionarMapa, "exec", lambda _self: QDialog.DialogCode.Rejected)
         widget.substituir_imagem_mapa()
 
-        widget._on_imagem_alterada("imagens/outro_mapa.webp")
+        # Alteração em outra imagem não deve afetar o mapa ativo
+        model.imagem_alterada.emit("imagens/outro_mapa.webp")
 
     def test_alterar_campo_imagem_externo_rerenderiza_mapa_ativo_automaticamente(
         self, qtbot, croqui_com_mapa

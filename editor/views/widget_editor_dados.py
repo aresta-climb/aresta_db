@@ -783,6 +783,11 @@ class WidgetEditorMarkdown(QWidget):
 
     def abrir_dialogo_inserir_imagem(self, imagem_inicial: str | None = None) -> None:
         caminho = self.caminho_db or Path()
+        imagens_ram_antes: set[str] = (
+            set(self.model.obter_imagens_em_memoria().keys())
+            if self.model and hasattr(self.model, "obter_imagens_em_memoria")
+            else set()
+        )
         dialogo = DialogoInserirImagemMarkdown(
             caminho_db=caminho, model=self.model, imagem_inicial=imagem_inicial, parent=self
         )
@@ -812,6 +817,14 @@ class WidgetEditorMarkdown(QWidget):
                     msg_atual = self._resolver_msg_atual()
                     if msg_atual is None:
                         return
+                    if (
+                        caminho_relativo
+                        and bytes_imagem
+                        and caminho_relativo not in imagens_ram_antes
+                        and self.model
+                        and hasattr(self.model, "remover_imagem_memoria")
+                    ):
+                        self.model.remover_imagem_memoria(caminho_relativo)
                     self.controller.inserir_imagem_markdown(
                         msg_atual,
                         self.field.name,
@@ -1167,11 +1180,14 @@ class ContainerRepeatedWidget(QWidget):
         formulario: Any,
         parent: QWidget | None = None,
         extra_path: str | None = None,
+        *,
+        executor_drag: Callable[..., Any] = QDrag.exec,
     ) -> None:
         self.model = formulario.model
         self.controller = formulario.controller
         self.formulario = formulario
         super().__init__(parent)
+        self._executor_drag: Callable[..., Any] = executor_drag
         self.msg = msg
         self.field = field
         self.extra_path = extra_path
@@ -1667,7 +1683,7 @@ class ContainerRepeatedWidget(QWidget):
             drag.setPixmap(transparent_pixmap)
             drag.setHotSpot(QPoint(15, 15))
 
-        drag.exec(Qt.DropAction.MoveAction)
+        self._executor_drag(drag, Qt.DropAction.MoveAction)
         self._indicador_drop.hide()
 
     def _extrair_dados_drag(self, mime_data: QMimeData) -> tuple[str, str, int] | None:

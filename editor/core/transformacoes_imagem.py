@@ -8,6 +8,7 @@ de matrizes de pixels através do Pillow.
 """
 
 import io
+from typing import cast
 
 from PIL import Image, ImageDraw
 
@@ -155,10 +156,5 @@ def obter_cor_pixel(bytes_imagem: bytes, x: int, y: int) -> tuple[int, int, int]
             f"Coordenada ({px}, {py}) está fora dos limites da imagem ({img.width}x{img.height})."
         )
 
-    valor = img.getpixel((px, py))
-    if isinstance(valor, int):
-        return (valor, valor, valor)
-    if isinstance(valor, tuple) and len(valor) >= 3:
-        return (int(valor[0]), int(valor[1]), int(valor[2]))
-
-    raise ValueError(f"Formato de pixel inesperado: {valor}")
+    valor = cast(tuple[int, ...], img.getpixel((px, py)))
+    return (int(valor[0]), int(valor[1]), int(valor[2]))

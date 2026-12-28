@@ -74,6 +74,13 @@ METODOS_MONKEYPATCH_PROIBIDOS: frozenset[str] = frozenset(
     }
 )
 
+METRICAS_PROIBICAO_ABSOLUTA: frozenset[str] = frozenset(
+    {
+        "unittest_mock",
+        "monkeypatch_mutacao",
+    }
+)
+
 METODOS_OBSERVABILIDADE_EXCEPT: frozenset[str] = frozenset(
     {
         "warning",
@@ -380,6 +387,7 @@ def validar_ratchet_governanca(
 ) -> list[str]:
     """
     Compara métricas atuais com o baseline congelado aplicando:
+    - Proibição absoluta (teto 0, nunca aceita no baseline) para `unittest_mock` e `monkeypatch_mutacao`;
     - Teto 0 para arquivos e métricas não listados;
     - Proibição de regressão acima do teto;
     - Auto-aperto obrigatório quando uma contagem diminuir ou um arquivo desaparecer.
@@ -399,6 +407,18 @@ def validar_ratchet_governanca(
         for metrica in sorted(set(atual_dict) | set(teto_dict)):
             atual = atual_dict.get(metrica, 0)
             teto = teto_dict.get(metrica, 0)
+            if metrica in METRICAS_PROIBICAO_ABSOLUTA:
+                if atual > 0:
+                    violacoes.append(
+                        f"[Proibição absoluta] {caminho} ({metrica}): encontrado {atual} "
+                        f"— use injeção de dependência explícita ou Fake determinístico (*_fake.py)."
+                    )
+                if teto > 0:
+                    violacoes.append(
+                        f"[Proibição absoluta] {caminho} ({metrica}): entrada no baseline ({teto}) "
+                        f"não é permitida — remova do baseline."
+                    )
+                continue
             if teto == 0 and atual > 0:
                 violacoes.append(
                     f"[Novo não permitido] {caminho} ({metrica}): encontrado {atual} (teto permitido: 0)."

@@ -169,19 +169,6 @@ class DialogoNovaRotaMapa(QDialog):
         if self.btn_confirmar.isEnabled():
             self.accept()
 
-    def _on_item_duplo_clicado(self, _item: Any) -> None:
-        """Método de retrocompatibilidade para testes."""
-        dados = self.widget_busca.obter_entidade_selecionada() or {}
-        if dados and dados.get("ja_mapeada"):
-            return
-        if self.btn_confirmar.isEnabled():
-            self.accept()
-
-    def _ao_selecionar_item(self) -> None:
-        """Método de retrocompatibilidade para testes."""
-        dados = self.widget_busca.obter_entidade_selecionada() or {}
-        self._ao_selecionar_entidade(dados)
-
     def obter_dados_rota(self) -> dict[str, Any]:
         """Retorna os dados completos da rota selecionada ou criada para traçado."""
         dados_entidade = self.widget_busca.obter_entidade_selecionada()

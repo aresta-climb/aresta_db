@@ -83,7 +83,6 @@ dev = [
     "pytest-cov",
     "pytest-xdist",
     "pytest-testmon",
-    "pytest-mock",
     "pytest-qt",
     "mypy>=1.15.0",
     "mypy-protobuf>=3.6.0",

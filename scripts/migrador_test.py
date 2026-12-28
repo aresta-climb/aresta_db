@@ -79,7 +79,7 @@ def test_aplicar_migracoes_sucesso(tmp_path: Path) -> None:
 
 
 def test_aplicar_migracoes_reais_com_migracao_0003_sem_scripts_finalizar_mapas(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path,
 ) -> None:
     """
     Testa que a aplicação das migrações reais do repositório (em especial a 0003)
@@ -108,9 +108,16 @@ titulo: Mapas
         tmp_path / "croqui_real", yaml_content=yaml_croqui, arquivos=arquivos
     )
 
-    monkeypatch.setitem(sys.modules, "scripts.finalizar_mapas", None)
-
-    migrador.aplicar_migracoes(croqui_dir)
+    sentinela = object()
+    anterior = sys.modules.get("scripts.finalizar_mapas", sentinela)
+    sys.modules["scripts.finalizar_mapas"] = None  # type: ignore[assignment]
+    try:
+        migrador.aplicar_migracoes(croqui_dir)
+    finally:
+        if anterior is sentinela:
+            sys.modules.pop("scripts.finalizar_mapas", None)
+        else:
+            sys.modules["scripts.finalizar_mapas"] = anterior  # type: ignore[assignment]
 
     dados = carregar_yaml((croqui_dir / "croqui.yaml").read_text(encoding="utf-8"))
     assert dados.get("ultima_migracao") >= 3
@@ -118,7 +125,7 @@ titulo: Mapas
 
 
 def test_aplicar_migracoes_compatibilidade_legada_scripts_finalizar_mapas(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path,
 ) -> None:
     """
     Testa que scripts de migração antigos contendo 'from scripts.finalizar_mapas import ...'
@@ -150,9 +157,15 @@ def test_aplicar_migracoes_compatibilidade_legada_scripts_finalizar_mapas(
         tmp_path / "croqui_legado", yaml_content=yaml_croqui, arquivos=arquivos
     )
 
-    monkeypatch.delitem(sys.modules, "scripts.finalizar_mapas", raising=False)
-
-    migrador.aplicar_migracoes(croqui_dir, diretorio_migracoes=migracoes_dir)
+    sentinela = object()
+    anterior = sys.modules.pop("scripts.finalizar_mapas", sentinela)
+    try:
+        migrador.aplicar_migracoes(croqui_dir, diretorio_migracoes=migracoes_dir)
+    finally:
+        if anterior is sentinela:
+            sys.modules.pop("scripts.finalizar_mapas", None)
+        else:
+            sys.modules["scripts.finalizar_mapas"] = anterior  # type: ignore[assignment]
 
     fm_atualizado, corpo_atualizado = parse_md_com_frontmatter(croqui_dir / "info.md")
     assert fm_atualizado is not None
@@ -198,22 +211,18 @@ def test_obter_caminho_migracoes_padrao() -> None:
     assert caminho.is_dir()
 
 
-def test_obter_caminho_migracoes_sys_frozen_meipass(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    """Testa que quando executando congelado com PyInstaller, busca em sys._MEIPASS."""
+def test_obter_caminho_migracoes_sys_frozen_meipass(tmp_path: Path) -> None:
+    """Testa que quando executando congelado com PyInstaller, busca em meipass/migracoes."""
     meipass_migracoes = tmp_path / "meipass" / "migracoes"
     meipass_migracoes.mkdir(parents=True)
-    monkeypatch.setattr(sys, "frozen", True, raising=False)
-    monkeypatch.setattr(sys, "_MEIPASS", str(tmp_path / "meipass"), raising=False)
 
-    caminho = migrador.obter_caminho_migracoes()
+    caminho = migrador.obter_caminho_migracoes(
+        frozen=True, plataforma="win32", meipass=tmp_path / "meipass"
+    )
     assert caminho == meipass_migracoes
 
 
-def test_obter_caminho_migracoes_sys_frozen_macos_resources(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
+def test_obter_caminho_migracoes_sys_frozen_macos_resources(tmp_path: Path) -> None:
     """Testa que quando congelado no macOS, busca prioritariamente em Contents/Resources/migracoes."""
     app_contents = tmp_path / "EditorAresta.app" / "Contents"
     macos_dir = app_contents / "MacOS"
@@ -226,28 +235,22 @@ def test_obter_caminho_migracoes_sys_frozen_macos_resources(
     falso_executavel = macos_dir / "EditorAresta"
     falso_executavel.write_bytes(b"bin")
 
-    monkeypatch.setattr(sys, "frozen", True, raising=False)
-    monkeypatch.setattr(sys, "platform", "darwin")
-    monkeypatch.setattr(sys, "executable", str(falso_executavel))
-
-    caminho = migrador.obter_caminho_migracoes()
+    caminho = migrador.obter_caminho_migracoes(
+        frozen=True, plataforma="darwin", executavel=falso_executavel
+    )
     assert caminho == resources_migracoes
 
 
-def test_obter_caminho_migracoes_sys_frozen_sem_diretorio_embutido_falha(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
+def test_obter_caminho_migracoes_sys_frozen_sem_diretorio_embutido_falha(tmp_path: Path) -> None:
     """Em aplicativo congelado, ausência da pasta embutida deve falhar explicitamente sem fallback."""
-    monkeypatch.setattr(sys, "frozen", True, raising=False)
-    monkeypatch.setattr(sys, "platform", "linux")
-    monkeypatch.setattr(sys, "_MEIPASS", str(tmp_path / "meipass_vazio"), raising=False)
-
     with pytest.raises(FileNotFoundError, match="embutido"):
-        migrador.obter_caminho_migracoes()
+        migrador.obter_caminho_migracoes(
+            frozen=True, plataforma="linux", meipass=tmp_path / "meipass_vazio"
+        )
 
 
 def test_obter_caminho_migracoes_sys_frozen_macos_sem_resources_usa_meipass(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path,
 ) -> None:
     """No macOS congelado, se Resources/migracoes não existir mas _MEIPASS/migracoes existir, usa _MEIPASS."""
     meipass_migracoes = tmp_path / "meipass" / "migracoes"
@@ -255,12 +258,12 @@ def test_obter_caminho_migracoes_sys_frozen_macos_sem_resources_usa_meipass(
     falso_executavel = tmp_path / "EditorAresta"
     falso_executavel.write_bytes(b"bin")
 
-    monkeypatch.setattr(sys, "frozen", True, raising=False)
-    monkeypatch.setattr(sys, "platform", "darwin")
-    monkeypatch.setattr(sys, "executable", str(falso_executavel))
-    monkeypatch.setattr(sys, "_MEIPASS", str(tmp_path / "meipass"), raising=False)
-
-    caminho = migrador.obter_caminho_migracoes()
+    caminho = migrador.obter_caminho_migracoes(
+        frozen=True,
+        plataforma="darwin",
+        executavel=falso_executavel,
+        meipass=tmp_path / "meipass",
+    )
     assert caminho == meipass_migracoes
 
 

@@ -7,9 +7,10 @@ Princípios II (Library-First) e IV (TDD) de AGENTS.md.
 """
 
 import pytest
-from PySide6.QtWidgets import QApplication
+from PySide6.QtWidgets import QApplication, QDialog
 
 from aresta_api.proto.generated import croqui_pb2
+from editor.models.croqui_model import CroquiModel
 from editor.views.dialogos.dialogo_nova_rota_mapa import DialogoNovaRotaMapa
 
 
@@ -46,7 +47,7 @@ def _criar_setor_e_mapa_teste():
     return setor, mapa
 
 
-def test_dialogo_exibe_escaladas_mapeadas_em_cinza_e_desabilita_confirmar(qapp, monkeypatch):
+def test_dialogo_exibe_escaladas_mapeadas_em_cinza_e_desabilita_confirmar(qapp):
     setor, mapa = _criar_setor_e_mapa_teste()
     dialogo = DialogoNovaRotaMapa(setor=setor, mapa=mapa)
 
@@ -63,19 +64,18 @@ def test_dialogo_exibe_escaladas_mapeadas_em_cinza_e_desabilita_confirmar(qapp, 
     assert not dialogo.btn_confirmar.isEnabled()
     assert dialogo.painel_nova_rota.isHidden()
 
-    # Duplo clique em item já mapeado não deve aceitar
-    aceitou = False
+    # Duplo clique ou ativação em item já mapeado não deve aceitar o diálogo
+    aceitou: list[bool] = []
+    dialogo.accepted.connect(lambda: aceitou.append(True))
 
-    def mock_accept():
-        nonlocal aceitou
-        aceitou = True
-
-    monkeypatch.setattr(dialogo, "accept", mock_accept)
     dados_mapeados = dialogo.obter_dados_rota()
-    dialogo._ao_entidade_ativada(dados_mapeados)
-    assert aceitou is False
-    dialogo._on_item_duplo_clicado(dialogo.lista_resultados.currentItem())
-    assert aceitou is False
+    dialogo.widget_busca.entidade_ativada.emit(dados_mapeados)
+    assert not aceitou
+    assert dialogo.result() != QDialog.DialogCode.Accepted
+
+    dialogo.lista_resultados.itemDoubleClicked.emit(dialogo.lista_resultados.currentItem())
+    assert not aceitou
+    assert dialogo.result() != QDialog.DialogCode.Accepted
 
 
 def test_busca_filtra_escaladas_existentes(qapp):
@@ -138,25 +138,22 @@ def test_opcao_criar_nova_escalada(qapp):
     assert dados["grau"] == "V8"
 
 
-def test_duplo_clique_seleciona_e_aceita(qapp, monkeypatch):
+def test_duplo_clique_seleciona_e_aceita(qapp):
     setor, mapa = _criar_setor_e_mapa_teste()
     dialogo = DialogoNovaRotaMapa(setor=setor, mapa=mapa)
 
-    aceitou = False
+    aceitou: list[bool] = []
+    dialogo.accepted.connect(lambda: aceitou.append(True))
 
-    def mock_accept():
-        nonlocal aceitou
-        aceitou = True
-
-    monkeypatch.setattr(dialogo, "accept", mock_accept)
     idx_livre = next(
         i
         for i in range(dialogo.lista_resultados.count())
         if "Livre" in dialogo.lista_resultados.item(i).text()
     )
     dialogo.lista_resultados.setCurrentRow(idx_livre)
-    dialogo._on_item_duplo_clicado(dialogo.lista_resultados.currentItem())
-    assert aceitou is True
+    dialogo.lista_resultados.itemDoubleClicked.emit(dialogo.lista_resultados.currentItem())
+    assert aceitou == [True]
+    assert dialogo.result() == QDialog.DialogCode.Accepted
 
 
 def test_validacao_nome_vazio_desabilita_confirmar(qapp):
@@ -166,6 +163,13 @@ def test_validacao_nome_vazio_desabilita_confirmar(qapp):
     dialogo.input_busca.setText("")
     dialogo.lista_resultados.clearSelection()
     assert not dialogo.btn_confirmar.isEnabled()
+
+    # Ativação sem item válido/confirmar desabilitado não deve aceitar o diálogo
+    aceitou: list[bool] = []
+    dialogo.accepted.connect(lambda: aceitou.append(True))
+    dialogo.widget_busca.entidade_ativada.emit({})
+    assert not aceitou
+    assert dialogo.result() != QDialog.DialogCode.Accepted
 
 
 def test_escalada_sem_tipo_e_obter_dados_sem_selecao(qapp):
@@ -179,7 +183,6 @@ def test_escalada_sem_tipo_e_obter_dados_sem_selecao(qapp):
 
     # Deseleciona
     dialogo.lista_resultados.clearSelection()
-    dialogo._ao_selecionar_item()
     assert dialogo.painel_nova_rota.isHidden()
     assert dialogo.obter_dados_rota() == {}
 
@@ -195,25 +198,22 @@ def test_acesso_propriedade_escaladas_disponiveis(qapp):
     assert "Via Esportiva Livre" in nomes
 
 
-def test_ao_entidade_ativada_aceita_dialogo(qapp, monkeypatch):
+def test_ao_entidade_ativada_aceita_dialogo(qapp):
     setor, mapa = _criar_setor_e_mapa_teste()
     dialogo = DialogoNovaRotaMapa(setor=setor, mapa=mapa)
 
-    aceitou = False
+    aceitou: list[bool] = []
+    dialogo.accepted.connect(lambda: aceitou.append(True))
 
-    def mock_accept():
-        nonlocal aceitou
-        aceitou = True
-
-    monkeypatch.setattr(dialogo, "accept", mock_accept)
     idx_livre = next(
         i
         for i in range(dialogo.lista_resultados.count())
         if "Livre" in dialogo.lista_resultados.item(i).text()
     )
     dialogo.lista_resultados.setCurrentRow(idx_livre)
-    dialogo._ao_entidade_ativada(dialogo.obter_dados_rota())
-    assert aceitou is True
+    dialogo.widget_busca.entidade_ativada.emit(dialogo.obter_dados_rota())
+    assert aceitou == [True]
+    assert dialogo.result() == QDialog.DialogCode.Accepted
 
 
 def test_dialogo_com_model_carrega_escaladas_de_grupos_e_subsetores(qapp):
@@ -239,8 +239,6 @@ def test_dialogo_com_model_carrega_escaladas_de_grupos_e_subsetores(qapp):
 
     # Mapa do grupo (sem setor direto)
     mapa = grupo.mapas.add()
-
-    from editor.models.croqui_model import CroquiModel
 
     model = CroquiModel(croqui)
 

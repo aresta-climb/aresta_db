@@ -76,7 +76,7 @@
     "missing_lines": 0
   },
   "editor/controllers/publish_controller.py": {
-    "missing_branches": 23,
+    "missing_branches": 9,
     "missing_lines": 0
   },
   "editor/core/atualizador_ui.py": {
@@ -140,7 +140,7 @@
     "missing_lines": 0
   },
   "editor/core/processamento_imagem_campo.py": {
-    "missing_branches": 2,
+    "missing_branches": 1,
     "missing_lines": 0
   },
   "editor/core/proto_comments.py": {
@@ -203,10 +203,6 @@
     "missing_branches": 9,
     "missing_lines": 2
   },
-  "editor/core/worker.py": {
-    "missing_branches": 10,
-    "missing_lines": 0
-  },
   "editor/core/workspace.py": {
     "missing_branches": 12,
     "missing_lines": 0
@@ -220,8 +216,8 @@
     "missing_lines": 8
   },
   "editor/legacy_views/area_principal.py": {
-    "missing_branches": 115,
-    "missing_lines": 78
+    "missing_branches": 98,
+    "missing_lines": 31
   },
   "editor/legacy_views/dialogo_conexao_celular.py": {
     "missing_branches": 2,
@@ -232,8 +228,8 @@
     "missing_lines": 12
   },
   "editor/legacy_views/widget_editor_imagens.py": {
-    "missing_branches": 181,
-    "missing_lines": 346
+    "missing_branches": 158,
+    "missing_lines": 301
   },
   "editor/main.py": {
     "missing_branches": 82,
@@ -289,7 +285,7 @@
   },
   "editor/plataforma/windows/integracao.py": {
     "missing_branches": 19,
-    "missing_lines": 68
+    "missing_lines": 69
   },
   "editor/plataforma/windows/servico_loja.py": {
     "missing_branches": 12,
@@ -339,10 +335,6 @@
     "missing_branches": 6,
     "missing_lines": 0
   },
-  "editor/views/dialogo_erro_salvamento.py": {
-    "missing_branches": 1,
-    "missing_lines": 0
-  },
   "editor/views/dialogos/dialogo_adicionar_mapa.py": {
     "missing_branches": 7,
     "missing_lines": 0
@@ -364,11 +356,7 @@
     "missing_lines": 0
   },
   "editor/views/dialogos/dialogo_inserir_imagem_markdown.py": {
-    "missing_branches": 13,
-    "missing_lines": 0
-  },
-  "editor/views/dialogos/dialogo_nova_rota_mapa.py": {
-    "missing_branches": 2,
+    "missing_branches": 12,
     "missing_lines": 0
   },
   "editor/views/dialogos/dialogo_perfil_autor.py": {
@@ -416,23 +404,23 @@
     "missing_lines": 0
   },
   "editor/views/widget_campo_imagem.py": {
-    "missing_branches": 3,
+    "missing_branches": 2,
     "missing_lines": 0
   },
   "editor/views/widget_editor_dados.py": {
-    "missing_branches": 600,
-    "missing_lines": 636
+    "missing_branches": 594,
+    "missing_lines": 627
   },
   "editor/views/widget_editor_mapas.py": {
-    "missing_branches": 475,
-    "missing_lines": 560
+    "missing_branches": 416,
+    "missing_lines": 396
   },
   "editor/views/widget_editor_navegacao.py": {
     "missing_branches": 10,
     "missing_lines": 0
   },
   "editor/views/widget_editor_traducoes.py": {
-    "missing_branches": 8,
+    "missing_branches": 7,
     "missing_lines": 0
   },
   "editor/views/widget_mensagem_coordenada.py": {
@@ -444,8 +432,8 @@
     "missing_lines": 0
   },
   "editor/views/widget_painel_referencias.py": {
-    "missing_branches": 41,
-    "missing_lines": 25
+    "missing_branches": 38,
+    "missing_lines": 23
   },
   "geoespacial/cliente_terrarium_fake.py": {
     "missing_branches": 2,
@@ -508,7 +496,7 @@
     "missing_lines": 38
   },
   "scripts/deploy_generated.py": {
-    "missing_branches": 94,
+    "missing_branches": 95,
     "missing_lines": 89
   },
   "scripts/editar_imagens.py": {

@@ -6,8 +6,6 @@
 import importlib.util
 from pathlib import Path
 
-import pytest
-
 from scripts.gerenciar_uids_lib import validar_uid
 from scripts.helpers_migracao import (
     carregar_markdown_migrado,
@@ -311,10 +309,8 @@ setores: []
     assert "id" not in fm_grupo["mapas"][0]["pontos_de_interesse"][0]
 
 
-def test_migracao_croqui_yaml_corrompido_e_falha_de_leitura(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    """Testa tratamento defensivo quando croqui.yaml está corrompido ou arquivo não pode ser lido."""
+def test_migracao_croqui_yaml_corrompido_e_falha_de_leitura(tmp_path: Path) -> None:
+    """Testa tratamento defensivo quando croqui.yaml está corrompido ou arquivo não pode ser decodificado."""
     croqui_dir = tmp_path / "croqui_quebrado"
     croqui_dir.mkdir()
     caminho_yaml = croqui_dir / "croqui.yaml"
@@ -323,16 +319,8 @@ def test_migracao_croqui_yaml_corrompido_e_falha_de_leitura(
     md_path = croqui_dir / "teste.md"
     md_path.write_text("---\nnome: Teste\n---\n", encoding="utf-8")
 
-    # Força exceção em read_text em uma das chamadas para cobrir linhas de erro defensivo
-    original_read_text = Path.read_text
-
-    def falha_read_text(self: Path, *args, **kwargs):
-        if self.name == "falha.md":
-            raise PermissionError("Acesso negado de teste")
-        return original_read_text(self, *args, **kwargs)
-
-    monkeypatch.setattr(Path, "read_text", falha_read_text)
-    (croqui_dir / "falha.md").touch()
+    # Bytes inválidos em UTF-8 disparam UnicodeDecodeError real em read_text(encoding='utf-8')
+    (croqui_dir / "falha.md").write_bytes(b"\xff\xfe\xfd\x80")
 
     # Não deve lançar exceção
     migracao_0005.migrar(croqui_dir)
