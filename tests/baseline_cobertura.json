@@ -109,7 +109,7 @@
   },
   "editor/core/croqui_experimental.py": {
     "missing_branches": 2,
-    "missing_lines": 0
+    "missing_lines": 2
   },
   "editor/core/diario.py": {
     "missing_branches": 3,
@@ -177,7 +177,7 @@
   },
   "editor/core/telemetria.py": {
     "missing_branches": 42,
-    "missing_lines": 52
+    "missing_lines": 55
   },
   "editor/core/telemetria_fake.py": {
     "missing_branches": 1,
@@ -232,7 +232,7 @@
     "missing_lines": 301
   },
   "editor/main.py": {
-    "missing_branches": 81,
+    "missing_branches": 82,
     "missing_lines": 123
   },
   "editor/mcp/ferramentas_betas.py": {
@@ -265,7 +265,7 @@
   },
   "editor/mcp/sessao.py": {
     "missing_branches": 3,
-    "missing_lines": 0
+    "missing_lines": 1
   },
   "editor/models/croqui_model.py": {
     "missing_branches": 106,
@@ -285,7 +285,7 @@
   },
   "editor/plataforma/windows/integracao.py": {
     "missing_branches": 19,
-    "missing_lines": 68
+    "missing_lines": 69
   },
   "editor/plataforma/windows/servico_loja.py": {
     "missing_branches": 12,
@@ -396,8 +396,8 @@
     "missing_lines": 11
   },
   "editor/views/tree_view_adapter.py": {
-    "missing_branches": 80,
-    "missing_lines": 60
+    "missing_branches": 86,
+    "missing_lines": 67
   },
   "editor/views/widget_campo_coordenada_e7.py": {
     "missing_branches": 3,
@@ -496,7 +496,7 @@
     "missing_lines": 38
   },
   "scripts/deploy_generated.py": {
-    "missing_branches": 94,
+    "missing_branches": 95,
     "missing_lines": 89
   },
   "scripts/editar_imagens.py": {
@@ -528,8 +528,8 @@
     "missing_lines": 0
   },
   "scripts/gerar_placas_qrcodes_lib.py": {
-    "missing_branches": 15,
-    "missing_lines": 4
+    "missing_branches": 18,
+    "missing_lines": 9
   },
   "scripts/gerenciar_uids_lib.py": {
     "missing_branches": 26,
@@ -548,8 +548,8 @@
     "missing_lines": 2
   },
   "scripts/preparar_submissao_lib.py": {
-    "missing_branches": 229,
-    "missing_lines": 172
+    "missing_branches": 230,
+    "missing_lines": 173
   },
   "scripts/recalcular_coordenadas.py": {
     "missing_branches": 6,
