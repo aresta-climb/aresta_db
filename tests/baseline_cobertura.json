@@ -432,7 +432,7 @@
     "missing_lines": 0
   },
   "editor/views/painel_agente_ia.py": {
-    "missing_branches": 0,
+    "missing_branches": 1,
     "missing_lines": 9
   },
   "editor/views/protobuf_widget_factory.py": {
