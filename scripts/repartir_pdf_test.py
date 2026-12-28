@@ -276,8 +276,8 @@ def test_detectar_fatiamento_pagina_casos_reais() -> None:
     # Caso 4: 1 par adjacente cobrindo >= 40% da página
     doc4 = pymupdf.open()
     p4 = doc4.new_page(width=500, height=700)
-    p4.insert_image(pymupdf.Rect(0, 0, 250, 700), stream=img_bytes)
-    p4.insert_image(pymupdf.Rect(250, 0, 500, 700), stream=img_bytes)
+    p4.insert_image(pymupdf.Rect(0, 0, 250, 700), stream=img_bytes, keep_proportion=False)
+    p4.insert_image(pymupdf.Rect(250, 0, 500, 700), stream=img_bytes, keep_proportion=False)
     assert detectar_fatiamento_pagina(p4) is True
     doc4.close()
 
