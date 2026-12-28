@@ -68,7 +68,7 @@ def test_validar_ratchet_cobertura_detecta_regressao_e_auto_aperto() -> None:
     baseline = {
         "piorou_linha.py": {"missing_lines": 3, "missing_branches": 2},
         "piorou_branch.py": {"missing_lines": 0, "missing_branches": 2},
-        "melhorou.py": {"missing_lines": 10, "missing_branches": 3},
+        "melhorou.py": {"missing_lines": 20, "missing_branches": 3},
         "graduou_100.py": {"missing_lines": 2, "missing_branches": 1},
         "jitter_tolerado.py": {"missing_lines": 88, "missing_branches": 50},
         "removido.py": {"missing_lines": 1, "missing_branches": 0},
@@ -76,9 +76,9 @@ def test_validar_ratchet_cobertura_detecta_regressao_e_auto_aperto() -> None:
     medido = {
         "piorou_linha.py": MetricasCoberturaArquivo(missing_lines=4, missing_branches=2),
         "piorou_branch.py": MetricasCoberturaArquivo(missing_lines=0, missing_branches=3),
-        "melhorou.py": MetricasCoberturaArquivo(missing_lines=4, missing_branches=3),
+        "melhorou.py": MetricasCoberturaArquivo(missing_lines=5, missing_branches=3),
         "graduou_100.py": MetricasCoberturaArquivo(missing_lines=0, missing_branches=1),
-        "jitter_tolerado.py": MetricasCoberturaArquivo(missing_lines=86, missing_branches=50),
+        "jitter_tolerado.py": MetricasCoberturaArquivo(missing_lines=80, missing_branches=50),
     }
 
     erros = validar_ratchet_cobertura(medido, baseline)

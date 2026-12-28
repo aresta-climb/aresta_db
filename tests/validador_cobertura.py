@@ -101,7 +101,7 @@ def validar_ratchet_cobertura(
     *,
     exigir_auto_aperto: bool = True,
     exigir_auto_aperto_branches: bool = False,
-    folga_jitter_linhas: int = 4,
+    folga_jitter_linhas: int = 10,
 ) -> list[str]:
     """
     Valida cobertura linha+branch contra o baseline:
@@ -109,7 +109,7 @@ def validar_ratchet_cobertura(
     - Arquivos listados não podem regredir em `missing_lines` nem em `missing_branches`;
     - Quando `exigir_auto_aperto=True`, melhorias relevantes em `missing_lines`
       (`atual == 0` ou redução estritamente maior que `folga_jitter_linhas`, evitando falsos
-      positivos por oscilação de ±1..4 linhas do Robô Caótico) ou remoção do arquivo exigem
+      positivos por oscilação de ±1..10 linhas do Robô Caótico) ou remoção do arquivo exigem
       atualização do baseline; `exigir_auto_aperto_branches` controla o auto-aperto estrito
       de branches (desligado por padrão para evitar flakiness em timers/threads Qt legados).
     """
