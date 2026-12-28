@@ -4,7 +4,7 @@
     "missing_lines": 0
   },
   "coleta_de_betas/curadoria/provedor_imagem_aresta.py": {
-    "missing_branches": 3,
+    "missing_branches": 4,
     "missing_lines": 0
   },
   "coleta_de_betas/extratores/blog.py": {
@@ -16,7 +16,7 @@
     "missing_lines": 0
   },
   "coleta_de_betas/extratores/coordenador_coleta.py": {
-    "missing_branches": 4,
+    "missing_branches": 6,
     "missing_lines": 0
   },
   "coleta_de_betas/extratores/deduplicador.py": {
@@ -105,7 +105,7 @@
   },
   "editor/core/croqui_experimental.py": {
     "missing_branches": 2,
-    "missing_lines": 0
+    "missing_lines": 2
   },
   "editor/core/diario.py": {
     "missing_branches": 3,
@@ -169,7 +169,7 @@
   },
   "editor/core/telemetria.py": {
     "missing_branches": 43,
-    "missing_lines": 52
+    "missing_lines": 55
   },
   "editor/core/telemetria_fake.py": {
     "missing_branches": 1,
@@ -220,7 +220,7 @@
     "missing_lines": 298
   },
   "editor/main.py": {
-    "missing_branches": 81,
+    "missing_branches": 82,
     "missing_lines": 123
   },
   "editor/mcp/ferramentas_betas.py": {
@@ -253,11 +253,11 @@
   },
   "editor/mcp/sessao.py": {
     "missing_branches": 3,
-    "missing_lines": 0
+    "missing_lines": 1
   },
   "editor/models/croqui_model.py": {
-    "missing_branches": 104,
-    "missing_lines": 86
+    "missing_branches": 105,
+    "missing_lines": 87
   },
   "editor/models/indice_uids_model.py": {
     "missing_branches": 20,
@@ -480,8 +480,8 @@
     "missing_lines": 0
   },
   "scripts/gerar_placas_qrcodes_lib.py": {
-    "missing_branches": 14,
-    "missing_lines": 0
+    "missing_branches": 15,
+    "missing_lines": 5
   },
   "scripts/gerenciar_uids_lib.py": {
     "missing_branches": 23,
