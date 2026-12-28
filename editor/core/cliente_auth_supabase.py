@@ -24,6 +24,7 @@ from aresta_api.openapi.generated.python.identidade_perfil import (
     validar_autor_id_publico,
     validar_nome_publico_exibicao,
 )
+from aresta_api.openapi.generated.python.idiomas_oficiais import CATALOGO_IDIOMAS_OFICIAIS_ARESTA
 from aresta_api.openapi.generated.python.midia_perfil import (
     ROTA_ENVIAR_AVATAR_MIDIA_PERFIL,
     ROTA_REMOVER_MIDIA_PERFIL,
@@ -43,6 +44,7 @@ from aresta_api.openapi.generated.python.perfil import (
     ROTA_UPSERT_PERFIL,
     ROTA_VERIFICAR_OTP_AUTH,
     URL_SERVIDOR_PADRAO,
+    DadosOtpEmailAuth,
     LinhaPerfilPublico,
     MetadadosUsuarioAuth,
     RequisicaoAtualizarUsuarioAuth,
@@ -52,6 +54,11 @@ from aresta_api.openapi.generated.python.perfil import (
 )
 
 IDIOMA_PREFERIDO_EDITOR: str = "pt"
+IDIOMA_OTP_EDITOR_BCP47: str = next(
+    item.codigo_bcp47
+    for item in CATALOGO_IDIOMAS_OFICIAIS_ARESTA
+    if item.codigo_base == IDIOMA_PREFERIDO_EDITOR
+)
 _ESCOPOS_LOGOUT_VALIDOS: frozenset[str] = frozenset({"local", "global", "others"})
 
 _URL_SUPABASE_FALLBACK = URL_SERVIDOR_PADRAO
@@ -308,9 +315,14 @@ class ClienteAuthSupabase:
         return dados
 
     def solicitar_codigo_otp(self, email: str) -> bool:
-        """Envia solicitação de código OTP por e-mail (6 a 8 dígitos conforme configuração do servidor)."""
+        """Envia solicitação de código OTP por e-mail com `data.idioma_preferido` canônico (`pt-BR`)."""
         url = f"{self.url_supabase}{ROTA_SOLICITAR_OTP_AUTH}"
-        payload: RequisicaoOtpEmailAuth = {"email": email.strip(), "create_user": True}
+        dados_otp: DadosOtpEmailAuth = {"idioma_preferido": IDIOMA_OTP_EDITOR_BCP47}
+        payload: RequisicaoOtpEmailAuth = {
+            "email": email.strip(),
+            "create_user": True,
+            "data": dados_otp,
+        }
 
         resposta = requests.post(
             url,

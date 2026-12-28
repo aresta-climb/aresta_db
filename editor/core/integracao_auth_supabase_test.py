@@ -7,7 +7,10 @@ from collections.abc import Iterator
 
 import pytest
 
-from editor.core.cliente_auth_supabase import ClienteAuthSupabase
+from editor.core.cliente_auth_supabase import (
+    IDIOMA_PREFERIDO_EDITOR,
+    ClienteAuthSupabase,
+)
 from editor.core.gerenciador_sessao import GerenciadorSessao, SessaoUsuario
 from editor.core.servidor_http_core_fake import ServidorHttpCoreFake
 
@@ -63,6 +66,12 @@ class TesteIntegracaoAuthSupabase:
 
         sucesso_envio = cliente_auth.solicitar_codigo_otp(email_teste)
         assert sucesso_envio is True
+        assert servidor_http.requisicoes[0].caminho == "/auth/v1/otp"
+        assert servidor_http.requisicoes[0].corpo_json == {
+            "email": email_teste,
+            "create_user": True,
+            "data": {"idioma_preferido": "pt-BR"},
+        }
 
         # 2. Verificação do OTP (sem nome cadastrado inicialmente)
         servidor_http.adicionar_resposta(
@@ -119,9 +128,19 @@ class TesteIntegracaoAuthSupabase:
             user_id="usuario-uuid-1",
             autor_nome_publico=nome_publico_autor,
             clube_associacao="FEMERJ",
+            idioma_preferido=IDIOMA_PREFERIDO_EDITOR,
         )
         assert perfil_salvo["autor_nome_publico"] == nome_publico_autor
         assert perfil_salvo["clube_associacao"] == "FEMERJ"
+        assert perfil_salvo["idioma_preferido"] == "pt"
+        req_upsert = next(
+            req
+            for req in servidor_http.requisicoes
+            if req.metodo == "POST"
+            and req.caminho_completo == "/rest/v1/perfis?on_conflict=user_id"
+        )
+        assert req_upsert.corpo_json is not None
+        assert req_upsert.corpo_json["idioma_preferido"] == "pt"
 
         # 4. Persistência na Sessão Unificada
         sessao = SessaoUsuario(

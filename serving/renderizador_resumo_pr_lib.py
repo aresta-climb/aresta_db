@@ -19,6 +19,7 @@ from editor.core.codigo_sessao import (
     obter_url_previa,
     obter_url_resumo_previa,
 )
+from editor.core.traducoes_croqui import idioma_eh_rtl
 from serving.diff_croqui_pr_lib import (
     AlteracaoCampo,
     DiffCroqui,
@@ -325,7 +326,7 @@ def _renderizar_secao_mapa(
 def _idioma_eh_rtl(idioma: str) -> bool:
     """Retorna True para idiomas com escrita da direita para a esquerda (ex.: árabe, hebraico, persa, urdu)."""
     codigo_base = idioma.strip().replace("_", "-").split("-", 1)[0].lower()
-    return codigo_base in {"ar", "he", "fa", "ur"}
+    return idioma_eh_rtl(idioma) or codigo_base in {"he", "fa", "ur"}
 
 
 def _formatar_valor_inline(valor: str, *, eh_rtl: bool, lang_attr: str) -> str:

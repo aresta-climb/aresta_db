@@ -29,12 +29,14 @@ def test_fluxo_completo_otp_perfil_publico_r2_e_renovacao_em_memoria() -> None:
     assert "provider=github" in url_oauth
 
     assert fake.solicitar_codigo_otp("escalador@arestaclimb.com") is True
+    assert fake.idiomas_otp_por_email["escalador@arestaclimb.com"] == "pt-BR"
 
     dados_sessao = fake.verificar_codigo_otp("escalador@arestaclimb.com", "654321")
     jwt = dados_sessao["access_token"]
     refresh = dados_sessao["refresh_token"]
     user_id = dados_sessao["user"]["id"]
     assert dados_sessao["user"]["email"] == "escalador@arestaclimb.com"
+    assert dados_sessao["user"]["user_metadata"]["idioma_preferido"] == "pt-BR"
 
     # Primeiro login sem nome inicial não possui linha em public.perfis
     assert fake.consultar_perfil_publico(jwt, user_id) is None

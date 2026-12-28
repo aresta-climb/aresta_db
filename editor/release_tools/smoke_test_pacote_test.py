@@ -29,7 +29,10 @@ def test_servidor_auth_supabase_local_fluxo_otp_e_erros() -> None:
     with ServidorAuthSupabaseLocal() as srv:
         assert srv.url_base.startswith("http://127.0.0.1:")
         with httpx.Client(timeout=5.0) as client:
-            r_otp = client.post(f"{srv.url_base}/auth/v1/otp", json={"email": EMAIL_SMOKE})
+            r_otp = client.post(
+                f"{srv.url_base}/auth/v1/otp",
+                json={"email": EMAIL_SMOKE, "data": {"idioma_preferido": "pt-BR"}},
+            )
             assert r_otp.status_code == 200
 
             r_invalido = client.post(
@@ -81,6 +84,10 @@ def test_servidor_auth_supabase_local_fluxo_otp_e_erros() -> None:
             assert r_404_post.status_code == 404
 
         assert srv.contagem_otp >= 1
+        assert srv.ultimo_payload_otp == {
+            "email": EMAIL_SMOKE,
+            "data": {"idioma_preferido": "pt-BR"},
+        }
         assert srv.contagem_verify >= 1
 
 

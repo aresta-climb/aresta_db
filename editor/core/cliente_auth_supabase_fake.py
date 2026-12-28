@@ -16,6 +16,7 @@ from aresta_api.openapi.generated.python.identidade_perfil import (
 )
 from aresta_api.openapi.generated.python.perfil import LinhaPerfilPublico
 from editor.core.cliente_auth_supabase import (
+    IDIOMA_OTP_EDITOR_BCP47,
     IDIOMA_PREFERIDO_EDITOR,
     ErroAutenticacaoSupabase,
     ErroRedeOfflineSupabase,
@@ -48,6 +49,7 @@ class ClienteAuthSupabaseFake:
         self.exclusao_agendada_inicial: str | None = exclusao_agendada_inicial
         self.idioma_preferido_inicial: str | None = idioma_preferido_inicial
         self.codigos_otp_por_email: dict[str, str] = {}
+        self.idiomas_otp_por_email: dict[str, str] = {}
         self.usuarios_por_jwt: dict[str, dict[str, Any]] = {}
         self.perfis_por_user_id: dict[str, LinhaPerfilPublico] = {}
         self.avatares_r2_por_autor_id: dict[str, bytes] = {}
@@ -113,10 +115,11 @@ class ClienteAuthSupabaseFake:
         )
 
     def solicitar_codigo_otp(self, email: str) -> bool:
-        """Registra o envio de um código OTP determinístico para o e-mail."""
+        """Registra o envio de um código OTP determinístico com o idioma BCP 47 canônico do Editor."""
         self._consumir_falha_se_houver("solicitar_codigo_otp")
         email_limpo = email.strip()
         self.codigos_otp_por_email[email_limpo] = self.codigo_otp_padrao
+        self.idiomas_otp_por_email[email_limpo] = IDIOMA_OTP_EDITOR_BCP47
         return True
 
     def verificar_codigo_otp(self, email: str, token: str) -> dict[str, Any]:
@@ -151,6 +154,8 @@ class ClienteAuthSupabaseFake:
                 "avatar_url": self.avatar_url_inicial,
                 "clube_associacao": self.clube_inicial,
             }
+        elif email_limpo in self.idiomas_otp_por_email:
+            metadados = {"idioma_preferido": self.idiomas_otp_por_email[email_limpo]}
         usuario = {
             "id": user_id,
             "email": email_limpo,
