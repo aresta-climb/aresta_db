@@ -49,7 +49,8 @@ def test_fluxo_completo_otp_perfil_publico_r2_e_renovacao_em_memoria() -> None:
     assert salvo["autor_nome_publico"] == "Tonico"
     assert salvo["clube_associacao"] == "FEMERJ"
     assert salvo["avatar_url"] is not None
-    assert salvo["avatar_url"].startswith("https://serving.arestaclimb.com/perfil/")
+    assert salvo["avatar_url"].startswith("https://perfil.arestaclimb.com/")
+    assert "/perfil/" not in salvo["avatar_url"]
 
     consultado = fake.consultar_perfil_publico(jwt, user_id)
     assert consultado is not None
@@ -114,7 +115,8 @@ def test_rejeita_otp_invalido_jwt_desconhecido_e_refresh_invalido() -> None:
     uid_ok = sessao["user"]["id"]
     assert fake_com_perfil.consultar_perfil_publico(jwt_ok, uid_ok) is not None
     url_r2 = fake_com_perfil.enviar_avatar_r2(jwt_ok, _gerar_png())
-    assert url_r2.startswith("https://serving.arestaclimb.com/perfil/")
+    assert url_r2.startswith("https://perfil.arestaclimb.com/")
+    assert "/perfil/" not in url_r2
     fake_com_perfil.remover_midia_perfil_r2(jwt_ok)
 
 
@@ -261,10 +263,15 @@ def test_fake_cobre_definir_exclusao_offline_global_sincronizar_erros_e_logout_o
     s2 = fake.renovar_sessao(s1["refresh_token"])
     jwt2 = s2["access_token"]
 
+    fake.definir_exclusao_agendada("uid_inexistente", "2027-01-08T00:00:00Z")
     fake.definir_exclusao_agendada(uid, "2027-01-08T00:00:00Z")
     perfil = fake.consultar_perfil_publico(jwt1, uid)
     assert perfil is not None and perfil.get("exclusao_agendada_em") == "2027-01-08T00:00:00Z"
     fake.definir_exclusao_agendada(uid, None)
+
+    fake_sem_perfil = ClienteAuthSupabaseFake(nome_autor_inicial="")
+    s_sem = fake_sem_perfil.verificar_codigo_otp("semperfil@arestaclimb.com", "123456")
+    fake_sem_perfil.remover_midia_perfil_r2(s_sem["access_token"])
 
     fake.configurar_erro_offline_proxima_chamada("Offline global")
     with pytest.raises(ErroRedeOfflineSupabase):
@@ -297,3 +304,76 @@ def test_fake_cobre_definir_exclusao_offline_global_sincronizar_erros_e_logout_o
         fake.obter_usuario_atual(jwt2)
     assert exc_jwt2.value.codigo_status == 403
     assert exc_jwt2.value.codigo_erro == "bad_jwt"
+
+
+def test_fake_valida_url_midia_perfil_posse_e_rejeita_legado_ou_oauth() -> None:
+    hash_valido = "a" * 64
+    fake_padrao = ClienteAuthSupabaseFake(nome_autor_inicial="Tonico")
+    assert fake_padrao.url_midia_perfil == "https://perfil.arestaclimb.com"
+
+    fake = ClienteAuthSupabaseFake(
+        nome_autor_inicial="Tonico",
+        url_midia_perfil="http://127.0.0.1:9876/",
+    )
+    assert fake.url_midia_perfil == "http://127.0.0.1:9876"
+    sessao = fake.verificar_codigo_otp("tonico@arestaclimb.com", "123456")
+    jwt = sessao["access_token"]
+    uid = sessao["user"]["id"]
+    perfil_inicial = fake.consultar_perfil_publico(jwt, uid)
+    assert perfil_inicial is not None
+    autor_id = perfil_inicial["autor_id_publico"]
+
+    # Upload usa a origem configurada em url_midia_perfil
+    url_enviada = fake.enviar_avatar_r2(jwt, _gerar_png())
+    assert url_enviada.startswith(f"http://127.0.0.1:9876/{autor_id}/avatar.webp?v=")
+
+    # Preserva URL canônica do próprio autor na mesma origem
+    url_canonica = f"http://127.0.0.1:9876/{autor_id}/avatar.webp?v={hash_valido}"
+    preservado = fake.salvar_perfil_publico(
+        jwt=jwt,
+        user_id=uid,
+        autor_id_publico=autor_id,
+        autor_nome_publico="Tonico",
+        avatar_url_atual=url_canonica,
+    )
+    assert preservado["avatar_url"] == url_canonica
+
+    # remover_avatar=True com URL canônica existente zera avatar_url e remove bytes em memória
+    removido = fake.salvar_perfil_publico(
+        jwt=jwt,
+        user_id=uid,
+        autor_id_publico=autor_id,
+        autor_nome_publico="Tonico",
+        avatar_url_atual=url_canonica,
+        remover_avatar=True,
+    )
+    assert removido["avatar_url"] is None
+    assert autor_id not in fake.avatares_r2_por_autor_id
+
+    # Rejeita URL legada (serving.arestaclimb.com/perfil/), externa OAuth, origem divergente e outro autor
+    for url_invalida in (
+        f"https://serving.arestaclimb.com/perfil/{autor_id}/avatar.webp",
+        "https://avatars.githubusercontent.com/u/1",
+        f"https://perfil.arestaclimb.com/{autor_id}/avatar.webp?v={hash_valido}",
+        f"http://127.0.0.1:9876/z9zzZzz9ZzZ9zZ/avatar.webp?v={hash_valido}",
+    ):
+        rejeitado = fake.salvar_perfil_publico(
+            jwt=jwt,
+            user_id=uid,
+            autor_id_publico=autor_id,
+            autor_nome_publico="Tonico",
+            avatar_url_atual=url_invalida,
+        )
+        assert rejeitado["avatar_url"] is None
+        assert fake.obter_usuario_atual(jwt)["user_metadata"]["avatar_url"] is None
+
+    # Upload via salvar_perfil_publico também respeita url_midia_perfil
+    com_upload = fake.salvar_perfil_publico(
+        jwt=jwt,
+        user_id=uid,
+        autor_id_publico=autor_id,
+        autor_nome_publico="Tonico",
+        bytes_avatar_webp=_gerar_png(),
+    )
+    assert com_upload["avatar_url"] is not None
+    assert com_upload["avatar_url"].startswith(f"http://127.0.0.1:9876/{autor_id}/avatar.webp?v=")

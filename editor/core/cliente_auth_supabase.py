@@ -423,7 +423,7 @@ class ClienteAuthSupabase:
         return avatar_url
 
     def remover_midia_perfil_r2(self, jwt: str) -> None:
-        """Remove `perfil/{autor_id_publico}/*` no Cloudflare R2 (*Fail-Fast*)."""
+        """Remove `{autor_id_publico}/*` no bucket dedicado `aresta-perfil` (*Fail-Fast*)."""
         url = f"{self.url_midia_perfil}{ROTA_REMOVER_MIDIA_PERFIL}"
         resposta = requests.delete(
             url,
@@ -474,13 +474,15 @@ class ClienteAuthSupabase:
             if autor_id_publico and validar_autor_id_publico(autor_id_publico.strip())
             else gerar_autor_id_publico_nanoid14()
         )
+        avatar_limpo = (avatar_url_atual or "").strip()
+        endereco_existente = (
+            extrair_endereco_midia_perfil_de_url(avatar_limpo, base_url=self.url_midia_perfil)
+            if (not remover_avatar and avatar_limpo)
+            else None
+        )
         avatar_canonico_existente = (
-            avatar_url_atual.strip()
-            if (
-                not remover_avatar
-                and avatar_url_atual
-                and extrair_endereco_midia_perfil_de_url(avatar_url_atual.strip()) is not None
-            )
+            avatar_limpo
+            if (endereco_existente is not None and endereco_existente.autor_id_publico == autor_id)
             else None
         )
 

@@ -100,7 +100,7 @@ class TesteClienteAuthSupabase:
         cliente_padrao = ClienteAuthSupabase()
         assert "supabase.co" in cliente_padrao.url_supabase
         assert len(cliente_padrao.chave_publica) > 20
-        assert cliente_padrao.url_midia_perfil == "https://serving.arestaclimb.com"
+        assert cliente_padrao.url_midia_perfil == "https://perfil.arestaclimb.com"
 
     def teste_solicitar_codigo_otp_falha_lanca_excecao(
         self, servidor_http: ServidorHttpCoreFake, cliente: ClienteAuthSupabase
@@ -236,7 +236,7 @@ class TesteClienteAuthSupabase:
             "/api/v1/perfil/midia/avatar.webp",
             corpo_json={
                 "autor_id_publico": "x8siJek3FiG3aB",
-                "avatar_url": f"https://serving.arestaclimb.com/perfil/x8siJek3FiG3aB/avatar.webp?v={'a' * 64}",
+                "avatar_url": f"https://perfil.arestaclimb.com/x8siJek3FiG3aB/avatar.webp?v={'a' * 64}",
                 "sha256": "a" * 64,
                 "tamanho_bytes": 1024,
             },
@@ -267,7 +267,7 @@ class TesteClienteAuthSupabase:
         assert salvo["clube_associacao"] is None
         assert salvo["avatar_url"] is not None
         assert salvo["avatar_url"].startswith(
-            "https://serving.arestaclimb.com/perfil/x8siJek3FiG3aB/avatar.webp"
+            "https://perfil.arestaclimb.com/x8siJek3FiG3aB/avatar.webp"
         )
         assert b"nome_completo" not in servidor_http.requisicoes[-1].corpo_bytes
 
@@ -290,7 +290,7 @@ class TesteClienteAuthSupabase:
             "/api/v1/perfil/midia/avatar.webp",
             corpo_json={
                 "autor_id_publico": "x8siJek3FiG3aB",
-                "avatar_url": f"https://serving.arestaclimb.com/perfil/x8siJek3FiG3aB/avatar.webp?v={'b' * 64}",
+                "avatar_url": f"https://perfil.arestaclimb.com/x8siJek3FiG3aB/avatar.webp?v={'b' * 64}",
                 "sha256": "b" * 64,
                 "tamanho_bytes": 1024,
             },
@@ -458,10 +458,16 @@ class TesteClienteAuthSupabase:
         assert cliente1.url_supabase == "https://yzkhiaoqtxvvcyyuwmqg.supabase.co"
         cliente2 = ClienteAuthSupabase(
             url_supabase="invalido_sem_http",
-            url_midia_perfil="https://serving.arestaclimb.com/",
+            url_midia_perfil="https://cdn-teste.arestaclimb.com/",
         )
         assert cliente2.url_supabase == "https://yzkhiaoqtxvvcyyuwmqg.supabase.co"
-        assert cliente2.url_midia_perfil == "https://serving.arestaclimb.com"
+        assert cliente2.url_midia_perfil == "https://cdn-teste.arestaclimb.com"
+
+        cliente3 = ClienteAuthSupabase(
+            url_supabase="invalido_sem_http",
+            url_midia_perfil="http://127.0.0.1:29999/",
+        )
+        assert cliente3.url_midia_perfil == "http://127.0.0.1:29999"
 
         monkeypatch.setenv("ARESTA_SUPABASE_URL", "http://127.0.0.1:19999/")
         monkeypatch.setenv("ARESTA_SUPABASE_PUBLISHABLE_KEY", "sb_publishable_dinamica")
@@ -625,7 +631,7 @@ class TesteClienteAuthSupabasePea0036ServidorReal:
                     "user_id": "uuid-1",
                     "autor_id_publico": "x8siJek3FiG3aB",
                     "autor_nome_publico": "Tonico",
-                    "avatar_url": "https://serving.arestaclimb.com/perfil/x8siJek3FiG3aB/avatar.webp",
+                    "avatar_url": "https://perfil.arestaclimb.com/x8siJek3FiG3aB/avatar.webp",
                     "clube_associacao": "FEMERJ",
                     "exclusao_agendada_em": None,
                     "idioma_preferido": None,
@@ -809,3 +815,151 @@ class TesteClienteAuthSupabasePea0036ServidorReal:
             is False
         )
         assert eh_erro_jwt_ou_sessao_expirada(RuntimeError("Outro erro")) is False
+
+    def teste_salvar_perfil_valida_origem_url_midia_perfil_posse_e_rejeita_legado(self) -> None:
+        """
+        Jornada HTTP local real da PMA-0057:
+        1. Preserva avatar canônico do próprio autor na origem loopback `url_midia_perfil` (0 PUTs).
+        2. Rejeita URL de outro `autor_id_publico` na mesma origem (reimporta para o próprio autor).
+        3. Rejeita caminho legado `/perfil/{autor_id}/avatar.webp` no loopback (1º upsert zera e reimporta).
+        4. Rejeita origem loopback divergente em outro servidor local (reimporta).
+        5. Rejeita literal `https://serving.arestaclimb.com/perfil/...` sem tocar DNS externo.
+        """
+        hash_a = "a" * 64
+        hash_b = "b" * 64
+        png_bytes = _criar_png_teste(128, 128)
+        autor_proprio = "x8siJek3FiG3aB"
+        autor_alheio = "y9tkKfl4GjH4bC"
+
+        with ServidorHttpCoreFake() as srv, ServidorHttpCoreFake() as srv_divergente:
+            url_canonica_loopback = f"{srv.url_base}/{autor_proprio}/avatar.webp?v={hash_a}"
+            url_reimportada = f"{srv.url_base}/{autor_proprio}/avatar.webp?v={hash_b}"
+
+            def _responder_srv(req: RequisicaoHttpCore) -> RespostaHttpCore:
+                if req.metodo == "POST" and req.caminho == "/rest/v1/perfis":
+                    return RespostaHttpCore.de_json([], status=201)
+                if req.metodo == "PUT" and req.caminho == "/auth/v1/user":
+                    return RespostaHttpCore.de_json({"id": "uuid-1"}, status=200)
+                if req.metodo == "PUT" and req.caminho == "/api/v1/perfil/midia/avatar.webp":
+                    return RespostaHttpCore.de_json(
+                        {
+                            "autor_id_publico": autor_proprio,
+                            "avatar_url": url_reimportada,
+                            "sha256": hash_b,
+                            "tamanho_bytes": 512,
+                        },
+                        status=200,
+                    )
+                if req.metodo == "DELETE" and req.caminho == "/api/v1/perfil/midia":
+                    return RespostaHttpCore.de_json(
+                        {"autor_id_publico": autor_proprio, "arquivos_removidos": 1},
+                        status=200,
+                    )
+                if req.metodo == "GET" and req.caminho in {
+                    f"/{autor_alheio}/avatar.webp",
+                    f"/perfil/{autor_proprio}/avatar.webp",
+                }:
+                    return RespostaHttpCore(status=200, corpo=png_bytes, content_type="image/png")
+                return RespostaHttpCore(status=404, corpo=b"nao encontrado")
+
+            srv.registrar_manipulador("*", "/", _responder_srv, por_prefixo=True)
+            srv_divergente.adicionar_resposta(
+                "GET",
+                f"/{autor_proprio}/avatar.webp",
+                corpo_bytes=png_bytes,
+                status=200,
+                content_type="image/png",
+            )
+
+            cli = ClienteAuthSupabase(
+                url_supabase=srv.url_base,
+                chave_publica="sb_pub_local",
+                url_midia_perfil=srv.url_base,
+            )
+
+            # 1. URL canônica do próprio autor na origem loopback é preservada sem download nem PUT
+            preservado = cli.salvar_perfil_publico(
+                jwt="jwt-1",
+                user_id="uuid-1",
+                autor_id_publico=autor_proprio,
+                autor_nome_publico="Tonico",
+                avatar_url_atual=url_canonica_loopback,
+            )
+            assert preservado["avatar_url"] == url_canonica_loopback
+            assert not any(r.caminho == "/api/v1/perfil/midia/avatar.webp" for r in srv.requisicoes)
+
+            # 2. URL da mesma origem porém pertencente a outro autor_id_publico NÃO é preservada
+            srv.requisicoes.clear()
+            outro_autor = cli.salvar_perfil_publico(
+                jwt="jwt-1",
+                user_id="uuid-1",
+                autor_id_publico=autor_proprio,
+                autor_nome_publico="Tonico",
+                avatar_url_atual=f"{srv.url_base}/{autor_alheio}/avatar.webp?v={hash_a}",
+            )
+            upserts_outro = [
+                r.corpo_json for r in srv.requisicoes if r.caminho == "/rest/v1/perfis"
+            ]
+            assert upserts_outro[0]["avatar_url"] is None
+            assert outro_autor["avatar_url"] == url_reimportada
+
+            # 3. Caminho legado de 3 segmentos (/perfil/{autor_id}/avatar.webp) no loopback é rejeitado e reimportado
+            srv.requisicoes.clear()
+            legado_loopback = cli.salvar_perfil_publico(
+                jwt="jwt-1",
+                user_id="uuid-1",
+                autor_id_publico=autor_proprio,
+                autor_nome_publico="Tonico",
+                avatar_url_atual=f"{srv.url_base}/perfil/{autor_proprio}/avatar.webp",
+            )
+            upserts_legado = [
+                r.corpo_json for r in srv.requisicoes if r.caminho == "/rest/v1/perfis"
+            ]
+            assert upserts_legado[0]["avatar_url"] is None
+            assert legado_loopback["avatar_url"] == url_reimportada
+
+            # 4. Origem divergente (outra porta loopback) NÃO é preservada e dispara reimportação
+            srv.requisicoes.clear()
+            origem_divergente = cli.salvar_perfil_publico(
+                jwt="jwt-1",
+                user_id="uuid-1",
+                autor_id_publico=autor_proprio,
+                autor_nome_publico="Tonico",
+                avatar_url_atual=f"{srv_divergente.url_base}/{autor_proprio}/avatar.webp?v={hash_a}",
+            )
+            upserts_div = [r.corpo_json for r in srv.requisicoes if r.caminho == "/rest/v1/perfis"]
+            assert upserts_div[0]["avatar_url"] is None
+            assert origem_divergente["avatar_url"] == url_reimportada
+
+            # 5. Literal legado https://serving.arestaclimb.com/perfil/... com upload local não é preservado no 1º upsert
+            srv.requisicoes.clear()
+            legado_host = cli.salvar_perfil_publico(
+                jwt="jwt-1",
+                user_id="uuid-1",
+                autor_id_publico=autor_proprio,
+                autor_nome_publico="Tonico",
+                avatar_url_atual=f"https://serving.arestaclimb.com/perfil/{autor_proprio}/avatar.webp",
+                bytes_avatar_webp=png_bytes,
+            )
+            upserts_host = [r.corpo_json for r in srv.requisicoes if r.caminho == "/rest/v1/perfis"]
+            assert upserts_host[0]["avatar_url"] is None
+            assert legado_host["avatar_url"] == url_reimportada
+
+            # 6. Remoção de avatar quando avatar_url_atual já é canônica zera no 1º upsert e chama DELETE
+            srv.requisicoes.clear()
+            removido_com_atual = cli.salvar_perfil_publico(
+                jwt="jwt-1",
+                user_id="uuid-1",
+                autor_id_publico=autor_proprio,
+                autor_nome_publico="Tonico",
+                avatar_url_atual=url_canonica_loopback,
+                remover_avatar=True,
+            )
+            upserts_rem = [r.corpo_json for r in srv.requisicoes if r.caminho == "/rest/v1/perfis"]
+            assert len(upserts_rem) == 1
+            assert upserts_rem[0]["avatar_url"] is None
+            assert any(
+                r.metodo == "DELETE" and r.caminho == "/api/v1/perfil/midia"
+                for r in srv.requisicoes
+            )
+            assert removido_com_atual["avatar_url"] is None

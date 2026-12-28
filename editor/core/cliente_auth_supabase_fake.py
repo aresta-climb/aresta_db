@@ -9,10 +9,14 @@ from typing import Any, Literal
 from aresta_api.openapi.generated.python.identidade_perfil import (
     CODIGO_ERRO_CONTA_EXCLUSAO_AGENDADA,
     construir_url_publica_midia_perfil,
+    extrair_endereco_midia_perfil_de_url,
     normalizar_clube_associacao,
     normalizar_idioma_preferido,
     validar_autor_id_publico,
     validar_nome_publico_exibicao,
+)
+from aresta_api.openapi.generated.python.midia_perfil import (
+    URL_SERVIDOR_PADRAO as URL_SERVIDOR_MIDIA_PADRAO,
 )
 from aresta_api.openapi.generated.python.perfil import LinhaPerfilPublico
 from editor.core.cliente_auth_supabase import (
@@ -40,6 +44,7 @@ class ClienteAuthSupabaseFake:
         avatar_url_inicial: str | None = None,
         exclusao_agendada_inicial: str | None = None,
         idioma_preferido_inicial: str | None = None,
+        url_midia_perfil: str = URL_SERVIDOR_MIDIA_PADRAO,
     ) -> None:
         self.codigo_otp_padrao: str = codigo_otp_padrao
         self.nome_autor_inicial: str = nome_autor_inicial
@@ -47,6 +52,7 @@ class ClienteAuthSupabaseFake:
         self.avatar_url_inicial: str | None = avatar_url_inicial
         self.exclusao_agendada_inicial: str | None = exclusao_agendada_inicial
         self.idioma_preferido_inicial: str | None = idioma_preferido_inicial
+        self.url_midia_perfil: str = url_midia_perfil.rstrip("/")
         self.codigos_otp_por_email: dict[str, str] = {}
         self.usuarios_por_jwt: dict[str, dict[str, Any]] = {}
         self.perfis_por_user_id: dict[str, LinhaPerfilPublico] = {}
@@ -186,7 +192,7 @@ class ClienteAuthSupabaseFake:
         webp = converter_imagem_para_avatar_webp(dados_imagem)
         self.avatares_r2_por_autor_id[autor_id] = webp
         digest = hashlib.sha256(webp).hexdigest()
-        return construir_url_publica_midia_perfil(autor_id, digest)
+        return construir_url_publica_midia_perfil(autor_id, digest, base_url=self.url_midia_perfil)
 
     def remover_midia_perfil_r2(self, jwt: str) -> None:
         """Remove o avatar simulado do usuário em memória."""
@@ -243,11 +249,23 @@ class ClienteAuthSupabaseFake:
             else (existente.get("idioma_preferido") if existente is not None else None)
         )
 
+        avatar_limpo = (avatar_url_atual or "").strip()
+        endereco_existente = (
+            extrair_endereco_midia_perfil_de_url(avatar_limpo, base_url=self.url_midia_perfil)
+            if (not remover_avatar and avatar_limpo)
+            else None
+        )
+        avatar_canonico_existente = (
+            avatar_limpo
+            if (endereco_existente is not None and endereco_existente.autor_id_publico == autor_id)
+            else None
+        )
+
         linha: LinhaPerfilPublico = {
             "user_id": uid,
             "autor_id_publico": autor_id,
             "autor_nome_publico": nome_limpo,
-            "avatar_url": None if remover_avatar else avatar_url_atual,
+            "avatar_url": avatar_canonico_existente,
             "clube_associacao": clube_limpo,
             "exclusao_agendada_em": None,
             "idioma_preferido": idioma_final,
@@ -261,7 +279,9 @@ class ClienteAuthSupabaseFake:
             webp = converter_imagem_para_avatar_webp(bytes_avatar_webp)
             self.avatares_r2_por_autor_id[autor_id] = webp
             digest = hashlib.sha256(webp).hexdigest()
-            linha["avatar_url"] = construir_url_publica_midia_perfil(autor_id, digest)
+            linha["avatar_url"] = construir_url_publica_midia_perfil(
+                autor_id, digest, base_url=self.url_midia_perfil
+            )
 
         usuario["id"] = uid
         usuario["user_metadata"] = {

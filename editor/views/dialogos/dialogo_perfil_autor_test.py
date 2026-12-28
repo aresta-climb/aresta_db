@@ -86,7 +86,7 @@ class TesteDialogoPerfilAutor:
 
         dialogo = DialogoPerfilAutor(
             nome_sugerido="Tonico",
-            avatar_url_atual="https://serving.arestaclimb.com/perfil/x8siJek3FiG3aB/avatar.webp",
+            avatar_url_atual="https://perfil.arestaclimb.com/x8siJek3FiG3aB/avatar.webp",
         )
         qtbot.addWidget(dialogo)
 
