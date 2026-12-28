@@ -1118,6 +1118,7 @@ class MotorRoboCaoticoQt:
         passos_por_semente: int = 35,
         diretorio_receitas: Path | None = None,
         reportar_sentry: bool = True,
+        exigir_envio_sentry: bool = False,
         injetar_falha_no_passo: int | None = None,
         callback_reportar_sentry: Callable[[ReceitaCrashRobo], None] | None = None,
     ) -> ResumoCampanhaCaos:
@@ -1211,12 +1212,17 @@ class MotorRoboCaoticoQt:
                                     if dataset == "toxico"
                                     else "br_mg_caos_normal"
                                 )
-                                capturar_crash_robo_caotico(
+                                evento_id = capturar_crash_robo_caotico(
                                     erro=resultado.falha.excecao_original,
                                     receita_robo_caotico=receita_minima.para_dicionario(),
                                     id_croqui=id_croqui_crash,
                                     caminho_arquivo_json=caminho_arq,
                                 )
+                                if exigir_envio_sentry and not evento_id:
+                                    raise RuntimeError(
+                                        "Falha Fail-Fast: Sentry não confirmou o envio do crash "
+                                        f"'{receita_minima.nome_arquivo_padrao()}'."
+                                    )
 
         return ResumoCampanhaCaos(
             sementes_executadas=sementes_executadas,

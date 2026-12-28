@@ -16,6 +16,11 @@ on:
         required: false
         type: boolean
         default: false
+      publicar:
+        description: 'Empacotar MSIX e publicar artefatos no Cloudflare R2 / Store?'
+        required: false
+        type: boolean
+        default: true
 
 jobs:
   build_windows:
@@ -105,6 +110,7 @@ jobs:
           ARESTA_CANAL: beta
 
       - name: Build MSIX Package (Canal Beta)
+        if: ${{ inputs.publicar }}
         shell: pwsh
         run: |
           $msixBetaDir = "msix_beta_staging"
@@ -134,6 +140,7 @@ jobs:
           & $makeappx pack /d $msixBetaDir /p EditorArestaBeta.msix
 
       - name: Assinar Pacote MSIX Beta
+        if: ${{ inputs.publicar }}
         shell: pwsh
         run: |
           $signtool = (Get-ChildItem "C:\Program Files (x86)\Windows Kits\10\bin\*\x64\signtool.exe" | Sort-Object FullName -Descending | Select-Object -First 1).FullName
@@ -161,6 +168,7 @@ jobs:
           }
 
       - name: Publicar Canal Beta no Cloudflare R2 e Purgar Cache
+        if: ${{ inputs.publicar }}
         shell: pwsh
         env:
           AWS_ACCESS_KEY_ID: ${{ secrets.CLOUDFLARE_S3_ACCESS_KEY_ID }}
@@ -182,6 +190,7 @@ jobs:
           uv run editor/release_tools/publicar_beta_cli.py @cliArgs
 
       - name: Disponibilizar artefatos do canal Beta no GitHub
+        if: ${{ inputs.publicar }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: EditorArestaBeta-Windows-Distribuicao

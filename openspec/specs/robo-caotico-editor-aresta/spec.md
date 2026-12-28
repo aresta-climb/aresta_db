@@ -108,3 +108,14 @@ O sistema SHALL prover um teste de regressão que reexecute todos os arquivos JS
 #### Scenario: Execução local via ponto de entrada de linha de comando
 - **WHEN** o desenvolvedor executa o ponto de entrada de linha de comando do robô caótico ou a campanha exploratória sem fixar `--seed-inicial` / `SEED_INICIAL_CAOS`
 - **THEN** o sistema SHALL gerar uma semente inicial aleatória via `os.urandom` a cada execução (registrando a semente efetiva no log e em eventuais receitas `.json` para reprodução 100% determinística), mantendo janela visível no CLI por padrão, telemetria do Sentry habilitada e gravação automática de receitas `.json` em `editor/caos/caminhos_regressao/`.
+
+### Requirement: Modo de Campanha Contínua Diária (15 min) com Verificação Fail-Fast do Sentry
+O workflow `.github/workflows/robo-caotico-diario.yml` SHALL executar diariamente por 15 minutos (`900s`) com `MODO_CAMPANHA_CONTINUA_CAOS=1` e `REPORTAR_SENTRY_CAOS=1`, confirmando retorno não nulo de `event_id` no Sentry em modo Fail-Fast e falhando o job de CI somente em erro de infraestrutura, falha no envio ao Sentry ou número insuficiente de sementes (enquanto `release-editor.yml` mantém 5 minutos bloqueantes).
+
+#### Scenario: Crash confirmado no Sentry durante campanha diária contínua não falha o CI
+- **WHEN** `robo_caotico_exploratorio_test.py` executa com `MODO_CAMPANHA_CONTINUA_CAOS=1` e `REPORTAR_SENTRY_CAOS=1` e cada falha inédita é enviada e confirmada no Sentry
+- **THEN** o teste salva as receitas JSON para artifact/summary e conclui sem falhar o job de CI
+
+#### Scenario: Modo contínuo sem Sentry habilitado falha imediatamente
+- **WHEN** `robo_caotico_exploratorio_test.py` executa com `MODO_CAMPANHA_CONTINUA_CAOS=1` e `REPORTAR_SENTRY_CAOS=0`
+- **THEN** o teste falha imediatamente em modo Fail-Fast
