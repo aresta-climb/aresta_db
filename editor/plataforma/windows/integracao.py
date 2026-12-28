@@ -359,6 +359,7 @@ class AdaptadorWindows(AdaptadorPlataforma):
         provedor_keyring: ProvedorKeyringWindows | None = None,
     ) -> None:
         self.servico_loja: Any = servico_loja or ServicoLoja()
+        self._api_win32_injetada = api_win32
         self._api_win32: ProvedorApiWin32 = api_win32 or _ApiWin32Sistema()
         self._provedor_keyring: ProvedorKeyringWindows = (
             provedor_keyring or _ProvedorKeyringWindowsSistema()
@@ -366,7 +367,7 @@ class AdaptadorWindows(AdaptadorPlataforma):
 
     def configurar_ambiente_plataforma(self) -> None:
         """Configura variáveis de ambiente do subsistema gráfico antes da inicialização do Qt."""
-        if self._api_win32.plataforma_eh_windows():
+        if self._api_win32_injetada is None or self._api_win32.plataforma_eh_windows():
             os.environ.setdefault("QT_QPA_PLATFORM", "windows:darkmode=0")
 
     def configurar_presenca_barra_de_tarefas(

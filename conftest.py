@@ -342,7 +342,8 @@ def desconfigurar_sessao_testes(
 
         if plat == "win32":
             try:
-                k32 = kernel32 if kernel32 is not None else ctypes.windll.kernel32
+                windll: Any = getattr(ctypes, "windll", None)
+                k32 = kernel32 if kernel32 is not None else windll.kernel32
                 if kernel32 is None:
                     k32.GetCurrentProcess.restype = ctypes.c_void_p
                     k32.TerminateProcess.argtypes = [ctypes.c_void_p, ctypes.c_uint]
