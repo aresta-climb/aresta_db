@@ -1032,3 +1032,34 @@ class TestWorkflowReleaseEditor(unittest.TestCase):
             50,
             f"cryptography no uv.lock deve ser >=50.0.0, encontrado: {entradas_crypto[0]['version']}",
         )
+
+    def test_workflows_recorrentes_caos_smoke_e_mutacao_e_flag_publicar_nos_builds(self) -> None:
+        """Valida suporte a publicar: false nos 3 builds e a configuração dos 3 workflows recorrentes."""
+        for nome_build in (
+            "build_editor_linux.yml",
+            "build_editor_windows.yml",
+            "build_editor_macos.yml",
+        ):
+            texto = (self.dir_workflows / nome_build).read_text(encoding="utf-8")
+            self.assertIn("publicar:", texto, f"{nome_build} deve declarar input publicar.")
+
+        caos_txt = (self.dir_workflows / "robo-caotico-diario.yml").read_text(encoding="utf-8")
+        self.assertIn('DURACAO_CAMPANHA_CAOS_SEGUNDOS: "900"', caos_txt)
+        self.assertIn('MODO_CAMPANHA_CONTINUA_CAOS: "1"', caos_txt)
+        self.assertIn('REPORTAR_SENTRY_CAOS: "1"', caos_txt)
+
+        smoke_txt = (self.dir_workflows / "smoke-pos-build-recorrente.yml").read_text(
+            encoding="utf-8"
+        )
+        self.assertIn("LIMITE_7_DIAS=604800", smoke_txt)
+        self.assertIn("publicar: false", smoke_txt)
+        self.assertIn("./.github/workflows/build_editor_linux.yml", smoke_txt)
+        self.assertIn("./.github/workflows/build_editor_windows.yml", smoke_txt)
+        self.assertIn("./.github/workflows/build_editor_macos.yml", smoke_txt)
+
+        mut_txt = (self.dir_workflows / "auditoria-mutacao-recorrente.yml").read_text(
+            encoding="utf-8"
+        )
+        self.assertIn("LIMITE_7_DIAS=604800", mut_txt)
+        self.assertIn("scripts/auditor_mutacao.py", mut_txt)
+        self.assertIn("--base-sha", mut_txt)

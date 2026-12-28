@@ -1,0 +1,100 @@
+# SPDX-FileCopyrightText: Copyright (C) 2026 Aresta Climb Contributors
+# SPDX-License-Identifier: MPL-2.0
+
+name: Robô Caótico Diário do Editor (15 min)
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "30 5 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: robo-caotico-diario-editor
+  cancel-in-progress: true
+
+jobs:
+  campanha-caos-diaria:
+    name: Campanha Exploratória do Robô Caótico Qt (15 min Contínuo)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 1
+          submodules: recursive
+          sparse-checkout: |
+            .
+            .github
+            .agents
+            tests
+            editor
+            scripts
+            serving
+            migracoes
+            aresta_api
+            coleta_de_betas
+            geoespacial
+            pytest.ini
+            conftest.py
+            pyproject.toml
+            uv.lock
+            .python-version
+
+      - name: Setup uv e Python
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "latest"
+          python-version: "3.13"
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+
+      - name: Install Dependencies
+        run: uv sync --frozen
+
+      - name: Instalar Dependências Gráficas do Qt (Ubuntu)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libegl1 libgl1 libxkbcommon-x11-0 libxcb-cursor0 libxcb-icccm4 libxcb-image0 libxcb-keysyms1 libxcb-randr0 libxcb-render-util0 libxcb-shape0 libxcb-sync1 libxcb-xfixes0 libxcb-xinerama0 libxcb-xkb1 xvfb
+
+      - name: Executar Campanha do Robô Caótico (15 min Contínuo)
+        timeout-minutes: 25
+        env:
+          PYTHONFAULTHANDLER: "1"
+          PYTHONUNBUFFERED: "1"
+          CI: "true"
+          QT_QPA_PLATFORM: "offscreen"
+          DURACAO_CAMPANHA_CAOS_SEGUNDOS: "900"
+          REPORTAR_SENTRY_CAOS: "1"
+          MODO_CAMPANHA_CONTINUA_CAOS: "1"
+          DIRETORIO_SAIDA_RECEITAS_CAOS: "artefatos_caos"
+          SENTRY_DSN_EDITOR: ${{ secrets.SENTRY_DSN_EDITOR }}
+        run: |
+          mkdir -p artefatos_caos
+          xvfb-run -a uv run pytest -o addopts="" -v -s editor/caos/robo_caotico_exploratorio_test.py
+
+      - name: Publicar Resumo de Receitas Encontradas
+        if: always()
+        run: |
+          RECEITAS=$(find artefatos_caos -maxdepth 1 -name '*.json' 2>/dev/null || true)
+          if [ -n "$RECEITAS" ]; then
+            echo "### 🎲 Robô Caótico Diário encontrou crashes (reportados ao Sentry)" >> "$GITHUB_STEP_SUMMARY"
+            echo "$RECEITAS" | while read -r ARQ; do
+              echo "- \`$ARQ\`" >> "$GITHUB_STEP_SUMMARY"
+            done
+          else
+            echo "### ✅ Robô Caótico Diário concluiu 15 minutos sem crashes" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Upload de Receitas de Crash (se houver)
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: receitas-crash-robo-caotico-diario
+          path: artefatos_caos/*.json
+          if-no-files-found: ignore
+          retention-days: 14
