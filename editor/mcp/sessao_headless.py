@@ -12,6 +12,7 @@ from __future__ import annotations
 import json
 import os
 import sys
+from collections.abc import Callable
 from pathlib import Path
 from types import TracebackType
 from typing import Any, TextIO
@@ -38,7 +39,11 @@ from scripts.migrador import aplicar_migracoes
 _APP_QT_HEADLESS: QCoreApplication | None = None
 
 
-def garantir_aplicacao_qt_headless() -> QCoreApplication:
+def garantir_aplicacao_qt_headless(
+    *,
+    obter_instancia: Callable[[], QCoreApplication | None] | None = None,
+    fabrica_aplicacao: Callable[[list[str]], QCoreApplication] | None = None,
+) -> QCoreApplication:
     """
     Garante uma instância ativa de `QApplication` em modo `QT_QPA_PLATFORM=offscreen`
     (necessária para `QUndoStack` e `QGraphicsScene` de `aresta_renderizar_mapa`),
@@ -46,12 +51,14 @@ def garantir_aplicacao_qt_headless() -> QCoreApplication:
     """
     global _APP_QT_HEADLESS
     os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
-    inst = QApplication.instance()
+    consultar = obter_instancia or QApplication.instance
+    inst = consultar()
     if inst is not None:
         _APP_QT_HEADLESS = inst
         return inst
-    _APP_QT_HEADLESS = QApplication([])  # pragma: no cover
-    return _APP_QT_HEADLESS  # pragma: no cover
+    criar = fabrica_aplicacao or QApplication
+    _APP_QT_HEADLESS = criar([])
+    return _APP_QT_HEADLESS
 
 
 class SessaoEditorHeadless:

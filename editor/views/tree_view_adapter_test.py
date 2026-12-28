@@ -341,16 +341,16 @@ def test_oneof_conteudo_resolve_arquivo_setor_para_setor():
     arq.conteudo.nome = "Setor Teste"
 
     node = ProtobufNode(name="arq", message=arq)
-    resolvido = node._resolve_transparency(arq)
+    resolvido = node.resolver_transparencia(arq)
 
     assert isinstance(resolvido, Setor), (
-        f"_resolve_transparency(ArquivoSetor) deveria retornar Setor, mas retornou {type(resolvido).__name__}"
+        f"resolver_transparencia(ArquivoSetor) deveria retornar Setor, mas retornou {type(resolvido).__name__}"
     )
     assert resolvido.nome == "Setor Teste"
 
 
 def test_oneof_conteudo_arquivo_markdown_retorna_wrapper():
-    """_resolve_transparency em ArquivoMarkdown com ONEOF_CONTEUDO e conteudo (string)
+    """resolver_transparencia em ArquivoMarkdown com ONEOF_CONTEUDO e conteudo (string)
     deve retornar o proprio ArquivoMarkdown (nao pode desembrulhar uma string)."""
     from aresta_api.proto.generated.croqui_pb2 import ArquivoMarkdown
     from editor.views.tree_view_adapter import ProtobufNode
@@ -359,10 +359,10 @@ def test_oneof_conteudo_arquivo_markdown_retorna_wrapper():
     arq.conteudo = "# Titulo\n\nTexto do markdown."
 
     node = ProtobufNode(name="arq", message=arq)
-    resolvido = node._resolve_transparency(arq)
+    resolvido = node.resolver_transparencia(arq)
 
     assert isinstance(resolvido, ArquivoMarkdown), (
-        f"_resolve_transparency(ArquivoMarkdown) deveria retornar ArquivoMarkdown, mas retornou {type(resolvido).__name__}"
+        f"resolver_transparencia(ArquivoMarkdown) deveria retornar ArquivoMarkdown, mas retornou {type(resolvido).__name__}"
     )
 
 
@@ -379,26 +379,26 @@ def test_protobuf_tree_model_reactive_updates():
     model.rowCount(explorar_idx)
     assert model.data(explorar_idx) == "Explorar (1)"
 
-    # 1. Teste _on_campo_alterado (renomeia Página A)
+    # 1. Teste notificar_campo_alterado (renomeia Página A)
     sinais = []
     model.dataChanged.connect(lambda top, bottom, roles=None: sinais.append((top, bottom)))
 
     pagina.titulo = "Página Alterada"
-    model._on_campo_alterado(id(pagina), "titulo", "Página Alterada")
+    model.notificar_campo_alterado(id(pagina), "titulo", "Página Alterada")
 
     assert len(sinais) == 1
     pagina_node_idx = model.index(0, 0, explorar_idx)
     assert sinais[0][0] == pagina_node_idx
     assert model.data(pagina_node_idx) == "Página Alterada"
 
-    # 2. Teste _on_item_adicionado (insere uma página no indice 0)
+    # 2. Teste notificar_item_adicionado (insere uma página no indice 0)
     pagina_nova = PaginaTexto(titulo="Página Nova")
     croqui.paginas.explorar.subpaginas.insert(0, pagina_nova)
 
     insercoes = []
     model.rowsInserted.connect(lambda parent, start, end: insercoes.append((parent, start, end)))
 
-    model._on_item_adicionado(id(croqui.paginas.explorar), "subpaginas", 0)
+    model.notificar_item_adicionado(id(croqui.paginas.explorar), "subpaginas", 0)
 
     assert len(insercoes) == 1
     assert insercoes[0] == (explorar_idx, 0, 0)
@@ -408,12 +408,12 @@ def test_protobuf_tree_model_reactive_updates():
     assert model.data(model.index(0, 0, explorar_idx)) == "Página Nova"
     assert model.data(model.index(1, 0, explorar_idx)) == "Página Alterada"
 
-    # 3. Teste _on_item_removido
+    # 3. Teste notificar_item_removido
     remocoes = []
     model.rowsRemoved.connect(lambda parent, start, end: remocoes.append((parent, start, end)))
 
     croqui.paginas.explorar.subpaginas.pop(0)
-    model._on_item_removido(id(croqui.paginas.explorar), "subpaginas", 0)
+    model.notificar_item_removido(id(croqui.paginas.explorar), "subpaginas", 0)
 
     assert len(remocoes) == 1
     assert remocoes[0] == (explorar_idx, 0, 0)
@@ -447,19 +447,17 @@ def test_protobuf_tree_model_oneof_generico():
 
 
 def test_tree_view_adapter_on_item_adicionado_resolve_transparency(qapp):
-    """Garante que _on_item_adicionado chame _resolve_transparency para o item inserido."""
-    import editor.views.widget_editor_dados
-
+    """Garante que notificar_item_adicionado resolva transparência para o item inserido."""
     croqui = Croqui(nome="Croqui de Teste")
     model = ProtobufTreeViewAdapter(croqui)
     model.rebuild_tree()
 
-    croqui_id = editor.views.widget_editor_dados._get_id(croqui)
+    croqui_id = id(croqui)
 
     sg = croqui.setores_ou_grupos.add()
     sg.setor.conteudo.nome = "Setor Adicionado Direto"
 
-    model._on_item_adicionado(croqui_id, "setores_ou_grupos", 0)
+    model.notificar_item_adicionado(croqui_id, "setores_ou_grupos", 0)
 
     exp_idx = model.find_expando_index(croqui_id, "setores_ou_grupos")
     exp_node = exp_idx.internalPointer()
@@ -488,7 +486,7 @@ def test_tree_view_adapter_on_item_movido(qapp):
     # Move 0 para 2
     p = croqui.paginas.explorar.subpaginas.pop(0)
     croqui.paginas.explorar.subpaginas.insert(2, p)
-    adapter._on_item_movido(id(croqui.paginas.explorar), "subpaginas", 0, 2)
+    adapter.notificar_item_movido(id(croqui.paginas.explorar), "subpaginas", 0, 2)
 
     assert [
         c.message.titulo for c in explorar_node.children if hasattr(c, "message") and c.message
@@ -556,7 +554,7 @@ def test_on_item_movido_atualiza_referencias_mensagens_vivas():
     # 1. Mover Setor 3 para cima (índice 2 para 0)
     item = croqui.setores_ou_grupos.pop(2)
     croqui.setores_ou_grupos.insert(0, item)
-    adapter._on_item_movido(id(croqui), "setores_ou_grupos", 2, 0)
+    adapter.notificar_item_movido(id(croqui), "setores_ou_grupos", 2, 0)
 
     # Verifica que o nó 0 agora tem como message EXATAMENTE a instância viva no Protobuf
     setor_vivo_0 = croqui.setores_ou_grupos[0].setor.conteudo
@@ -568,7 +566,7 @@ def test_on_item_movido_atualiza_referencias_mensagens_vivas():
     # 2. Mover Setor de volta para baixo (índice 0 para 2)
     item = croqui.setores_ou_grupos.pop(0)
     croqui.setores_ou_grupos.insert(2, item)
-    adapter._on_item_movido(id(croqui), "setores_ou_grupos", 0, 2)
+    adapter.notificar_item_movido(id(croqui), "setores_ou_grupos", 0, 2)
 
     setor_vivo_2 = croqui.setores_ou_grupos[2].setor.conteudo
     assert sog_node.children[2].message is setor_vivo_2, (
@@ -588,7 +586,7 @@ def test_sincronizar_mensagem_recursiva_ramos_especiais():
     # 1. Nó não populado ou nova_msg is None
     no_vazio = ProtobufNode(name="teste", message=setor)
     no_vazio._is_populated = False
-    adapter._sincronizar_mensagem_recursiva(no_vazio, None)
+    adapter.sincronizar_mensagem_recursiva(no_vazio, None)
     assert no_vazio.message is None
 
     # 2. Nó com filho virtual de adição e filho submensagem singular
@@ -608,7 +606,7 @@ def test_sincronizar_mensagem_recursiva_ramos_especiais():
 
     croqui_novo = Croqui(nome="Novo Croqui")
     croqui_novo.mapas_gerais.caminho = "mapas_gerais.yaml"
-    adapter._sincronizar_mensagem_recursiva(no_pai, croqui_novo)
+    adapter.sincronizar_mensagem_recursiva(no_pai, croqui_novo)
     assert no_pai.message is croqui_novo
 
 
@@ -786,7 +784,7 @@ def test_on_item_removido_remove_no_de_expando_ja_criado_sem_expansao_previa() -
     assert adapter.rowCount(idx_setor) >= 1
 
     del setor.escaladas[1]
-    adapter._on_item_removido(id(setor), "escaladas", 1)
+    adapter.notificar_item_removido(id(setor), "escaladas", 1)
 
     idx_esc_exp = adapter.index(0, 0, idx_setor)
     assert adapter.data(idx_esc_exp) == "Escaladas (1)"
@@ -811,7 +809,7 @@ def test_on_item_adicionado_nao_duplica_quando_pai_ainda_nao_foi_populado() -> N
     # Nenhum filho do Setor foi populado ainda
     esc_b = setor.escaladas.add()
     esc_b.boulder.nome = "Boulder Novo"
-    adapter._on_item_adicionado(id(setor), "escaladas", 1)
+    adapter.notificar_item_adicionado(id(setor), "escaladas", 1)
 
     idx_exp = adapter.find_expando_index(id(setor), "escaladas")
     assert adapter.data(idx_exp) == "Escaladas (2)"
@@ -835,7 +833,7 @@ def test_on_item_removido_nao_remove_duplicado_quando_pai_ainda_nao_foi_populado
 
     adapter = ProtobufTreeViewAdapter(croqui)
     del setor.escaladas[0]
-    adapter._on_item_removido(id(setor), "escaladas", 0)
+    adapter.notificar_item_removido(id(setor), "escaladas", 0)
 
     idx_exp = adapter.find_expando_index(id(setor), "escaladas")
     assert adapter.data(idx_exp) == "Escaladas (1)"
@@ -858,12 +856,12 @@ def test_on_item_em_secao_paginas_nao_populada_atualiza_contador_sem_duplicar() 
     adapter.dataChanged.connect(lambda top, _bot, _roles=None: alteracoes.append(top))
 
     croqui.paginas.explorar.subpaginas.add(titulo="Guia Local")
-    adapter._on_item_adicionado(id(croqui.paginas.explorar), "subpaginas", 0)
+    adapter.notificar_item_adicionado(id(croqui.paginas.explorar), "subpaginas", 0)
     assert idx_explorar in alteracoes
     assert adapter.data(idx_explorar) == "Explorar (1)"
 
     del croqui.paginas.explorar.subpaginas[0]
-    adapter._on_item_removido(id(croqui.paginas.explorar), "subpaginas", 0)
+    adapter.notificar_item_removido(id(croqui.paginas.explorar), "subpaginas", 0)
     assert adapter.data(idx_explorar) == "Explorar"
 
     # Ao expandir agora, contém apenas o nó '+ Adicionar Subpágina'
@@ -887,16 +885,35 @@ def test_on_item_movido_e_alterado_em_pai_nao_populado_ou_populado() -> None:
     # Move em setor ainda não populado na árvore
     tmp_b = setor.escaladas.pop(1)
     setor.escaladas.insert(0, tmp_b)
-    adapter._on_item_movido(id(setor), "escaladas", 1, 0)
+    adapter.notificar_item_movido(id(setor), "escaladas", 1, 0)
 
     idx_exp = adapter.find_expando_index(id(setor), "escaladas")
     assert adapter.data(adapter.index(0, 0, idx_exp)) == "Segundo"
     assert adapter.data(adapter.index(1, 0, idx_exp)) == "Primeiro"
 
-    # Agora populado: _on_repeated_item_alterado emite dataChanged no item afetado
+    # Agora populado: notificar_item_repeated_alterado emite dataChanged no item afetado
     alteracoes: list[QModelIndex] = []
     adapter.dataChanged.connect(lambda top, _bot, _roles=None: alteracoes.append(top))
     setor.escaladas[0].boulder.nome = "Segundo Editado"
-    adapter._on_repeated_item_alterado(id(setor), "escaladas", 0, setor.escaladas[0])
+    adapter.notificar_item_repeated_alterado(id(setor), "escaladas", 0, setor.escaladas[0])
     assert adapter.index(0, 0, idx_exp) in alteracoes
     assert adapter.data(adapter.index(0, 0, idx_exp)) == "Segundo Editado"
+
+
+def test_sincronizar_mensagem_recursiva_em_no_campo_repeated_direto() -> None:
+    """Garante sincronização recursiva de filhos em nós `SecaoPaginas` (`campo_repeated_direto`)."""
+    croqui = Croqui(nome="Croqui Sync Direto")
+    croqui.paginas.explorar.subpaginas.add(titulo="Antigo")
+
+    adapter = ProtobufTreeViewAdapter(croqui)
+    idx_croqui = adapter.index(0, 0, QModelIndex())
+    idx_explorar = _obter_expando(adapter, idx_croqui, "Explorar")
+    assert adapter.rowCount(idx_explorar) == 2  # 1 subpágina + '+ Adicionar Subpágina'
+    no_explorar = idx_explorar.internalPointer()
+    assert no_explorar.campo_repeated_direto is not None
+
+    croqui_novo = Croqui(nome="Croqui Sync Direto")
+    croqui_novo.paginas.explorar.subpaginas.add(titulo="Sincronizado")
+    adapter.sincronizar_mensagem_recursiva(no_explorar, croqui_novo.paginas.explorar)
+
+    assert adapter.data(adapter.index(0, 0, idx_explorar)) == "Sincronizado"

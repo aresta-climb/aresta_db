@@ -120,3 +120,27 @@ def test_migracao_no_op_se_campos_antigos_nao_existem_sem_ultima_migracao(tmp_pa
     # ENTÃO o arquivo não deve ser modificado (o conteúdo bruto deve ser idêntico)
     conteudo_depois = yaml_path.read_text(encoding="utf-8")
     assert conteudo_antes == conteudo_depois
+
+
+def test_migracao_0001_ignora_pasta_sem_yaml_e_itens_invalidos(tmp_path):
+    # Pasta sem croqui.yaml é no-op
+    pasta_vazia = tmp_path / "sem_yaml"
+    pasta_vazia.mkdir()
+    migrar(pasta_vazia)
+    assert not (pasta_vazia / "croqui.yaml").exists()
+
+    # Itens não-dicionário ou sem caminho são ignorados
+    yaml_misto = """
+    id: br_mg_misto
+    nome: Pico Misto
+    secoes_textuais:
+      - "entrada_invalida"
+      - titulo: Sem Caminho
+      - titulo: Válida
+        caminho: valida.md
+    """
+    croqui_dir = configurar_croqui_teste(tmp_path, yaml_content=yaml_misto)
+    migrar(croqui_dir)
+    yaml_novo = carregar_yaml_migrado(croqui_dir)
+    assert len(yaml_novo["botoes"]) == 1
+    assert yaml_novo["botoes"][0]["texto"] == "Válida"

@@ -8,11 +8,8 @@ from PySide6.QtCore import QRegularExpression
 from PySide6.QtGui import QRegularExpressionValidator, QValidator
 from PySide6.QtWidgets import (
     QComboBox,
-    QHBoxLayout,
     QLineEdit,
-    QPushButton,
     QSpinBox,
-    QVBoxLayout,
     QWidget,
 )
 
@@ -87,11 +84,6 @@ class ComboBoxSemScroll(QComboBox):
 
 class ProtobufWidgetFactory:
     VALOR_INTEIRO_NULO: int = SpinBoxVazio.VALOR_NULO
-
-    @classmethod
-    def _load_comments(cls) -> dict[tuple[str, str], str]:
-        # Apenas para retrocompatibilidade
-        return get_proto_comments()
 
     @staticmethod
     def get_booleano_labels(field_descriptor: Any) -> tuple[str, str, str]:
@@ -256,43 +248,3 @@ class ProtobufWidgetFactory:
             field_name = field_descriptor.name
             return cache.get((msg_name, field_name), "")
         return ""
-
-
-class RepeatedFieldWidget(QWidget):
-    """
-    Widget especializado para renderizar listas dinâmicas de primitivos.
-    Mantido para retrocompatibilidade caso seja importado por outros arquivos.
-    """
-
-    def __init__(self, field_descriptor: Any, parent: QWidget | None = None) -> None:
-        super().__init__(parent)
-        self.field_descriptor: Any = field_descriptor
-
-        self._layout_principal: QVBoxLayout = QVBoxLayout(self)
-        self._layout_principal.setContentsMargins(0, 0, 0, 0)
-
-        self.items_layout: QVBoxLayout = QVBoxLayout()
-        self._layout_principal.addLayout(self.items_layout)
-
-        self.btn_add: QPushButton = QPushButton("+ Adicionar")
-        self.btn_add.clicked.connect(self.add_item)
-        self._layout_principal.addWidget(self.btn_add)
-
-    def add_item(self) -> None:
-        item_widget = QWidget()
-        item_layout = QHBoxLayout(item_widget)
-        item_layout.setContentsMargins(0, 0, 0, 0)
-
-        inner_widget = ProtobufWidgetFactory.create_widget(self.field_descriptor)
-
-        btn_remove = QPushButton("-")
-        btn_remove.clicked.connect(lambda: self.remove_item(item_widget))
-
-        item_layout.addWidget(inner_widget)
-        item_layout.addWidget(btn_remove)
-
-        self.items_layout.addWidget(item_widget)
-
-    def remove_item(self, widget: QWidget) -> None:
-        self.items_layout.removeWidget(widget)
-        widget.deleteLater()

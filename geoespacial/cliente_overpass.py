@@ -6,11 +6,14 @@
 from __future__ import annotations
 
 import json
+import logging
 import math
 import urllib.parse
 import urllib.request
 from collections.abc import Callable, Sequence
 from typing import Any
+
+logger = logging.getLogger(__name__)
 
 from geoespacial.transporte_http_streaming import (
     ACCEPT_ENCODING_PADRAO,
@@ -110,7 +113,8 @@ class ClienteOverpass:
         )
         try:
             self.transporte.abridor_url(req_kill, timeout=2.0)
-        except Exception:
+        except Exception as exc:
+            logger.warning("Falha ao encerrar queries pendentes no espelho %s: %s", url_kill, exc)
             return
 
     def executar_query_ql(

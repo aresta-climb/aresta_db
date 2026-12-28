@@ -91,7 +91,7 @@ class GerenciadorSincronizacao:
         with trava_arquivo_operacao(caminho_lock, timeout_s=60.0):
             yield
 
-    def _obter_callbacks(
+    def criar_callbacks_remotos(
         self, progresso_callback: Callable[[float], None] | None = None
     ) -> pygit2.RemoteCallbacks:
         """
@@ -133,7 +133,7 @@ class GerenciadorSincronizacao:
         (`core.longpaths`) e preservação de LF (`core.autocrlf = False`).
         """
         with self._trava_operacao():
-            callbacks = self._obter_callbacks(progresso_callback)
+            callbacks = self.criar_callbacks_remotos(progresso_callback)
 
             repo = pygit2.init_repository(str(self.caminho_repo), False)
             repo.config["core.longpaths"] = True
@@ -201,7 +201,7 @@ class GerenciadorSincronizacao:
         """
         with self._trava_operacao():
             repo = pygit2.Repository(str(self.caminho_repo))
-            callbacks = self._obter_callbacks(progresso_callback)
+            callbacks = self.criar_callbacks_remotos(progresso_callback)
             remote = repo.remotes["origin"]
 
             try:
@@ -330,7 +330,7 @@ class GerenciadorSincronizacao:
         logger = obter_logger("sync")
         with self._trava_operacao():
             repo = pygit2.Repository(str(self.caminho_repo))
-            callbacks = self._obter_callbacks(progresso_callback)
+            callbacks = self.criar_callbacks_remotos(progresso_callback)
 
             commit_candidato: pygit2.Commit | None = None
             if usar_origin:

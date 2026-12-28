@@ -1,6 +1,8 @@
 # SPDX-License-Identifier: MPL-2.0
 # Copyright (C) 2026 Aresta Climb Contributors
 
+import sys
+import threading
 import time
 from collections.abc import Callable
 from typing import Any
@@ -65,6 +67,10 @@ class TarefaAssincrona(QThread):
         self.kwargs = kwargs
 
     def run(self) -> None:
+        sys.settrace(sys.gettrace() or threading.gettrace())
+        self._executar_tarefa()
+
+    def _executar_tarefa(self) -> None:
         try:
             resultado = self.funcao(*self.args, **self.kwargs)
             self.sucesso.emit(resultado)
@@ -992,9 +998,9 @@ class TelaDeAbertura(QWidget):
 
         abrir_url(QUrl(url_auth))
 
-    @Slot(object)
-    def _ao_receber_tokens_github(self, tokens: Any) -> None:
-        if not tokens or not isinstance(tokens, dict):
+    @Slot(dict)
+    def _ao_receber_tokens_github(self, tokens: dict[str, Any]) -> None:
+        if not tokens:
             return
 
         if self.servidor_oauth:

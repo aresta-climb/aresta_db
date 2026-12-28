@@ -8,6 +8,7 @@ import pytest
 from editor.plataforma.contrato import StatusAtualizacao
 from editor.plataforma.windows.api_win32_fake import (
     ApiWin32Fake,
+    CarregadorModulosWin32Fake,
     ProvedorKeyringWindowsFake,
     ServicoLojaWindowsFake,
 )
@@ -83,3 +84,29 @@ def test_servico_loja_windows_fake_comportamento() -> None:
     assert res.status == StatusAtualizacao.SEM_ATUALIZACAO
     assert loja.solicitar_instalacao_atualizacao(res) is True
     assert loja.instalacoes == [res]
+
+
+def test_carregador_modulos_win32_fake_contrato_completo() -> None:
+    carregador = CarregadorModulosWin32Fake(resultado_msix=0, hresult_aumid=0)
+    mod_ctypes = carregador("ctypes")
+    mod_wintypes = carregador("ctypes.wintypes")
+    assert mod_ctypes.byref(mod_wintypes.UINT(0)) == 0
+    assert mod_ctypes.windll.kernel32.GetCurrentPackageFamilyName(0, None) == 0
+    assert mod_ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("app.id") == 0
+    assert carregador.aumid_definido == "app.id"
+
+    mod_winreg = carregador("winreg")
+    with mod_winreg.CreateKeyEx(1, "chave", 0, 2) as chave:
+        mod_winreg.SetValueEx(chave, "DisplayName", 0, 1, "Editor")
+    assert carregador.registro["chave"]["DisplayName"] == "Editor"
+
+    mod_kr = carregador("keyring")
+    mod_fail = carregador("keyring.backends.fail")
+    mod_win_kr = carregador("keyring.backends.Windows")
+    assert isinstance(mod_kr.get_keyring(), mod_fail.Keyring)
+    vault = mod_win_kr.WinVaultKeyring()
+    mod_kr.set_keyring(vault)
+    assert mod_kr.get_keyring() is vault
+
+    with pytest.raises(ModuleNotFoundError):
+        carregador("modulo.inexistente")

@@ -71,3 +71,47 @@ mapas:
     assert "circulo" in pois[0]
     assert "retangulo" in pois[1]
     assert "poligono" in pois[2]
+
+
+def test_migracao_0004_tolera_diretorios_arquivos_corrompidos_e_pois_ja_padronizados(tmp_path):
+    pico_path = tmp_path / "br_borda"
+    pico_path.mkdir()
+
+    # Diretório terminando em .md é ignorado
+    (pico_path / "subpasta.md").mkdir()
+
+    # Arquivo com bytes UTF-8 inválidos dispara erro de leitura e é ignorado com aviso
+    (pico_path / "corrompido.md").write_bytes(b"\xff\xfe\xfd")
+
+    # Arquivo sem frontmatter
+    (pico_path / "sem_fm.md").write_text("# Apenas texto\n", encoding="utf-8")
+
+    # Arquivo com frontmatter mas sem lista mapas válida
+    (pico_path / "sem_mapas.md").write_text("---\nnome: Sem Mapas\n---\nCorpo\n", encoding="utf-8")
+
+    # Arquivo com mapas heterogêneos, POI já padronizado, POI não-dict e POI sem geometria válida
+    md_misto = pico_path / "misto.md"
+    conteudo_original = """---
+mapas:
+- mapa_string_invalida
+- caminho_imagem_mapa: imagens/sem_pois.webp
+- caminho_imagem_mapa: imagens/ja_padronizado.webp
+  pontos_de_interesse:
+  - poi_invalido_string
+  - id: sem_geom
+    label: Sem Geom
+  - id: ok
+    label: OK
+    circulo:
+      x: 5
+      y: 5
+      raio: 2
+---
+Texto preservado
+"""
+    md_misto.write_text(conteudo_original, encoding="utf-8")
+
+    migrar(pico_path)
+
+    # Como nenhum POI tinha chaves legadas (box/circular/area_livre), o arquivo não foi reescrito
+    assert md_misto.read_text(encoding="utf-8") == conteudo_original

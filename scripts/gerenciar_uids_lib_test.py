@@ -411,3 +411,42 @@ def test_sanear_uids_croqui_gera_e_reposiciona_uids_de_enfiadas(tmp_path: Path) 
     assert validar_uid(enfiadas[0]["uid"])
     assert list(enfiadas[1].keys())[0] == "uid"
     assert enfiadas[1]["uid"] == uid_existente
+
+
+def test_sanear_uids_croqui_subpaginas_e_auxiliar_em_memoria_sem_persistir(tmp_path: Path) -> None:
+    """Garante geração de UID em subpáginas de `paginas` e limpeza de `uid`/`id` em auxiliar com persistir_no_disco=False."""
+    from scripts.gerenciar_uids_lib import sanear_uids_croqui
+
+    pico_dir = tmp_path / "br_mg_subpaginas"
+    pico_dir.mkdir()
+    dados_croqui: dict[str, Any] = {
+        "uid": gerar_uid(),
+        "id": "br_mg_subpaginas",
+        "nome": "Pico Subpaginas",
+        "cidade": "Igarapé",
+        "estado": "MG",
+        "paginas": {
+            "explorar": {
+                "subpaginas": [
+                    {"titulo": "Como Chegar"},
+                ]
+            }
+        },
+    }
+    cache_md: dict[str, tuple[dict[str, Any] | None, str]] = {
+        "capa.md": ({"titulo": "Capa", "uid": "12345678901234", "id": "capa_old"}, "# Capa\n")
+    }
+    modificado = sanear_uids_croqui(
+        pico_dir,
+        dados_croqui_memoria=dados_croqui,
+        cache_md_memoria=cache_md,
+        persistir_no_disco=False,
+    )
+    assert modificado is True
+    subpagina = dados_croqui["paginas"]["explorar"]["subpaginas"][0]
+    assert list(subpagina.keys())[0] == "uid"
+    assert validar_uid(subpagina["uid"]) is True
+    fm_capa, _ = cache_md["capa.md"]
+    assert fm_capa is not None
+    assert "uid" not in fm_capa
+    assert "id" not in fm_capa

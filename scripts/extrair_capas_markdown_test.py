@@ -259,8 +259,8 @@ def test_otimizar_imagem_se_necessario_erro_corrompida(tmp_path: Path):
 
 def test_promover_capa_arquivo_md_erro_leitura(tmp_path: Path):
     md_file = tmp_path / "setor_invalido.md"
-    # YAML inválido provocando exceção no parser
-    md_file.write_text("---\n: invalido: :\n---\nCorpo\n", encoding="utf-8")
+    # Bytes UTF-8 inválidos provocam UnicodeDecodeError real na leitura
+    md_file.write_bytes(b"\xff\xfe\xfd")
     assert promover_capa_arquivo_md(md_file) is False
 
 

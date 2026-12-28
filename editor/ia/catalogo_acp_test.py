@@ -2,17 +2,22 @@
 # Copyright (C) 2026 Aresta Climb Contributors
 
 import io
+import json
 import stat
 import tarfile
+import threading
 import zipfile
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
+import httpx
 import pytest
 
 from editor.ia.catalogo_acp import (
     ID_AGENTE_RECOMENDADO,
     URL_ACP_REGISTRY_OFICIAL,
     AmbienteSistemaAcpPadrao,
+    ClienteHttpRegistroHttpx,
     ErroCatalogoAcp,
     ErroIntegridadeAcp,
     GestorCatalogoAcp,
@@ -391,13 +396,127 @@ def test_resolver_execucao_agente_cobre_customizado_local_npx_e_erro_nao_instala
         gestor.instalar_agente_binario(codex)
 
 
-def test_ambiente_sistema_padrao_expoe_propriedades_basicas() -> None:
+def test_ambiente_sistema_padrao_expoe_propriedades_basicas(tmp_path: Path) -> None:
     env = AmbienteSistemaAcpPadrao()
     assert isinstance(env.sistema, str) and env.sistema
     assert isinstance(env.arquitetura, str) and env.arquitetura
     assert isinstance(env.em_flatpak, bool)
     assert isinstance(env.diretorios_busca_local(), list)
     assert env.encontrar_no_path("comando_que_certamente_nao_existe_aresta_999") is None
+
+    # Flatpak: retorna sempre lista vazia
+    env_flatpak = AmbienteSistemaAcpPadrao(sistema="linux", em_flatpak=True)
+    assert env_flatpak.diretorios_busca_local() == []
+
+    # Windows com LOCALAPPDATA, APPDATA e .local/bin existentes
+    home_win = tmp_path / "home_win"
+    local_app = tmp_path / "local_app"
+    app_data = tmp_path / "app_data"
+    (local_app / "agy" / "bin").mkdir(parents=True)
+    (local_app / "Programs").mkdir(parents=True)
+    (home_win / ".local" / "bin").mkdir(parents=True)
+    (app_data / "npm").mkdir(parents=True)
+    env_win = AmbienteSistemaAcpPadrao(
+        sistema="win32",
+        arquitetura="AMD64",
+        em_flatpak=False,
+        home=home_win,
+        ambiente={"LOCALAPPDATA": str(local_app), "APPDATA": str(app_data)},
+    )
+    assert env_win.diretorios_busca_local() == [
+        local_app / "agy" / "bin",
+        local_app / "Programs",
+        home_win / ".local" / "bin",
+        app_data / "npm",
+    ]
+
+    # Windows sem variáveis de ambiente
+    env_win_vazio = AmbienteSistemaAcpPadrao(
+        sistema="win32",
+        em_flatpak=False,
+        home=home_win,
+        ambiente={},
+    )
+    assert env_win_vazio.diretorios_busca_local() == [home_win / ".local" / "bin"]
+
+    # macOS e Linux
+    home_posix = tmp_path / "home_posix"
+    (home_posix / ".local" / "bin").mkdir(parents=True)
+    env_mac = AmbienteSistemaAcpPadrao(sistema="darwin", em_flatpak=False, home=home_posix)
+    assert home_posix / ".local" / "bin" in env_mac.diretorios_busca_local()
+
+    env_linux = AmbienteSistemaAcpPadrao(sistema="linux", em_flatpak=False, home=home_posix)
+    assert home_posix / ".local" / "bin" in env_linux.diretorios_busca_local()
+
+
+def test_cliente_http_registro_httpx_consulta_json_e_baixa_arquivo_em_loopback(
+    tmp_path: Path,
+) -> None:
+    """Valida ClienteHttpRegistroHttpx contra servidor HTTP real em 127.0.0.1."""
+    conteudo_binario = b"A" * 1024 + b"B" * 512
+
+    class _Handler(BaseHTTPRequestHandler):
+        def log_message(self, format: str, *args: object) -> None:
+            return
+
+        def do_GET(self) -> None:
+            if self.path == "/registry.json":
+                corpo = json.dumps({"version": "1.0.0", "agents": []}).encode("utf-8")
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(corpo)))
+                self.end_headers()
+                self.wfile.write(corpo)
+            elif self.path == "/lista.json":
+                corpo = json.dumps(["nao", "eh", "dict"]).encode("utf-8")
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(corpo)))
+                self.end_headers()
+                self.wfile.write(corpo)
+            elif self.path == "/artefato.bin":
+                self.send_response(200)
+                self.send_header("Content-Type", "application/octet-stream")
+                self.send_header("Content-Length", str(len(conteudo_binario)))
+                self.end_headers()
+                self.wfile.write(conteudo_binario)
+            else:
+                self.send_response(500)
+                self.end_headers()
+
+    servidor = ThreadingHTTPServer(("127.0.0.1", 0), _Handler)
+    thread = threading.Thread(target=servidor.serve_forever, daemon=True)
+    thread.start()
+    try:
+        base = f"http://127.0.0.1:{servidor.server_address[1]}"
+        cliente = ClienteHttpRegistroHttpx()
+
+        assert cliente.obter_json(f"{base}/registry.json") == {"version": "1.0.0", "agents": []}
+        with pytest.raises(ErroCatalogoAcp, match="não é um objeto JSON"):
+            cliente.obter_json(f"{base}/lista.json")
+        with pytest.raises(httpx.HTTPStatusError):
+            cliente.obter_json(f"{base}/erro")
+
+        eventos_progresso: list[tuple[int, int]] = []
+        destino1 = tmp_path / "dl" / "artefato1.bin"
+        cliente.baixar_arquivo(
+            f"{base}/artefato.bin",
+            destino1,
+            ao_progresso=lambda lidos, total: eventos_progresso.append((lidos, total)),
+        )
+        assert destino1.read_bytes() == conteudo_binario
+        assert eventos_progresso and eventos_progresso[-1] == (
+            len(conteudo_binario),
+            len(conteudo_binario),
+        )
+
+        destino2 = tmp_path / "dl" / "artefato2.bin"
+        cliente.baixar_arquivo(f"{base}/artefato.bin", destino2)
+        assert destino2.read_bytes() == conteudo_binario
+    finally:
+        servidor.shutdown()
+        servidor.server_close()
+        thread.join(timeout=3.0)
 
 
 def test_catalogo_cobre_cache_corrompido_entradas_invalidas_reinstalacao_uvx_e_erros(

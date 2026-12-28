@@ -6,8 +6,11 @@ Biblioteca para validação de cabeçalhos SPDX e direitos autorais (Copyright) 
 Executa validações diretas em Python sem necessidade do pytest ou subprocessos.
 """
 
+import logging
 import re
 from pathlib import Path
+
+logger = logging.getLogger(__name__)
 
 # Padrões regex para SPDX e Copyright
 PADRAO_SPDX_MPL = re.compile(r"^#\s*SPDX-License-Identifier:\s*MPL-2\.0\s*$", re.MULTILINE)
@@ -69,7 +72,10 @@ def verificar_spdx_e_copyright_py(raiz: Path | None = None) -> list[str]:
         try:
             with open(filepath, encoding="utf-8") as f:
                 content = f.read()
-        except Exception:
+        except Exception as exc:
+            logger.warning(
+                "Ignorando arquivo ilegível %s na validação de cabeçalhos: %s", filepath, exc
+            )
             continue
 
         total += 1
@@ -112,7 +118,10 @@ def verificar_gpl_residual_py(
         try:
             with open(filepath, encoding="utf-8") as f:
                 content = f.read()
-        except Exception:
+        except Exception as exc:
+            logger.warning(
+                "Ignorando arquivo ilegível %s na validação de cabeçalhos: %s", filepath, exc
+            )
             continue
 
         if "GPL" in content or "GPLv3" in content:
@@ -147,7 +156,10 @@ def verificar_odbl_e_copyright_database(raiz: Path | None = None) -> list[str]:
         try:
             with open(filepath, encoding="utf-8") as f:
                 content = f.read()
-        except Exception:
+        except Exception as exc:
+            logger.warning(
+                "Ignorando arquivo ilegível %s na validação de cabeçalhos: %s", filepath, exc
+            )
             continue
 
         if filepath.suffix == ".md" and not content.startswith("---"):

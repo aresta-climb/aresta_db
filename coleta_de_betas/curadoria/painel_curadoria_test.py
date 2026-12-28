@@ -83,7 +83,11 @@ def test_painel_curadoria_exibe_4_secoes_ordena_por_score_e_transiciona_1_a_1_co
         cliente_http=ClienteHttpFake(),
     )
 
-    painel = PainelCuradoria(provedor_imagem=provedor, carregar_assincrono=False)
+    painel = PainelCuradoria(
+        provedor_imagem=provedor,
+        carregar_assincrono=False,
+        duracao_feedback_copia_ms=10,
+    )
     qtbot.addWidget(painel)
     painel.carregar_dados(model, controller)
 
@@ -124,8 +128,10 @@ def test_painel_curadoria_exibe_4_secoes_ordena_por_score_e_transiciona_1_a_1_co
     assert "Salão" in painel.cards_nao_revisados[0].label_via_setor.text()
     painel.btn_copiar_prompt_mcp.click()
     assert "Copiado" in painel.btn_copiar_prompt_mcp.text()
-    painel._restaurar_botao_copiar_prompt_mcp()
-    assert painel.btn_copiar_prompt_mcp.text() == "📋 Copiar Prompt MCP"
+    qtbot.waitUntil(
+        lambda: painel.btn_copiar_prompt_mcp.text() == "📋 Copiar Prompt MCP",
+        timeout=1000,
+    )
 
     # Ordenação por score decrescente em betas_nao_revisados (95 vem antes de 60)
     assert "Vídeo Score 95" in painel.cards_nao_revisados[0].label_titulo.text()
@@ -509,8 +515,8 @@ def test_painel_curadoria_encerrar_recursos_cancela_fatias_timers_e_worker_threa
     threads_deste_provedor = list(provedor._executor._threads)
     assert len(threads_deste_provedor) > 0
 
-    # Agenda também uma atualização pendente via mutação e encerra imediatamente antes do tick Qt
-    painel._ao_mutar_modelo()
+    # Agenda também uma atualização pendente via sinal público do modelo e encerra antes do tick Qt
+    model.dado_alterado.emit(croqui, "nome")
     painel.encerrar_recursos(esperar_workers=True)
     QApplication.processEvents()
 
@@ -527,9 +533,12 @@ def test_painel_curadoria_close_event_encerra_workers_e_card_ignora_thumbnail_ap
     automaticamente as worker threads de thumbnails no closeEvent, e que CardBetaCuradoria
     ignora entregas tardias de QPixmap caso seu QLabel C++ já tenha sido destruído.
     """
-    import shiboken6
+    import threading
 
-    from coleta_de_betas.curadoria.provedor_imagem_aresta import obter_pixmap_fallback
+    import shiboken6
+    from PySide6.QtWidgets import QApplication
+
+    from coleta_de_betas.extratores.cliente_http_fake import RespostaHttpFake
 
     croqui = _criar_croqui_curadoria()
     model = CroquiModel(croqui)
@@ -551,9 +560,49 @@ def test_painel_curadoria_close_event_encerra_workers_e_card_ignora_thumbnail_ap
     assert provedor._executor is None
     assert all(not t.is_alive() for t in threads_ativas)
 
-    card = painel.cards_nao_revisados[0]
-    shiboken6.delete(card.label_thumbnail)
-    card._ao_carregar_thumbnail(obter_pixmap_fallback(beta_pb2.FonteMidia.YOUTUBE))
+    ev_entrou_thumb = threading.Event()
+    ev_liberar_thumb = threading.Event()
+
+    class _HttpThumbnailLento:
+        def get(self, url: str, **_kw: object) -> RespostaHttpFake:
+            _ = url
+            ev_entrou_thumb.set()
+            ev_liberar_thumb.wait(timeout=2.0)
+            return RespostaHttpFake(status_code=404, texto="not found")
+
+        def post(self, url: str, **_kw: object) -> RespostaHttpFake:
+            raise NotImplementedError(url)
+
+    provedor_tardio = ProvedorImagemAresta(
+        diretorio_cache=tmp_path / "cache_tardio",
+        cliente_http=_HttpThumbnailLento(),  # type: ignore[arg-type]
+    )
+    card_tardio = CardBetaCuradoria(
+        midia=beta_pb2.MidiaBeta(
+            url="https://youtube.com/watch?v=thumb_tardio_01",
+            titulo="Vídeo Tardio",
+            fonte=beta_pb2.FonteMidia.YOUTUBE,
+        ),
+        nome_escalada="Fusca Azul",
+        provedor_imagem=provedor_tardio,
+        carregar_assincrono=True,
+    )
+    qtbot.addWidget(card_tardio)
+    entregue: list[bool] = []
+    provedor_tardio.solicitar_pixmap_assincrono(
+        "https://youtube.com/watch?v=thumb_tardio_01",
+        beta_pb2.FonteMidia.YOUTUBE,
+        lambda _pix: entregue.append(True),
+    )
+    try:
+        assert ev_entrou_thumb.wait(timeout=2.0)
+        shiboken6.delete(card_tardio.label_thumbnail)
+        ev_liberar_thumb.set()
+        qtbot.waitUntil(lambda: bool(entregue), timeout=2000)
+        QApplication.processEvents()
+    finally:
+        ev_liberar_thumb.set()
+        provedor_tardio.encerrar_workers(esperar=True)
 
 
 def test_geracao_prompt_e_banner_mcp_contextual_com_id_croqui_e_filtro(qtbot) -> None:
@@ -1158,6 +1207,40 @@ def test_painel_curadoria_botao_avaliar_betas_com_ia_desacoplado_despacha_prompt
         id_croqui="serra_cipo",
         nome_croqui="Serra do Cipó",
     )
+
+    # Sem callback explícito, delega para abrir_e_enviar_prompt_agente_ia da janela pai (e tolera ausência)
+    from PySide6.QtWidgets import QWidget
+
+    class _JanelaComAgenteIa(QWidget):
+        def __init__(self) -> None:
+            super().__init__()
+            self.prompts_despachados: list[str] = []
+
+        def abrir_e_enviar_prompt_agente_ia(self, prompt: str) -> None:
+            self.prompts_despachados.append(prompt)
+
+    janela_ia = _JanelaComAgenteIa()
+    qtbot.addWidget(janela_ia)
+    painel_delegado = PainelCuradoria(
+        provedor_imagem=provedor,
+        carregar_assincrono=False,
+        habilitar_acp=True,
+        parent=janela_ia,
+    )
+    painel_delegado.carregar_dados(model, controller)
+    painel_delegado.btn_avaliar_betas_ia.click()
+    assert janela_ia.prompts_despachados == [
+        gerar_prompt_mcp_avaliacao_betas(id_croqui="serra_cipo", nome_croqui="Serra do Cipó")
+    ]
+
+    painel_sem_janela_ia = PainelCuradoria(
+        provedor_imagem=provedor,
+        carregar_assincrono=False,
+        habilitar_acp=True,
+    )
+    qtbot.addWidget(painel_sem_janela_ia)
+    painel_sem_janela_ia.carregar_dados(model, controller)
+    painel_sem_janela_ia.btn_avaliar_betas_ia.click()
     provedor.encerrar_workers(esperar=True)
 
 

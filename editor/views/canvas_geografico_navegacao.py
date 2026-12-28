@@ -143,7 +143,7 @@ class _EstadoArrasteMarcador:
 def _executar_menu_nativo_padrao(
     menu: QMenu,
     pos_global: QPoint,
-) -> Any:  # pragma: no cover - loop modal nativo QMenu.exec
+) -> Any:
     return menu.exec(pos_global)
 
 
@@ -1370,7 +1370,7 @@ class CanvasGeograficoNavegacao(QGraphicsView):
         executor = self._executor_menu_contexto
         if executor is not None:
             executor(menu, pos_viewport)
-        else:  # pragma: no cover - delegado ao executor nativo QMenu.exec
+        else:
             _executar_menu_nativo_padrao(menu, self.viewport().mapToGlobal(pos_viewport))
         return True
 

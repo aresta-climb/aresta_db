@@ -41,6 +41,9 @@ estado: MG
 caminho_thumbnail: imagens/capa.webp
 ultima_migracao: 9
 paginas:
+  regras:
+    conteudo:
+      conteudo: Regras de preservação do pico
   explorar:
     subpaginas:
     - uid: btnComoChegar01
@@ -219,6 +222,7 @@ def test_constroi_pacote_warm_start_com_foco_por_setor_via_texto_e_sem_foco(
         assert "secGargantaUid1" in pacote_setor.indice_estrutural
         assert "0u3XfCe434ygyF" in pacote_setor.indice_estrutural
         assert "btnComoChegar01" in pacote_setor.indice_estrutural
+        assert "SecaoPaginas[regras.conteudo]" in pacote_setor.indice_estrutural
         assert pacote_setor.uid_foco == "dwuQyJozrODbgq"
         assert "HnWMGgZrbhzWVB" in pacote_setor.subarvore_foco_json
 

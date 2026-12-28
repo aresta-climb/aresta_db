@@ -180,7 +180,7 @@ def test_deve_emitir_recarregamento_ao_salvar_sucesso_com_servidor_celular_ativo
     notificacoes: list[str] = []
     janela.exibir_notificacao = notificacoes.append
 
-    janela._on_salvar_sucesso(Path("fake_caminho"), [], False, 0)
+    janela.tratar_salvar_sucesso(Path("fake_caminho"), [], False, 0)
     assert notificacoes == ["Croqui salvo e compilado com sucesso!"]
     assert servidor_fake.recarregamentos == ["br_mg_igarape_pedra_grande"]
 
@@ -195,7 +195,7 @@ def test_deve_exibir_notificacao_e_emitir_recarregamento_mesmo_com_avisos_de_com
     notificacoes: list[str] = []
     janela.exibir_notificacao = notificacoes.append
 
-    janela._on_salvar_sucesso(Path("fake_caminho"), ["Aviso: campo opcional vazio"], False, 0)
+    janela.tratar_salvar_sucesso(Path("fake_caminho"), ["Aviso: campo opcional vazio"], False, 0)
     assert len(notificacoes) == 1
     assert "avisos" in notificacoes[0].lower() or "sucesso" in notificacoes[0].lower()
     assert servidor_fake.recarregamentos == ["br_mg_igarape_pedra_grande"]
@@ -222,7 +222,7 @@ def test_deve_salvar_croqui_antes_de_conectar_celular_quando_houver_modificacoes
     janela.salvar_croqui = lambda callback_sucesso=None: chamadas_salvar.append(callback_sucesso)
 
     janela.acao_celular.trigger()
-    assert chamadas_salvar == [janela._abrir_dialogo_conexao_celular]
+    assert chamadas_salvar == [janela.abrir_dialogo_conexao_celular]
     assert DialogoFake.Instancias == []
 
 
@@ -237,7 +237,7 @@ def test_deve_salvar_croqui_antes_de_conectar_celular_quando_catalogo_db_ausente
     janela.salvar_croqui = lambda callback_sucesso=None: chamadas_salvar.append(callback_sucesso)
 
     janela.acao_celular.trigger()
-    assert chamadas_salvar == [janela._abrir_dialogo_conexao_celular]
+    assert chamadas_salvar == [janela.abrir_dialogo_conexao_celular]
     assert DialogoFake.Instancias == []
 
 

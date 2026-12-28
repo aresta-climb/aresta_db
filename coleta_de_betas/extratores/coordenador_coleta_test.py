@@ -48,7 +48,7 @@ def test_coordenador_executa_pools_youtube_ddgs_e_embeds_em_paralelo_e_deduplica
     lock = threading.Lock()
 
     class _HttpYtConcorrente:
-        def get(self, url: str, **_kw: object) -> RespostaHttpFake:  # pragma: no cover
+        def get(self, url: str, **_kw: object) -> RespostaHttpFake:
             raise NotImplementedError(url)
 
         def post(self, url: str, json: dict | None = None, **_kw: object) -> RespostaHttpFake:
@@ -105,7 +105,7 @@ def test_coordenador_executa_pools_youtube_ddgs_e_embeds_em_paralelo_e_deduplica
                 texto='<iframe src="https://www.youtube.com/embed/EmbGemea99"></iframe>',
             )
 
-        def post(self, url: str, **_kw: object) -> RespostaHttpFake:  # pragma: no cover
+        def post(self, url: str, **_kw: object) -> RespostaHttpFake:
             raise NotImplementedError(url)
 
     ext_yt = ExtratorYouTube(cliente_http=_HttpYtConcorrente(), intervalo_minimo_s=0.0)

@@ -693,7 +693,7 @@ def test_failover_automatico_porta_primaria_multiplas_janelas_e_poda_morte_abrup
             assert resp_unico.json()["result"]["structuredContent"] == {"janela": janela_esperada}
 
             # E se o proxy receber falha de conexão direta para uma porta inacessível, retorna erro estruturado sem IndexError
-            erro_proxy = eleito._encaminhar_via_proxy(
+            erro_proxy = eleito.encaminhar_via_proxy(
                 f"http://127.0.0.1:{porta_morta}/mcp",
                 {"jsonrpc": "2.0", "id": 14, "method": "ping"},
                 porta_destino=porta_morta,

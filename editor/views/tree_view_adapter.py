@@ -58,7 +58,7 @@ class ProtobufNode:
                 return 0
         return 0
 
-    def _resolve_transparency(self, msg: Any) -> Any:
+    def resolver_transparencia(self, msg: Any) -> Any:
         """
         Retorna a mensagem interna/campo se msg for uma mensagem formatada como ONEOF ou ONEOF_CONTEUDO.
         """
@@ -74,7 +74,7 @@ class ProtobufNode:
                     if active_field:
                         val = getattr(msg, active_field)
                         if val is not None and hasattr(val, "DESCRIPTOR"):
-                            return self._resolve_transparency(val)
+                            return self.resolver_transparencia(val)
             elif formato == croqui_pb2.MensagemFormatoUi.ONEOF_CONTEUDO:
                 # ONEOF_CONTEUDO sempre usa o campo 'conteudo' em memoria.
                 conteudo_field = msg.DESCRIPTOR.fields_by_name.get("conteudo")
@@ -82,9 +82,11 @@ class ProtobufNode:
                     if msg.HasField("conteudo"):
                         val = msg.conteudo
                         if val is not None and hasattr(val, "DESCRIPTOR"):
-                            return self._resolve_transparency(val)
+                            return self.resolver_transparencia(val)
                 # conteudo e string ou nao esta set: retorna o wrapper (ex: ArquivoMarkdown)
         return msg
+
+    _resolve_transparency = resolver_transparencia
 
     def _is_descriptor_eligible(self, descriptor: Any | None) -> bool:
         if descriptor is None or descriptor.name == "ArquivoMarkdown":
@@ -722,13 +724,15 @@ class ProtobufTreeViewAdapter(QAbstractItemModel):
             return parent_node.message, exp_node.descriptor
         return None, None
 
-    def _on_campo_alterado(self, msg_id: Any, campo: str, novo_valor: Any) -> None:
+    def notificar_campo_alterado(self, msg_id: Any, campo: str, novo_valor: Any) -> None:
         # Atualiza o nó se o campo modificado for relevante para o rótulo
         idx = self.find_index_for_message_id(msg_id, apenas_populados=True)
         if idx.isValid():
             self.dataChanged.emit(idx, idx)
 
-    def _on_repeated_item_alterado(
+    _on_campo_alterado = notificar_campo_alterado
+
+    def notificar_item_repeated_alterado(
         self, msg_id: Any, campo: str, index: int, novo_valor: Any
     ) -> None:
         exp_idx = self.find_expando_index(msg_id, campo, apenas_populados=True)
@@ -737,7 +741,9 @@ class ProtobufTreeViewAdapter(QAbstractItemModel):
             if item_idx.isValid():
                 self.dataChanged.emit(item_idx, item_idx)
 
-    def _on_item_adicionado(self, msg_id: Any, campo: str, idx: int) -> None:
+    _on_repeated_item_alterado = notificar_item_repeated_alterado
+
+    def notificar_item_adicionado(self, msg_id: Any, campo: str, idx: int) -> None:
         exp_idx = self.find_expando_index(msg_id, campo, apenas_populados=True)
         if not exp_idx.isValid():
             parent_idx = self.find_index_for_message_id(msg_id, apenas_populados=True)
@@ -787,7 +793,9 @@ class ProtobufTreeViewAdapter(QAbstractItemModel):
                 last_changed = self.index(row_count - 2, 0, exp_idx)
                 self.dataChanged.emit(first_changed, last_changed)
 
-    def _on_item_removido(self, msg_id: Any, campo: str, idx: int) -> None:
+    _on_item_adicionado = notificar_item_adicionado
+
+    def notificar_item_removido(self, msg_id: Any, campo: str, idx: int) -> None:
         exp_idx = self.find_expando_index(msg_id, campo, apenas_populados=True)
         if not exp_idx.isValid():
             parent_idx = self.find_index_for_message_id(msg_id, apenas_populados=True)
@@ -824,7 +832,11 @@ class ProtobufTreeViewAdapter(QAbstractItemModel):
                 last_changed = self.index(row_count - 1, 0, exp_idx)
                 self.dataChanged.emit(first_changed, last_changed)
 
-    def _on_item_movido(self, msg_id: Any, campo: str, index_from: int, index_to: int) -> None:
+    _on_item_removido = notificar_item_removido
+
+    def notificar_item_movido(
+        self, msg_id: Any, campo: str, index_from: int, index_to: int
+    ) -> None:
         exp_idx = self.find_expando_index(msg_id, campo, apenas_populados=True)
         if not exp_idx.isValid():
             return
@@ -855,15 +867,17 @@ class ProtobufTreeViewAdapter(QAbstractItemModel):
                 c.index_in_repeated = i
                 c.name = f"[{i}]"
                 if repeated_field is not None and 0 <= i < len(repeated_field):
-                    nova_msg = exp_node._resolve_transparency(repeated_field[i])
-                    self._sincronizar_mensagem_recursiva(c, nova_msg)
+                    nova_msg = exp_node.resolver_transparencia(repeated_field[i])
+                    self.sincronizar_mensagem_recursiva(c, nova_msg)
 
         # Notifica mudanca visual
         first_changed = self.index(min_idx, 0, exp_idx)
         last_changed = self.index(max_idx, 0, exp_idx)
         self.dataChanged.emit(first_changed, last_changed)
 
-    def _sincronizar_mensagem_recursiva(self, node: ProtobufNode, nova_msg: Any) -> None:
+    _on_item_movido = notificar_item_movido
+
+    def sincronizar_mensagem_recursiva(self, node: ProtobufNode, nova_msg: Any) -> None:
         """Atualiza a referência de mensagem em 'node' e propaga recursivamente
 
         para seus filhos já populados no ProtobufTreeViewAdapter.
@@ -885,8 +899,8 @@ class ProtobufTreeViewAdapter(QAbstractItemModel):
                         and 0 <= sub_child.index_in_repeated < len(sub_repeated)
                     ):
                         item_raw = sub_repeated[sub_child.index_in_repeated]
-                        sub_nova_msg = node._resolve_transparency(item_raw)
-                        self._sincronizar_mensagem_recursiva(sub_child, sub_nova_msg)
+                        sub_nova_msg = node.resolver_transparencia(item_raw)
+                        self.sincronizar_mensagem_recursiva(sub_child, sub_nova_msg)
             return
 
         for child in node.children:
@@ -903,10 +917,10 @@ class ProtobufTreeViewAdapter(QAbstractItemModel):
                             and 0 <= sub_child.index_in_repeated < len(sub_repeated)
                         ):
                             item_raw = sub_repeated[sub_child.index_in_repeated]
-                            sub_nova_msg = child._resolve_transparency(item_raw)
-                            self._sincronizar_mensagem_recursiva(sub_child, sub_nova_msg)
+                            sub_nova_msg = child.resolver_transparencia(item_raw)
+                            self.sincronizar_mensagem_recursiva(sub_child, sub_nova_msg)
             else:
                 if child.descriptor and hasattr(nova_msg, child.descriptor.name):
                     sub_raw = getattr(nova_msg, child.descriptor.name)
-                    sub_nova_msg = child._resolve_transparency(sub_raw)
-                    self._sincronizar_mensagem_recursiva(child, sub_nova_msg)
+                    sub_nova_msg = child.resolver_transparencia(sub_raw)
+                    self.sincronizar_mensagem_recursiva(child, sub_nova_msg)

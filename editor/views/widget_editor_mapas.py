@@ -118,8 +118,8 @@ def registrar_movimento_final(item: Any, estado_inicial: dict[str, Any] | None) 
                     idx_poi != -1
                     and getattr(widget_editor, "msg_mapa_proxy", None)
                     and (
-                        not hasattr(widget_editor, "_mapa_ativo_valido")
-                        or widget_editor._mapa_ativo_valido()
+                        not hasattr(widget_editor, "mapa_ativo_valido")
+                        or widget_editor.mapa_ativo_valido()
                     )
                 ):
                     try:
@@ -2879,7 +2879,7 @@ class CenaDesenho(QGraphicsScene):
             super().contextMenuEvent(evento)
             return
 
-        if not self.widget_editor or not self.widget_editor._mapa_ativo_valido():
+        if not self.widget_editor or not self.widget_editor.mapa_ativo_valido():
             return
 
         menu = QMenu()
@@ -3395,7 +3395,7 @@ class WidgetEditorMapas(QWidget):
             cast(Any, model).repeated_removido.connect(self._on_repeated_removido)
         self._model_repeated_conectado = model
 
-    def _mapa_ativo_valido(self) -> bool:
+    def mapa_ativo_valido(self) -> bool:
         """Verifica se o mapa atual selecionado existe e pertence à árvore ativa do CroquiModel."""
         model = self.croqui_model or (
             getattr(self.mapas_controller, "model", None) if self.mapas_controller else None
@@ -3407,7 +3407,7 @@ class WidgetEditorMapas(QWidget):
         try:
             croqui_root = model.obter_croqui_readonly()
         except Exception as exc:
-            logger.warning("Falha ao consultar croqui readonly em _mapa_ativo_valido: %s", exc)
+            logger.warning("Falha ao consultar croqui readonly em mapa_ativo_valido: %s", exc)
             return True
         from editor.models.readonly_proxy import ReadOnlyProxy
 
@@ -3429,7 +3429,7 @@ class WidgetEditorMapas(QWidget):
         caminho = resolver_caminho_mensagem(croqui_real, self.msg_mapa_proxy)
         return bool(caminho)
 
-    def _item_grafico_valido(self, item: Any, cena_esperada: Any | None = None) -> bool:
+    def item_grafico_valido(self, item: Any, cena_esperada: Any | None = None) -> bool:
         """Verifica se um QGraphicsItem possui ponteiro C++ válido e pertence à cena esperada."""
         if item is None:
             return False
@@ -3446,7 +3446,7 @@ class WidgetEditorMapas(QWidget):
             logger.warning("Falha ao validar item gráfico na cena do mapa: %s", exc)
             return False
 
-    def _remover_item_seguro(self, item: Any, cena: Any | None = None) -> None:
+    def remover_item_seguro(self, item: Any, cena: Any | None = None) -> None:
         """Remove um QGraphicsItem da cena com segurança, garantindo que seu objeto C++ subjacente não foi deletado."""
         if item is None:
             return
@@ -3478,10 +3478,10 @@ class WidgetEditorMapas(QWidget):
         if getattr(self, "modo_linkagem", False):
             self.parar_modo_linkagem()
         if hasattr(self, "item_hover_camera_overlay") and self.item_hover_camera_overlay:
-            self._remover_item_seguro(self.item_hover_camera_overlay)
+            self.remover_item_seguro(self.item_hover_camera_overlay)
             self.item_hover_camera_overlay = None
         if hasattr(self, "item_camera_overlay") and self.item_camera_overlay:
-            self._remover_item_seguro(self.item_camera_overlay)
+            self.remover_item_seguro(self.item_camera_overlay)
             self.item_camera_overlay = None
 
     def descarregar_mapa(self) -> None:
@@ -3576,7 +3576,7 @@ class WidgetEditorMapas(QWidget):
 
     def _ressincronizar_mapa_ativo_se_alterado(self) -> None:
         """Re-renderiza automaticamente o mapa ativo caso caminho ou dimensões tenham mudado."""
-        if self.msg_mapa_proxy is None or not self._mapa_ativo_valido():
+        if self.msg_mapa_proxy is None or not self.mapa_ativo_valido():
             return
         caminho_atual = str(getattr(self.msg_mapa_proxy, "caminho_imagem_mapa", "") or "").replace(
             "\\", "/"
@@ -3593,7 +3593,7 @@ class WidgetEditorMapas(QWidget):
     def _on_croqui_salvo(self) -> None:
         """Ressincroniza lista e cena do mapa ativo após salvamento (UI ou MCP)."""
         self._atualizar_lista_mapas()
-        if self.msg_mapa_proxy is not None and self._mapa_ativo_valido():
+        if self.msg_mapa_proxy is not None and self.mapa_ativo_valido():
             self.carregar_mapa(self.msg_mapa_proxy, reset_zoom=False)
 
     def _atualizar_lista_mapas(self, *args: Any) -> None:
@@ -3723,7 +3723,7 @@ class WidgetEditorMapas(QWidget):
         # Se havia mapa ativo mas ele não é mais válido na árvore ativa, descarrega;
         # caso contrário, re-renderiza automaticamente se imagem ou dimensões mudaram.
         if self.msg_mapa_proxy is not None:
-            if not self._mapa_ativo_valido():
+            if not self.mapa_ativo_valido():
                 self.descarregar_mapa()
             else:
                 self._ressincronizar_mapa_ativo_se_alterado()
@@ -4167,7 +4167,7 @@ class WidgetEditorMapas(QWidget):
 
     def substituir_imagem_mapa(self) -> None:
         """Abre o wizard unificado para substituir a imagem de fundo do mapa atual com pré-processamento WebP."""
-        if not self._mapa_ativo_valido():
+        if not self.mapa_ativo_valido():
             return
         caminho_rel = getattr(self.msg_mapa_proxy, "caminho_imagem_mapa", "")
         if not caminho_rel:
@@ -4311,7 +4311,7 @@ class WidgetEditorMapas(QWidget):
                     self.destacar_pois_temporariamente(self.referencia_selecionada)
 
     def adicionar_poi(self, tipo: str, pos_cena: QPointF | None = None) -> None:
-        if not self.dados_atuais or not self.mapas_controller or not self._mapa_ativo_valido():
+        if not self.dados_atuais or not self.mapas_controller or not self.mapa_ativo_valido():
             return
 
         if tipo == "poligono":
@@ -4389,7 +4389,7 @@ class WidgetEditorMapas(QWidget):
                 self.mapas_controller.finalizar_grupo_undo()
 
     def adicionar_ponto_opaco_em(self, pos_cena: QPointF) -> None:
-        if not self.dados_atuais or not self.mapas_controller or not self._mapa_ativo_valido():
+        if not self.dados_atuais or not self.mapas_controller or not self.mapa_ativo_valido():
             return
         from aresta_api.proto.generated import croqui_pb2
         from scripts.gerenciar_uids_lib import gerar_uid
@@ -4414,7 +4414,7 @@ class WidgetEditorMapas(QWidget):
             self.mapas_controller.finalizar_grupo_undo()
 
     def duplicar_item_poi(self, item: Any) -> None:
-        if not self.mapas_controller or not self._mapa_ativo_valido():
+        if not self.mapas_controller or not self.mapa_ativo_valido():
             return
         from google.protobuf.json_format import ParseDict
 
@@ -4456,7 +4456,7 @@ class WidgetEditorMapas(QWidget):
             self.mapas_controller.finalizar_grupo_undo()
 
     def deletar_item_poi(self, item: Any) -> None:
-        if not self.mapas_controller or not self._mapa_ativo_valido():
+        if not self.mapas_controller or not self.mapa_ativo_valido():
             return
 
         idx_poi = -1
@@ -4469,7 +4469,7 @@ class WidgetEditorMapas(QWidget):
             self.mapas_controller.deletar_poi(self.msg_mapa_proxy, idx_poi)
 
     def converter_item_para_circulo(self, item: Any) -> None:
-        if not self.mapas_controller or not self._mapa_ativo_valido():
+        if not self.mapas_controller or not self.mapa_ativo_valido():
             return
         idx_poi = -1
         for idx, gui_item in self.itens_poi.items():
@@ -4480,7 +4480,7 @@ class WidgetEditorMapas(QWidget):
             self.mapas_controller.converter_boxes_para_circulos(self.msg_mapa_proxy, [idx_poi])
 
     def converter_item_para_retangulo(self, item: Any) -> None:
-        if not self.mapas_controller or not self._mapa_ativo_valido():
+        if not self.mapas_controller or not self.mapa_ativo_valido():
             return
         idx_poi = -1
         for idx, gui_item in self.itens_poi.items():
@@ -4496,7 +4496,7 @@ class WidgetEditorMapas(QWidget):
             self.alterado.emit(True)
 
     def iniciar_modo_desenho(self, dados: Any) -> None:
-        if not self._mapa_ativo_valido():
+        if not self.mapa_ativo_valido():
             return
         self.cancelar_modos_interativos()
         self.modo_desenho = True
@@ -4575,7 +4575,7 @@ class WidgetEditorMapas(QWidget):
             self.pontos_desenho.pop()
             if self.alcas_desenho_temp:
                 alca = self.alcas_desenho_temp.pop()
-                self._remover_item_seguro(alca)
+                self.remover_item_seguro(alca)
             if not self.pontos_desenho:
                 self.cancelar_modo_desenho()
             else:
@@ -4591,7 +4591,7 @@ class WidgetEditorMapas(QWidget):
                         self.item_desenho_temp.setPath(path)
 
     def finalizar_modo_desenho(self) -> None:
-        if not self._mapa_ativo_valido():
+        if not self.mapa_ativo_valido():
             self.cancelar_modo_desenho()
             return
         if len(self.pontos_desenho) < 3:
@@ -4656,10 +4656,10 @@ class WidgetEditorMapas(QWidget):
         # self.visualizador.setDragMode(QGraphicsView.DragMode.ScrollHandDrag) # Substituído por controle customizado
         self.visualizador.unsetCursor()
         if self.item_desenho_temp:
-            self._remover_item_seguro(self.item_desenho_temp)
+            self.remover_item_seguro(self.item_desenho_temp)
             self.item_desenho_temp = None
         for alca in self.alcas_desenho_temp:
-            self._remover_item_seguro(alca)
+            self.remover_item_seguro(alca)
         self.alcas_desenho_temp = []
         self.pontos_desenho = []
 
@@ -4667,9 +4667,9 @@ class WidgetEditorMapas(QWidget):
         self, checked: bool = False, ponto_inicial: QPointF | None = None
     ) -> None:
         """Abre o diálogo de busca/criação de rota e inicia o traçado interativo no mapa."""
-        if not self._mapa_ativo_valido():
+        if not self.mapa_ativo_valido():
             return
-        setor = self._obter_setor_atual()
+        setor = self.obter_setor_atual()
         model = self.croqui_model or (
             getattr(self.mapas_controller, "model", None) if self.mapas_controller else None
         )
@@ -4686,7 +4686,7 @@ class WidgetEditorMapas(QWidget):
                 else:
                     self.iniciar_modo_nova_rota(dados)
 
-    def _obter_setor_atual(self) -> Any | None:
+    def obter_setor_atual(self) -> Any | None:
         """Retorna o setor pai (conteúdo com escaladas e mapas) do mapa atualmente selecionado."""
         model = self.croqui_model or (
             getattr(self.mapas_controller, "model", None) if self.mapas_controller else None
@@ -4768,7 +4768,7 @@ class WidgetEditorMapas(QWidget):
         ponto_inicial: QPointF | None = None,
     ) -> None:
         """Inicia o modo interativo de desenho do traçado para a rota informada ou linha avulsa."""
-        if not self._mapa_ativo_valido():
+        if not self.mapa_ativo_valido():
             return
         self.cancelar_modos_interativos()
         if dados_mapa is not None:
@@ -4947,7 +4947,7 @@ class WidgetEditorMapas(QWidget):
             return
 
         cena = self.dados_atuais["cena"]
-        if not self._item_grafico_valido(self.item_ghost_preview_temp, cena_esperada=cena):
+        if not self.item_grafico_valido(self.item_ghost_preview_temp, cena_esperada=cena):
             self.item_ghost_preview_temp = QGraphicsPathItem()
             pen_ghost = QPen(
                 QColor(0, 230, 118, 190),
@@ -4978,7 +4978,7 @@ class WidgetEditorMapas(QWidget):
     def limpar_ghost_preview_confluencia(self) -> None:
         """Remove com segurança o item temporário de Ghost Preview da cena."""
         if self.item_ghost_preview_temp is not None:
-            self._remover_item_seguro(self.item_ghost_preview_temp)
+            self.remover_item_seguro(self.item_ghost_preview_temp)
             self.item_ghost_preview_temp = None
 
     def _fechar_popover_confluencia(self) -> None:
@@ -5005,7 +5005,7 @@ class WidgetEditorMapas(QWidget):
         self._fechar_popover_confluencia()
         if self.mapas_controller and self.dados_nova_rota_atual:
             pts = [(float(p.x()), float(p.y())) for p in self.pontos_nova_rota]
-            setor = self._obter_setor_atual()
+            setor = self.obter_setor_atual()
             self.mapas_controller.confluir_rota_em_tracado(
                 msg_mapa_proxy=self.msg_mapa_proxy,
                 msg_setor_proxy=setor,
@@ -5092,7 +5092,7 @@ class WidgetEditorMapas(QWidget):
             )
 
             if not ja_estava_na_linha_alvo:
-                setor = self._obter_setor_atual()
+                setor = self.obter_setor_atual()
                 nomes_por_uid: dict[str, str] = {}
                 if setor is not None and hasattr(setor, "escaladas"):
                     for esc in setor.escaladas:
@@ -5169,7 +5169,7 @@ class WidgetEditorMapas(QWidget):
             self.pontos_nova_rota.pop()
             if self.alcas_desenho_nova_rota_temp:
                 alca_temp = self.alcas_desenho_nova_rota_temp.pop()
-                self._remover_item_seguro(alca_temp)
+                self.remover_item_seguro(alca_temp)
             if not self.pontos_nova_rota:
                 self.cancelar_modo_nova_rota()
             else:
@@ -5187,7 +5187,7 @@ class WidgetEditorMapas(QWidget):
 
     def finalizar_modo_nova_rota(self) -> None:
         """Conclui o traçado da nova rota ou linha avulsa e aciona o controller."""
-        if not self._mapa_ativo_valido() or len(self.pontos_nova_rota) < 2:
+        if not self.mapa_ativo_valido() or len(self.pontos_nova_rota) < 2:
             self.cancelar_modo_nova_rota()
             return
 
@@ -5211,7 +5211,7 @@ class WidgetEditorMapas(QWidget):
 
         if self.mapas_controller and self.dados_nova_rota_atual:
             pts = [(float(p.x()), float(p.y())) for p in pts_limpos]
-            setor = self._obter_setor_atual()
+            setor = self.obter_setor_atual()
             if not self.dados_nova_rota_atual.get("sem_ligacao", False):
                 self.mapas_controller.adicionar_rota_com_tracado(
                     msg_mapa_proxy=self.msg_mapa_proxy,
@@ -5236,9 +5236,9 @@ class WidgetEditorMapas(QWidget):
 
     def separar_traco_no(self, id_linha: str, indice_no: int) -> None:
         """Divide uma linha existente em duas sublinhas no nó indicado."""
-        if not self._mapa_ativo_valido() or not self.mapas_controller:
+        if not self.mapa_ativo_valido() or not self.mapas_controller:
             return
-        setor = self._obter_setor_atual()
+        setor = self.obter_setor_atual()
         self.mapas_controller.separar_linha_em_no(
             msg_mapa_proxy=self.msg_mapa_proxy,
             msg_setor_proxy=setor,
@@ -5255,13 +5255,13 @@ class WidgetEditorMapas(QWidget):
         self.label_modo.setVisible(False)
         self.visualizador.unsetCursor()
         if self.item_desenho_nova_rota_temp:
-            self._remover_item_seguro(self.item_desenho_nova_rota_temp)
+            self.remover_item_seguro(self.item_desenho_nova_rota_temp)
             self.item_desenho_nova_rota_temp = None
         if self.item_mira_snap:
-            self._remover_item_seguro(self.item_mira_snap)
+            self.remover_item_seguro(self.item_mira_snap)
             self.item_mira_snap = None
         for alca in self.alcas_desenho_nova_rota_temp:
-            self._remover_item_seguro(alca)
+            self.remover_item_seguro(alca)
         self.alcas_desenho_nova_rota_temp = []
         self.pontos_nova_rota = []
 
@@ -5320,7 +5320,7 @@ class WidgetEditorMapas(QWidget):
             self.mapas_controller.finalizar_grupo_undo()
 
     def alternar_modo_conversao(self) -> None:
-        if not self._mapa_ativo_valido():
+        if not self.mapa_ativo_valido():
             return
         if self.modo_desenho:
             return
@@ -5339,7 +5339,7 @@ class WidgetEditorMapas(QWidget):
             self.iniciar_modo_conversao()
 
     def iniciar_modo_conversao(self) -> None:
-        if not self._mapa_ativo_valido():
+        if not self.mapa_ativo_valido():
             return
         self.cancelar_modos_interativos()
         self.modo_conversao = True
@@ -5356,17 +5356,17 @@ class WidgetEditorMapas(QWidget):
         self.visualizador.unsetCursor()
         self.origem_selecao = None
         if hasattr(self, "item_selecao_conversao") and self.item_selecao_conversao:
-            self._remover_item_seguro(self.item_selecao_conversao)
+            self.remover_item_seguro(self.item_selecao_conversao)
             self.item_selecao_conversao = None
         if self.dados_atuais and "cena" in self.dados_atuais:
             cena = self.dados_atuais["cena"]
             if hasattr(cena, "item_selecao") and cena.item_selecao:
-                self._remover_item_seguro(cena.item_selecao, cena)
+                self.remover_item_seguro(cena.item_selecao, cena)
                 cena.item_selecao = None
                 cena.selection_item = None
 
     def finalizar_area_conversao(self, rect: QRectF) -> None:
-        if not self.dados_atuais or not self.mapas_controller or not self._mapa_ativo_valido():
+        if not self.dados_atuais or not self.mapas_controller or not self.mapa_ativo_valido():
             return
         a_converter = []
         for idx_poi, gui_item in list(self.itens_poi.items()):
@@ -5379,7 +5379,7 @@ class WidgetEditorMapas(QWidget):
 
     # Bulk Sliders logic
     def ao_pressionar_slider_bulk(self, tipo: str) -> None:
-        if not self.dados_atuais or not self._mapa_ativo_valido():
+        if not self.dados_atuais or not self.mapa_ativo_valido():
             return
         self.bulk_base_dims = {}
         from copy import deepcopy
@@ -5497,7 +5497,7 @@ class WidgetEditorMapas(QWidget):
                     gui_item.update()
 
     def ao_soltar_slider_bulk(self, tipo: str) -> None:
-        if not self._mapa_ativo_valido():
+        if not self.mapa_ativo_valido():
             self.bulk_base_dims = {}
             return
         if self.bulk_base_dims and self.mapas_controller:
@@ -5623,7 +5623,7 @@ class WidgetEditorMapas(QWidget):
     def _on_repeated_removido(self, msg: Any, campo_nome: str, index: int) -> None:
         if campo_nome == "mapas":
             self._atualizar_lista_mapas()
-            if not self._mapa_ativo_valido():
+            if not self.mapa_ativo_valido():
                 self.descarregar_mapa()
             return
         if self.msg_mapa_proxy == msg and campo_nome == "referencias":
@@ -5682,7 +5682,7 @@ class WidgetEditorMapas(QWidget):
             and referencia.HasField("ajuste_de_camera")
             and referencia.ajuste_de_camera.zoom > 0
         ):
-            if not self._item_grafico_valido(
+            if not self.item_grafico_valido(
                 getattr(self, "item_hover_camera_overlay", None), cena_atual
             ):
                 self.item_hover_camera_overlay = ItemCameraOverlay()
@@ -5723,7 +5723,7 @@ class WidgetEditorMapas(QWidget):
                 self.item_hover_camera_overlay.setPos(x, y)
         else:
             if hasattr(self, "item_hover_camera_overlay") and self.item_hover_camera_overlay:
-                if self._item_grafico_valido(self.item_hover_camera_overlay):
+                if self.item_grafico_valido(self.item_hover_camera_overlay):
                     self.item_hover_camera_overlay.setVisible(False)
                 else:
                     self.item_hover_camera_overlay = None
@@ -5757,7 +5757,7 @@ class WidgetEditorMapas(QWidget):
                     gui_item.setPen(QPen(QColor(0, 255, 0), 2))
 
         if hasattr(self, "item_hover_camera_overlay") and self.item_hover_camera_overlay:
-            self._remover_item_seguro(self.item_hover_camera_overlay)
+            self.remover_item_seguro(self.item_hover_camera_overlay)
             self.item_hover_camera_overlay = None
 
         if not force:
@@ -5775,7 +5775,7 @@ class WidgetEditorMapas(QWidget):
         self.destacar_pois_temporariamente(self.referencia_linkagem_ativa)
 
     def iniciar_modo_camera(self, index: int, referencia: Any) -> None:
-        if not self._mapa_ativo_valido():
+        if not self.mapa_ativo_valido():
             return
         self.referencia_camera_ativa = referencia
         self.camera_ref_idx = index
@@ -5790,7 +5790,7 @@ class WidgetEditorMapas(QWidget):
         self.label_modo.setVisible(True)
 
         cena_atual = self.visualizador.scene()
-        if not self._item_grafico_valido(getattr(self, "item_camera_overlay", None), cena_atual):
+        if not self.item_grafico_valido(getattr(self, "item_camera_overlay", None), cena_atual):
             self.item_camera_overlay = ItemCameraOverlay()
             if cena_atual:
                 cena_atual.addItem(self.item_camera_overlay)
@@ -5840,13 +5840,13 @@ class WidgetEditorMapas(QWidget):
         self.referencia_camera_ativa = None
         self.modo_camera = False
         if hasattr(self, "item_camera_overlay") and self.item_camera_overlay:
-            self._remover_item_seguro(self.item_camera_overlay)
+            self.remover_item_seguro(self.item_camera_overlay)
             self.item_camera_overlay = None
         self.remover_destaque_pois()
         self.label_modo.setVisible(False)
 
     def salvar_ajuste_camera(self) -> None:
-        if not self._mapa_ativo_valido():
+        if not self.mapa_ativo_valido():
             return
         if not hasattr(self, "referencia_camera_ativa") or not self.referencia_camera_ativa:
             return
@@ -5862,7 +5862,7 @@ class WidgetEditorMapas(QWidget):
             return
 
         if (
-            not self._item_grafico_valido(getattr(self, "item_camera_overlay", None))
+            not self.item_grafico_valido(getattr(self, "item_camera_overlay", None))
             or not self.item_camera_overlay
         ):
             return
@@ -5902,7 +5902,7 @@ class WidgetEditorMapas(QWidget):
         self.parar_modo_camera()
 
     def remover_ajuste_camera(self, idx: int) -> None:
-        if not self._mapa_ativo_valido():
+        if not self.mapa_ativo_valido():
             return
         if idx < 0 or idx >= len(cast(Any, self.msg_mapa_proxy).referencias):
             return
@@ -5919,7 +5919,7 @@ class WidgetEditorMapas(QWidget):
         self.parar_modo_camera()
 
     def iniciar_modo_linkagem(self, idx_ref: int, ref: Any) -> None:
-        if not self._mapa_ativo_valido():
+        if not self.mapa_ativo_valido():
             return
         from PySide6.QtCore import Qt
 
@@ -5967,7 +5967,7 @@ class WidgetEditorMapas(QWidget):
                     alca.setFlag(QGraphicsItem.GraphicsItemFlag.ItemIsMovable, True)
 
     def tratar_clique_poi_linkagem(self, poi_id: str) -> bool:
-        if not self._mapa_ativo_valido():
+        if not self.mapa_ativo_valido():
             return False
         if not hasattr(self, "modo_linkagem") or not self.modo_linkagem:
             return False
@@ -5993,7 +5993,7 @@ class WidgetEditorMapas(QWidget):
 
     def tratar_clique_poi(self, poi_id: str) -> bool:
         """Trata o clique sobre um POI no mapa, gerenciando modo de linkagem ou acionando a seleção bidirecional."""
-        if not self._mapa_ativo_valido():
+        if not self.mapa_ativo_valido():
             return False
         if getattr(self, "modo_linkagem", False):
             return self.tratar_clique_poi_linkagem(poi_id)

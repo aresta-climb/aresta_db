@@ -133,6 +133,59 @@ class TestExportarParaAnchorLedge(unittest.TestCase):
             self.assertEqual(linhas[0]["stars"], "3")
             self.assertEqual(linhas[0]["sectorId"], "Setor Principal")
 
+    def test_processar_croqui_inexistente_grupos_mapas_setor_e_escalada_vazia(self) -> None:
+        """Cobre croqui ausente, grupos com setores (com e sem conteúdo), mapas de setor e escalada sem tipo."""
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            base = Path(tmp_dir)
+
+            # Croqui inexistente retorna sem criar CSV
+            csv_inexistente = base / "inexistente.csv"
+            exportar_para_anchor_ledge.processar_croqui(
+                "nao_existe", database_dir=str(base), output_path=csv_inexistente
+            )
+            self.assertFalse(csv_inexistente.exists())
+
+            pasta_croqui = base / "br_mg_grupos"
+            pasta_croqui.mkdir(parents=True)
+            croqui = croqui_pb2.Croqui(id="br_mg_grupos", nome="Pico Grupos")
+
+            # Entrada sem setor nem grupo preenchido
+            croqui.setores_ou_grupos.add()
+
+            # Grupo com 1 setor sem conteúdo e 1 setor completo com mapa, referência e escalada vazia + boulder
+            sg_grp = croqui.setores_ou_grupos.add()
+            grupo = sg_grp.grupo.conteudo
+            grupo.nome = "Grupo Norte"
+            setor_sem_conteudo = grupo.setores.add()
+            setor_sem_conteudo.caminho = "vazio.md"
+
+            setor_ok = grupo.setores.add().conteudo
+            setor_ok.nome = "Setor Norte"
+            mapa_setor = setor_ok.mapas.add(caminho_imagem_mapa="imagens/m1.webp")
+            ref_vazia = mapa_setor.referencias.add(alvo_uid="uid_sem_pontos")
+            _ = ref_vazia
+            ref_valida = mapa_setor.referencias.add(alvo_uid="uid_via_g")
+            ref_valida.pontos_uids.append("poi_setor_1")
+
+            setor_ok.escaladas.add(uid="uid_sem_tipo")
+            esc_g = setor_ok.escaladas.add(uid="uid_via_g")
+            esc_g.via_movel.nome = "Fenda Norte"
+            esc_g.via_movel.dificuldade = croqui_pb2.GrauVia.BR_5SUP
+
+            (pasta_croqui / "compilado.binarypb").write_bytes(croqui.SerializeToString())
+            csv_saida = base / "grupos.csv"
+            exportar_para_anchor_ledge.processar_croqui(
+                "br_mg_grupos", database_dir=str(base), output_path=csv_saida
+            )
+
+            with open(csv_saida, encoding="utf-8", newline="") as f:
+                linhas = list(csv.DictReader(f))
+            self.assertEqual(len(linhas), 1)
+            self.assertEqual(linhas[0]["id"], "poi_setor_1")
+            self.assertEqual(linhas[0]["name"], "Fenda Norte")
+            self.assertEqual(linhas[0]["boltMaterial"], "TRAD")
+            self.assertEqual(linhas[0]["sectorId"], "Setor Norte")
+
 
 if __name__ == "__main__":
     unittest.main()

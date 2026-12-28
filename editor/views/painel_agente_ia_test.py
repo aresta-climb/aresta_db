@@ -943,3 +943,85 @@ def test_painel_agente_ia_wrappers_padrao_anexo_e_undo_via_provedor_dialogos(
     finally:
         painel.encerrar()
         gerenciador.encerrar()
+
+
+def test_threads_catalogo_e_instalacao_acp_executam_e_emitem_sinais(
+    qtbot: Any, tmp_path: Path
+) -> None:
+    """Valida execução direta de ThreadCarregarCatalogoAcp e ThreadInstalarAgenteAcp pelos seus sinais públicos."""
+    from editor.views.painel_agente_ia import (
+        ThreadCarregarCatalogoAcp,
+        ThreadInstalarAgenteAcp,
+    )
+
+    gerenciador, _fake = _criar_ambiente_teste(tmp_path / "threads_acp", com_agy_local=False)
+    try:
+        t_cat = ThreadCarregarCatalogoAcp(gerenciador=gerenciador, forcar_atualizacao=False)
+        carregados: list[tuple[list[Any], object]] = []
+        t_cat.catalogo_carregado.connect(lambda ags, av: carregados.append((ags, av)))
+        t_cat.run()
+        assert len(carregados) == 1
+        agentes, aviso = carregados[0]
+        assert aviso is None
+        agente_alvo = next(a for a in agentes if a.id == "antigravity-acp")
+
+        t_inst = ThreadInstalarAgenteAcp(catalogo=gerenciador.catalogo, agente=agente_alvo)
+        progressos: list[tuple[int, int]] = []
+        concluidos: list[tuple[str, str, list[Any]]] = []
+        t_inst.instalacao_progresso.connect(lambda lidos, tot: progressos.append((lidos, tot)))
+        t_inst.instalacao_concluida.connect(
+            lambda aid, err, ags: concluidos.append((aid, err, ags))
+        )
+        t_inst.run()
+        assert len(progressos) >= 1
+        assert len(concluidos) == 1
+        assert concluidos[0][0] == "antigravity-acp"
+        assert concluidos[0][1] == ""
+        assert any(a.id == "antigravity-acp" and a.instalado for a in concluidos[0][2])
+    finally:
+        gerenciador.encerrar()
+
+
+def test_encerrar_painel_com_thread_catalogo_lenta_nao_destroi_qthread_em_execucao(
+    qtbot: Any, tmp_path: Path
+) -> None:
+    """Garante que fechar o painel antes do fim da consulta do catálogo retém a QThread até `finished`."""
+    import threading
+
+    from editor.views.painel_agente_ia import _THREADS_ORFAS_EM_ENCERRAMENTO
+
+    evento_iniciou = threading.Event()
+    evento_liberar = threading.Event()
+
+    class _RegistroLento(RegistroAcpFake):
+        def obter_json(self, url: str, timeout: float = 10.0) -> dict[str, Any]:
+            evento_iniciou.set()
+            evento_liberar.wait(timeout=5.0)
+            return super().obter_json(url, timeout=timeout)
+
+    dir_dados = tmp_path / "thread_lenta"
+    catalogo = GestorCatalogoAcp(
+        diretorio_base=dir_dados,
+        cliente_http=_RegistroLento(manifesto={"version": "1.0.0", "agents": []}),
+        ambiente=AmbienteSistemaAcpFake(sistema="win32", arquitetura="amd64", diretorios_busca=[]),
+    )
+    gerenciador = GerenciadorAgenteIa(
+        catalogo=catalogo,
+        repositorio_preferencias=RepositorioPreferenciasIa(diretorio_base=dir_dados),
+        fabrica_conexao=ServidorAcpFake().fabrica_conexao,
+    )
+    painel = WidgetPainelAgenteIa(
+        gerenciador=gerenciador,
+        chave_janela="j_lento",
+        porta_mcp=27381,
+        carregar_catalogo_automatico=True,
+    )
+    qtbot.addWidget(painel)
+    try:
+        assert evento_iniciou.wait(timeout=3.0)
+        painel.encerrar(timeout_threads_ms=10)
+        assert len(_THREADS_ORFAS_EM_ENCERRAMENTO) == 1
+    finally:
+        evento_liberar.set()
+        qtbot.waitUntil(lambda: len(_THREADS_ORFAS_EM_ENCERRAMENTO) == 0, timeout=3000)
+        gerenciador.encerrar()

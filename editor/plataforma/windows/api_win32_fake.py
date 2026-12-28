@@ -128,3 +128,210 @@ class ServicoLojaWindowsFake:
     ) -> bool:
         self.instalacoes.append(resultado)
         return True
+
+
+class _FuncaoWin32Fake:
+    """Espelho de função C carregada via `ctypes.windll`, aceitando `argtypes`/`restype`."""
+
+    def __init__(self, manipulador: Any) -> None:
+        self._manipulador = manipulador
+        self.argtypes: list[Any] = []
+        self.restype: Any = None
+
+    def __call__(self, *args: Any) -> Any:
+        return self._manipulador(*args)
+
+
+class _ChaveRegistroFake:
+    """Context manager espelhando `winreg.HKEYType` em memória."""
+
+    def __init__(self, caminho: str) -> None:
+        self.caminho = caminho
+
+    def __enter__(self) -> _ChaveRegistroFake:
+        return self
+
+    def __exit__(self, *_exc: object) -> None:
+        return None
+
+
+class CarregadorModulosWin32Fake:
+    """
+    Carregador de módulos determinístico para exercitar `_ApiWin32Sistema` e
+    `_ProvedorKeyringWindowsSistema` em qualquer plataforma (Windows, Linux e macOS).
+    """
+
+    def __init__(
+        self,
+        *,
+        resultado_msix: int = 15700,
+        hresult_aumid: int = 0,
+        carregar_icone_ok: bool = True,
+    ) -> None:
+        self.resultado_msix = resultado_msix
+        self.hresult_aumid = hresult_aumid
+        self.carregar_icone_ok = carregar_icone_ok
+        self.estilos: dict[tuple[int, int], int] = {}
+        self.registro: dict[str, dict[str, str]] = {}
+        self.aumid_definido: str | None = None
+        self.mensagens_enviadas: list[tuple[int, int, int, int]] = []
+        self.posicoes_definidas: list[int] = []
+        self.janelas_mostradas: list[tuple[int, int]] = []
+        self.janelas_focadas: list[int] = []
+
+        class _FailKeyring:
+            pass
+
+        class _WinVaultKeyring:
+            pass
+
+        self._classe_fail = _FailKeyring
+        self._classe_vault = _WinVaultKeyring
+        self.keyring_ativo: Any = _FailKeyring()
+
+    def _criar_modulo_ctypes(self) -> Any:
+        dono = self
+
+        def _get_window_long(hwnd: int, idx: int) -> int:
+            return dono.estilos.get((int(hwnd), int(idx)), 0)
+
+        def _set_window_long(hwnd: int, idx: int, val: int) -> int:
+            dono.estilos[(int(hwnd), int(idx))] = int(val)
+            return int(val)
+
+        def _show_window(hwnd: int, cmd: int) -> bool:
+            dono.janelas_mostradas.append((int(hwnd), int(cmd)))
+            return True
+
+        def _set_foreground_window(hwnd: int) -> bool:
+            dono.janelas_focadas.append(int(hwnd))
+            return True
+
+        def _set_window_pos(hwnd: int, *_resto: Any) -> bool:
+            dono.posicoes_definidas.append(int(hwnd))
+            return True
+
+        def _load_image(_hinst: Any, _cam: str, _tipo: int, cx: int, _cy: int, _flags: int) -> int:
+            return (100 + int(cx)) if dono.carregar_icone_ok else 0
+
+        def _send_message(hwnd: int, msg: int, wp: int, lp: int) -> int:
+            dono.mensagens_enviadas.append((int(hwnd), int(msg), int(wp), int(lp)))
+            return 0
+
+        def _definir_aumid(app_id: str) -> int:
+            dono.aumid_definido = app_id
+            return dono.hresult_aumid
+
+        class _User32:
+            GetWindowLongW = _FuncaoWin32Fake(_get_window_long)
+            SetWindowLongW = _FuncaoWin32Fake(_set_window_long)
+            ShowWindow = _FuncaoWin32Fake(_show_window)
+            SetForegroundWindow = _FuncaoWin32Fake(_set_foreground_window)
+            SetWindowPos = _FuncaoWin32Fake(_set_window_pos)
+            LoadImageW = _FuncaoWin32Fake(_load_image)
+            SendMessageW = _FuncaoWin32Fake(_send_message)
+
+        class _Kernel32:
+            GetCurrentPackageFamilyName = _FuncaoWin32Fake(
+                lambda _len_ptr, _buf: dono.resultado_msix
+            )
+
+        class _Shell32:
+            SetCurrentProcessExplicitAppUserModelID = _FuncaoWin32Fake(_definir_aumid)
+
+        class _WinDLL:
+            user32 = _User32()
+            kernel32 = _Kernel32()
+            shell32 = _Shell32()
+
+        class _CtypesFake:
+            c_int = int
+            c_long = int
+            c_wchar_p = str
+            windll = _WinDLL()
+
+            @staticmethod
+            def byref(obj: Any) -> Any:
+                return obj
+
+        return _CtypesFake
+
+    def _criar_modulo_wintypes(self) -> Any:
+        class _WintypesFake:
+            HWND = int
+            LONG = int
+            BOOL = bool
+            UINT = int
+            HINSTANCE = int
+            LPCWSTR = str
+            HANDLE = int
+            WPARAM = int
+            LPARAM = int
+
+        return _WintypesFake
+
+    def _criar_modulo_winreg(self) -> Any:
+        dono = self
+
+        class _WinregFake:
+            HKEY_CURRENT_USER = 1
+            KEY_WRITE = 2
+            REG_SZ = 1
+
+            @staticmethod
+            def CreateKeyEx(
+                _raiz: int, caminho: str, _res: int, _acesso: int
+            ) -> _ChaveRegistroFake:
+                dono.registro.setdefault(caminho, {})
+                return _ChaveRegistroFake(caminho)
+
+            @staticmethod
+            def SetValueEx(
+                chave: _ChaveRegistroFake, nome: str, _res: int, _tipo: int, valor: str
+            ) -> None:
+                dono.registro[chave.caminho][nome] = valor
+
+        return _WinregFake
+
+    def _criar_modulo_keyring(self) -> Any:
+        dono = self
+
+        class _KeyringFake:
+            @staticmethod
+            def get_keyring() -> Any:
+                return dono.keyring_ativo
+
+            @staticmethod
+            def set_keyring(instancia: Any) -> None:
+                dono.keyring_ativo = instancia
+
+        return _KeyringFake
+
+    def _criar_modulo_fail(self) -> Any:
+        dono = self
+
+        class _FailMod:
+            Keyring = dono._classe_fail
+
+        return _FailMod
+
+    def _criar_modulo_windows_kr(self) -> Any:
+        dono = self
+
+        class _WinKrMod:
+            WinVaultKeyring = dono._classe_vault
+
+        return _WinKrMod
+
+    def __call__(self, nome_modulo: str) -> Any:
+        mapa: dict[str, Any] = {
+            "ctypes": self._criar_modulo_ctypes(),
+            "ctypes.wintypes": self._criar_modulo_wintypes(),
+            "winreg": self._criar_modulo_winreg(),
+            "keyring": self._criar_modulo_keyring(),
+            "keyring.backends.fail": self._criar_modulo_fail(),
+            "keyring.backends.Windows": self._criar_modulo_windows_kr(),
+        }
+        if nome_modulo not in mapa:
+            raise ModuleNotFoundError(f"Módulo não suportado pelo fake: {nome_modulo}")
+        return mapa[nome_modulo]

@@ -26,6 +26,9 @@ def test_verificacao_de_pb(tmp_path: Path, capsys):
     escalada.via_esportiva.nome = "Toca"
     escalada.via_esportiva.dificuldade = croqui_pb2.GrauVia.BR_5SUP
 
+    elem_grupo = croqui.setores_ou_grupos.add()
+    elem_grupo.grupo.conteudo.nome = "Grupo Sul"
+
     pb_path = tmp_path / "fake_file.binarypb"
     pb_path.write_bytes(croqui.SerializeToString())
 
@@ -36,6 +39,7 @@ def test_verificacao_de_pb(tmp_path: Path, capsys):
     assert "ID: br_mg_bh" in captured.out
     assert "Nome: Serra do Curral" in captured.out
     assert "Páginas: 1" in captured.out
-    assert "Elementos: 1" in captured.out
+    assert "Elementos: 2" in captured.out
     assert "Setor 1: Setor Ficticio (1 escaladas)" in captured.out
     assert "Primeira via: Toca (Grau: 11)" in captured.out
+    assert "Grupo 2: Grupo Sul (0 setores)" in captured.out

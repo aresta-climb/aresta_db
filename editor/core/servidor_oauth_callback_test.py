@@ -110,3 +110,54 @@ class TesteServidorCallbackOAuth:
         assert not thread.is_alive()
         assert servidor._thread is None
         assert servidor._servidor_http is None
+
+    def teste_post_json_invalido_outra_rota_timeout_e_erro_ao_encerrar(self):
+        import threading
+
+        servidor = ServidorCallbackOAuth()
+        porta = servidor.iniciar_escuta()
+        try:
+            # POST /tokens com JSON malformado retorna HTTP 400
+            resp_bad = requests.post(
+                f"http://127.0.0.1:{porta}/tokens",
+                data="{json-invalido",
+                headers={"Content-Type": "application/json"},
+                timeout=5,
+            )
+            assert resp_bad.status_code == 400
+
+            # POST em rota desconhecida não dispara erro nem define tokens
+            try:
+                requests.post(f"http://127.0.0.1:{porta}/desconhecida", data="x", timeout=2)
+            except requests.RequestException:
+                pass
+
+            # Timeout em aguardar_tokens retorna None
+            assert servidor.aguardar_tokens(tempo_limite=0.01) is None
+        finally:
+            servidor.encerrar()
+            # Segunda chamada a encerrar é idempotente (servidor_http é None)
+            servidor.encerrar()
+
+        # Simula OSError no shutdown enquanto a thread ainda aguarda conclusão
+        liberacao = threading.Event()
+
+        class _ServidorHttpFalhaShutdown:
+            def __init__(self, _addr: tuple[str, int], _handler: type) -> None:
+                self.server_port = 54321
+
+            def serve_forever(self) -> None:
+                liberacao.wait(timeout=0.05)
+
+            def shutdown(self) -> None:
+                raise OSError("socket já fechado")
+
+            def server_close(self) -> None:
+                return None
+
+        srv_falha = ServidorCallbackOAuth(fabrica_servidor_http=_ServidorHttpFalhaShutdown)
+        assert srv_falha.iniciar_escuta() == 54321
+        srv_falha.encerrar()
+        liberacao.set()
+        assert srv_falha._servidor_http is None
+        assert srv_falha._thread is None

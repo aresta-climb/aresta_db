@@ -43,10 +43,19 @@ configurar_streams_utf8()
 
 from pathlib import Path
 
+
+def garantir_raiz_no_sys_path(raiz: str, caminhos: list[str] | None = None) -> bool:
+    """Garante que o diretório raiz do projeto esteja presente em `caminhos` (ou `sys.path`)."""
+    alvo = sys.path if caminhos is None else caminhos
+    if raiz not in alvo:
+        alvo.insert(0, raiz)
+        return True
+    return False
+
+
 # Adiciona o diretório raiz do projeto ao sys.path para permitir imports do pacote 'editor'
 parent_dir = str(Path(__file__).resolve().parent.parent)
-if parent_dir not in sys.path:  # pragma: no cover
-    sys.path.insert(0, parent_dir)
+garantir_raiz_no_sys_path(parent_dir)
 
 # Via expressa para ponte MCP stdio: executa antes de qualquer configuração/import do Qt
 if __name__ == "__main__" and "--mcp-bridge" in sys.argv[1:]:  # pragma: no cover

@@ -175,12 +175,12 @@ def test_dialogo_galeria_duplo_clique(qapp, tmp_path):
     item = dialogo.lista_imagens.item(0)
 
     # Duplo clique sem legenda não fecha e foca na legenda
-    dialogo._ao_duplo_clique_galeria(item)
+    dialogo.lista_imagens.itemDoubleClicked.emit(item)
     assert dialogo.result() == 0
 
     # Duplo clique com legenda aceita
     dialogo.input_legenda.setText("Legenda do duplo clique")
-    dialogo._ao_duplo_clique_galeria(item)
+    dialogo.lista_imagens.itemDoubleClicked.emit(item)
     assert dialogo.obter_nome_imagem() == "duplo_clique.webp"
     assert dialogo.result() == 1  # Accepted
 
@@ -353,9 +353,17 @@ def test_dialogo_gerar_nome_unico_com_colisao(qapp, tmp_path):
     (pasta_imagens / "foto.webp").write_bytes(b"dummy")
     (pasta_imagens / "foto_1.webp").write_bytes(b"dummy")
 
+    pasta_ext = tmp_path / "ext"
+    pasta_ext.mkdir(parents=True, exist_ok=True)
+    caminho_foto = pasta_ext / "foto.png"
+    img = QImage(30, 30, QImage.Format.Format_RGB32)
+    img.fill(0x224466)
+    img.save(str(caminho_foto), "PNG")
+
     dialogo = DialogoInserirImagemMarkdown(caminho_db=tmp_path)
-    # Testa colisão com múltiplos arquivos em disco
-    assert dialogo._gerar_nome_unico("foto.webp") == "foto_2.webp"
+    # Testa colisão com múltiplos arquivos em disco pelo fluxo real de carregamento
+    dialogo.carregar_imagem_arquivo(caminho_foto)
+    assert dialogo.input_nome_arquivo.text() == "foto_2.webp"
 
     # Testa com entrada de bytes brutos em carregar_imagem_externa
     dialogo.carregar_imagem_externa(b"fakebytes")
@@ -681,8 +689,10 @@ def test_dialogo_markdown_ignora_imagens_tombstonadas_na_galeria_e_nome_unico(qa
     assert nomes == ["vigente.webp"]
 
     dialogo.tab_widget.setCurrentIndex(0)
-    assert dialogo._gerar_nome_unico("removida.webp") == "removida.webp"
-    dialogo.input_nome_arquivo.setText("removida.webp")
+    caminho_removida = tmp_path / "removida.png"
+    img.save(str(caminho_removida), "PNG")
+    dialogo.carregar_imagem_arquivo(caminho_removida)
+    assert dialogo.input_nome_arquivo.text() == "removida.webp"
     dialogo.input_legenda.setText("Nova foto")
     assert dialogo.btn_inserir.isEnabled() is True
     assert dialogo.rotulo_aviso.text() == ""

@@ -288,3 +288,42 @@ def test_widget_nome_arquivo(qapp):
     widget = ProtobufWidgetFactory.create_widget(campo_caminho_novo)
     assert isinstance(widget, WidgetCampoNomeArquivo)
     assert ProtobufWidgetFactory.get_label(campo_caminho_novo) == "Nome do arquivo"
+
+
+def test_spinbox_vazio_value_from_text_e_validate_completos(qapp):
+    from PySide6.QtGui import QValidator
+
+    from editor.views.protobuf_widget_factory import SpinBoxVazio
+
+    spin = SpinBoxVazio()
+    assert spin.valueFromText("42") == 42
+    assert spin.valueFromText("  -7 ") == -7
+    assert spin.valueFromText("invalido") == spin.VALOR_NULO
+
+    assert spin.validate("", 0)[0] == QValidator.State.Acceptable
+    assert spin.validate("-", 0)[0] == QValidator.State.Intermediate
+    assert spin.validate("123", 0)[0] == QValidator.State.Acceptable
+    assert spin.validate("99999999999999", 0)[0] == QValidator.State.Invalid
+    assert spin.validate("abc", 0)[0] == QValidator.State.Invalid
+
+
+def test_get_label_mensagem_e_tooltip_sem_containing_type(qapp):
+    from types import SimpleNamespace
+
+    from aresta_api.proto.generated.croqui_pb2 import Coordenada, Mapa, PaginaTexto
+
+    # Descriptor de mensagem com mensagem_texto_na_ui e sem extensão
+    assert ProtobufWidgetFactory.get_label(PaginaTexto.DESCRIPTOR) == "Página"
+    assert ProtobufWidgetFactory.get_label(Coordenada.DESCRIPTOR) == "Coordenada"
+
+    # Campo booleano sem extensões customizadas usa padrões (Não informado, Sim, Não)
+    campo_preenchido = Mapa.PontoDeInteresse.DESCRIPTOR.fields_by_name["preenchido"]
+    assert ProtobufWidgetFactory.get_booleano_labels(campo_preenchido) == (
+        "Não informado",
+        "Sim",
+        "Não",
+    )
+
+    # Field descriptor sem containing_type retorna tooltip vazio
+    desc_sem_pai = SimpleNamespace(containing_type=None, name="qualquer")
+    assert ProtobufWidgetFactory.get_tooltip(desc_sem_pai) == ""

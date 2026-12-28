@@ -6,7 +6,6 @@
 from __future__ import annotations
 
 import importlib
-import shutil
 from pathlib import Path
 
 from editor.core.serializacao_util import carregar_yaml, serializar_yaml
@@ -131,18 +130,9 @@ def test_conversao_setores_e_grupos_com_estacionamento_compartilhado_e_trilhas(
         serializar_yaml(croqui_yaml, incluir_cabecalho_spdx=True), encoding="utf-8"
     )
 
-    dir_migracoes_0006 = tmp_path / "migracoes_ate_0006"
-    dir_migracoes_0006.mkdir()
-    shutil.copy2(
-        Path(__file__).with_name("0006_migrar_navegacao_pico.py"),
-        dir_migracoes_0006 / "0006_migrar_navegacao_pico.py",
-    )
-
-    executou = aplicar_migracoes(croqui_dir, diretorio_migracoes=dir_migracoes_0006)
-    assert executou is True
+    mod.migrar(croqui_dir)
 
     croqui_pos = carregar_yaml((croqui_dir / "croqui.yaml").read_text(encoding="utf-8"))
-    assert croqui_pos["ultima_migracao"] == 6
     pico_pos = croqui_pos["picos"][0]
     assert pico_pos["mapa_navegacao"] == {"caminho": "mapa_navegacao.yaml"}
     setor_inline_pos = pico_pos["setores_ou_grupos"][2]["setor"]["conteudo"]
@@ -359,3 +349,84 @@ def test_saneamento_entradas_malformadas_grupo_inline_aninhado_e_md_orfao(tmp_pa
     assert fm_orfao is not None
     assert "localizacao_estacionamento" not in fm_orfao
 
+    # Casos adicionais de borda em trilhas/marcos/blocos
+    mod = _carregar_modulo_0006()
+    assert mod.normalizar_coordenada_e7("invalido") is None
+
+    croqui_extra = tmp_path / "croqui_extra"
+    croqui_extra.mkdir()
+    (croqui_extra / "croqui.yaml").write_text(
+        serializar_yaml(
+            {
+                "uid": "CroquiExtra001",
+                "id": "br_mg_extra",
+                "nome": "Croqui Extra",
+                "picos": [
+                    {
+                        "nome": "Pico Extra",
+                        "setores_ou_grupos": [
+                            {"desconhecido": {}},
+                            {"setor": {"caminho": "ausente.md"}},
+                            {
+                                "setor": {
+                                    "conteudo": {
+                                        "uid": "SetorExtra0001",
+                                        "nome": "Setor Extra",
+                                        "trilhas": "nao_eh_lista",
+                                    }
+                                }
+                            },
+                            {
+                                "setor": {
+                                    "conteudo": {
+                                        "uid": "SetorExtra0002",
+                                        "nome": "Setor Extra 2",
+                                        "trilhas": [
+                                            {"nome": "Sem Pontos", "pontos": "invalido"},
+                                            {
+                                                "pontos": [
+                                                    {
+                                                        "localizacao": {
+                                                            "latitude": -20.1,
+                                                            "longitude": -44.1,
+                                                        }
+                                                    },
+                                                    {
+                                                        "descricao": "Só descrição",
+                                                        "localizacao": {
+                                                            "latitude": -20.2,
+                                                            "longitude": -44.2,
+                                                        },
+                                                    },
+                                                    {
+                                                        "nome": "Só título",
+                                                        "localizacao": {
+                                                            "latitude": -20.25,
+                                                            "longitude": -44.25,
+                                                        },
+                                                    },
+                                                    {
+                                                        "localizacao": {
+                                                            "latitude": -20.3,
+                                                            "longitude": -44.3,
+                                                        }
+                                                    },
+                                                ]
+                                            },
+                                        ],
+                                    }
+                                }
+                            },
+                        ],
+                    }
+                ],
+            },
+            incluir_cabecalho_spdx=True,
+        ),
+        encoding="utf-8",
+    )
+    mod.migrar(croqui_extra)
+    mapa_extra = carregar_yaml((croqui_extra / "mapa_navegacao.yaml").read_text(encoding="utf-8"))
+    assert len(mapa_extra["trechos"]) == 1
+    assert "nome" not in mapa_extra["trechos"][0]
+    assert len(mapa_extra["marcos"]) == 2

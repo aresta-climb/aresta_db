@@ -8,6 +8,8 @@ from __future__ import annotations
 import difflib
 import json
 import re
+import sys
+import threading
 import uuid
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
@@ -247,7 +249,7 @@ class _PedidoSessaoJanela:
     cancelado: bool = False
 
 
-class _ThreadDiffPr(QThread):
+class ThreadDiffPr(QThread):
     """Thread Qt dedicada ao cálculo do diff textual do croqui para resumo de PR."""
 
     diff_pronto = Signal(str)
@@ -266,6 +268,10 @@ class _ThreadDiffPr(QThread):
         self._arquivos_modificados = list(arquivos_modificados)
 
     def run(self) -> None:
+        sys.settrace(sys.gettrace() or threading.gettrace())
+        self._executar_diff()
+
+    def _executar_diff(self) -> None:
         texto_diff = coletar_diff_textual_croqui(
             caminho_db_atual=self._caminho_db_atual,
             caminho_db_base=self._caminho_db_base,
@@ -274,7 +280,7 @@ class _ThreadDiffPr(QThread):
         self.diff_pronto.emit(texto_diff)
 
 
-class _ThreadAquecimentoIa(QThread):
+class ThreadAquecimentoIa(QThread):
     """Thread Qt dedicada à resolução de catálogo e comando de aquecimento ACP."""
 
     comando_resolvido = Signal(object)
@@ -291,6 +297,10 @@ class _ThreadAquecimentoIa(QThread):
         self._preferencias = preferencias
 
     def run(self) -> None:
+        sys.settrace(sys.gettrace() or threading.gettrace())
+        self._executar_aquecimento()
+
+    def _executar_aquecimento(self) -> None:
         agentes, _aviso = self._catalogo.carregar_catalogo(forcar_atualizacao=False)
         try:
             comando_bg = self._catalogo.resolver_execucao_agente(self._preferencias, agentes)
@@ -332,7 +342,7 @@ class WorkerGeracaoResumoPr(QObject):
         self._pasta_isolada: PastaIsoladaSessaoAcp | None = None
         self._pedido_pendente: _PedidoSessaoJanela | None = None
         self._chunks: list[str] = []
-        self._thread_diff: _ThreadDiffPr | None = None
+        self._thread_diff: ThreadDiffPr | None = None
 
     def iniciar(self) -> None:
         """Inicia o cálculo do diff em `QThread` dedicada fora da UI thread."""
@@ -343,7 +353,7 @@ class WorkerGeracaoResumoPr(QObject):
             return
 
         self._gerenciador._workers_resumo_pr.add(self)
-        thread = _ThreadDiffPr(
+        thread = ThreadDiffPr(
             caminho_db_atual=self._caminho_db_atual,
             caminho_db_base=self._caminho_db_base,
             arquivos_modificados=self._arquivos_modificados,
@@ -481,7 +491,7 @@ class GerenciadorAgenteIa(QObject):
         ] = {}
         self._sessao_handoff: SessaoChatJanela | None = None
         self._ultimo_comando: ComandoAgenteResolvido | None = None
-        self._threads_aquecimento: list[_ThreadAquecimentoIa] = []
+        self._threads_aquecimento: list[ThreadAquecimentoIa] = []
         self._workers_resumo_pr: set[WorkerGeracaoResumoPr] = set()
         self._conectado: bool = False
         self._encerrado: bool = False
@@ -555,7 +565,7 @@ class GerenciadorAgenteIa(QObject):
             self.conectar_agente(comando, persistir_preferencia=False)
             return True
 
-        thread = _ThreadAquecimentoIa(catalogo=self.catalogo, preferencias=prefs)
+        thread = ThreadAquecimentoIa(catalogo=self.catalogo, preferencias=prefs)
         thread.comando_resolvido.connect(
             self._ao_comando_aquecimento_resolvido, Qt.ConnectionType.QueuedConnection
         )

@@ -910,3 +910,69 @@ def test_gerenciador_esta_conectado_sincronizado_com_sinal_em_queued_connection(
     finally:
         ger.encerrar()
         assert ger.esta_conectado is False
+
+
+def test_threads_auxiliares_diff_pr_e_aquecimento_contrato_publico_run(tmp_path: Path) -> None:
+    """Valida o contrato público `run()` de `ThreadDiffPr` e `ThreadAquecimentoIa`."""
+    from editor.ia.gerenciador_agente_ia import ThreadAquecimentoIa, ThreadDiffPr
+
+    db_atual = tmp_path / "db_diff"
+    db_atual.mkdir()
+    (db_atual / "croqui.yaml").write_text("id: teste\nnome: Novo\n", encoding="utf-8")
+
+    diffs_emitidos: list[str] = []
+    th_diff = ThreadDiffPr(
+        caminho_db_atual=db_atual,
+        caminho_db_base=None,
+        arquivos_modificados=["croqui.yaml"],
+    )
+    th_diff.diff_pronto.connect(diffs_emitidos.append)
+    th_diff.run()
+    assert len(diffs_emitidos) == 1
+    assert "Novo" in diffs_emitidos[0]
+
+    bin_dir = tmp_path / "bin_aq"
+    bin_dir.mkdir()
+    (bin_dir / "agy.exe").write_text("stub", encoding="utf-8")
+    catalogo = GestorCatalogoAcp(
+        diretorio_base=tmp_path / "appdata_aq",
+        cliente_http=RegistroAcpFake(
+            manifesto={
+                "version": "1.0.0",
+                "agents": [
+                    {
+                        "id": "antigravity-acp",
+                        "name": "Google Antigravity",
+                        "version": "1.0.0",
+                        "description": "Local",
+                        "distribution": {},
+                    }
+                ],
+            }
+        ),
+        ambiente=AmbienteSistemaAcpFake(
+            sistema="win32",
+            arquitetura="amd64",
+            diretorios_busca=[bin_dir],
+        ),
+    )
+
+    comandos: list[Any] = []
+    th_aq = ThreadAquecimentoIa(
+        catalogo=catalogo,
+        preferencias=PreferenciasIa(agente_selecionado_id="antigravity-acp"),
+    )
+    th_aq.comando_resolvido.connect(comandos.append)
+    th_aq.run()
+    assert len(comandos) == 1
+    assert comandos[0].agente_id == "antigravity-acp"
+
+    # Quando o agente não existe no catálogo, ErroCatalogoAcp encerra silenciosamente sem emitir
+    comandos_vazio: list[Any] = []
+    th_aq_err = ThreadAquecimentoIa(
+        catalogo=catalogo,
+        preferencias=PreferenciasIa(agente_selecionado_id="agente-inexistente"),
+    )
+    th_aq_err.comando_resolvido.connect(comandos_vazio.append)
+    th_aq_err.run()
+    assert comandos_vazio == []

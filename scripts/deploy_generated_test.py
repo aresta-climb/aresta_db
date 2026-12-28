@@ -1398,7 +1398,7 @@ class DeployGeneratedTest(unittest.TestCase):
             src.write_bytes(b"conteudo_original")
             os.utime(src, ns=(1_700_000_000_000_000_000, 1_700_000_000_000_000_000))
 
-            hash_orig = deploy_generated._sincronizar_arquivo_individual(
+            hash_orig = deploy_generated.sincronizar_arquivo_individual(
                 src, dest, "imagens/src.webp", {}, force=False
             )
             self.assertEqual(dest.stat().st_mtime_ns, src.stat().st_mtime_ns)
@@ -1406,7 +1406,7 @@ class DeployGeneratedTest(unittest.TestCase):
             # Muda mtime da origem mantendo mesmo conteúdo -> atualiza mtime do destino sem mudar hash e registra como inalterado
             os.utime(src, ns=(1_700_000_100_000_000_000, 1_700_000_100_000_000_000))
             inalterados_mesmo: set[str] = set()
-            hash_mesmo = deploy_generated._sincronizar_arquivo_individual(
+            hash_mesmo = deploy_generated.sincronizar_arquivo_individual(
                 src,
                 dest,
                 "imagens/src.webp",
@@ -1422,7 +1422,7 @@ class DeployGeneratedTest(unittest.TestCase):
             src.write_bytes(b"conteudo_alterado")
             os.utime(src, ns=(1_700_000_200_000_000_000, 1_700_000_200_000_000_000))
             inalterados_novo: set[str] = set()
-            hash_novo = deploy_generated._sincronizar_arquivo_individual(
+            hash_novo = deploy_generated.sincronizar_arquivo_individual(
                 src,
                 dest,
                 "imagens/src.webp",
@@ -1674,7 +1674,7 @@ class DeployGeneratedTest(unittest.TestCase):
 
             # Antes de persistir, o snapshot não existe
             self.assertFalse(
-                deploy_generated._arquivo_inalterado_no_snapshot(
+                deploy_generated.arquivo_inalterado_no_snapshot(
                     cdir / "croqui.yaml", dados_croqui, None
                 )
             )
@@ -1683,27 +1683,27 @@ class DeployGeneratedTest(unittest.TestCase):
 
             # Agora os snapshots de croqui.yaml, setor_a.md e setor_b.md devem acusar inalterado
             self.assertTrue(
-                deploy_generated._arquivo_inalterado_no_snapshot(
+                deploy_generated.arquivo_inalterado_no_snapshot(
                     cdir / "croqui.yaml", dados_croqui, None
                 )
             )
             self.assertTrue(
-                deploy_generated._arquivo_inalterado_no_snapshot(
+                deploy_generated.arquivo_inalterado_no_snapshot(
                     cdir / "setor_a.md", fm_setor_a, "\nCorpo A\n"
                 )
             )
 
             # Mudança de ordem de chaves, tipo ou lista deve invalidar a comparação estrutural
             self.assertFalse(
-                deploy_generated._estruturas_identicas_com_ordem(
+                deploy_generated.estruturas_identicas_com_ordem(
                     {"nome": "Setor A", "uid": "00000000-0000-4000-8000-000000000003"},
                     {"uid": "00000000-0000-4000-8000-000000000003", "nome": "Setor A"},
                 )
             )
             self.assertFalse(
-                deploy_generated._estruturas_identicas_com_ordem(fm_setor_a, "nao_eh_dict")
+                deploy_generated.estruturas_identicas_com_ordem(fm_setor_a, "nao_eh_dict")
             )
-            self.assertFalse(deploy_generated._estruturas_identicas_com_ordem([1, 2], [1, 3]))
+            self.assertFalse(deploy_generated.estruturas_identicas_com_ordem([1, 2], [1, 3]))
 
             # Segunda persistência: setor_a e croqui.yaml inalterados, setor_b modificado
             fm_setor_b_mod = {
@@ -2409,6 +2409,56 @@ class DeployGeneratedTest(unittest.TestCase):
             deploy_generated.persistir_contexto_memoria_no_disco(c_dir, ctx_fallback)
             self.assertTrue(ctx_fallback.traducoes_persistidas)
             self.assertFalse((c_dir / "i18n").exists())
+
+    def test_falhas_leitura_corrompida_em_carregar_um_croqui_hashes_e_manifesto(self):
+        import tempfile
+
+        from scripts.gerenciar_uids_lib import gerar_uid
+        from scripts.migrador import obter_ultima_versao_migracao
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+
+            # 1. croqui.yaml com bytes UTF-8 inválidos retorna None com aviso
+            pasta_corrompida = tmp_path / "croqui_corrompido"
+            pasta_corrompida.mkdir()
+            (pasta_corrompida / "croqui.yaml").write_bytes(b"\xff\xfe\xfd")
+            self.assertIsNone(deploy_generated.carregar_um_croqui(pasta_corrompida))
+
+            # 2. compilado.binarypb truncado/inválido retorna {}
+            pb_corrompido = tmp_path / "compilado.binarypb"
+            pb_corrompido.write_bytes(b"\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff")
+            self.assertEqual(
+                deploy_generated.carregar_hashes_externos_anteriores(pb_corrompido), {}
+            )
+
+            # 3. arquivos_serving.yaml corrompido em modo incremental (alvos != None) é reconstruído
+            out_dir = tmp_path / "generated"
+            out_dir.mkdir()
+            (out_dir / "arquivos_serving.yaml").write_bytes(b"\xff\xfe\xfd")
+            db_dir = tmp_path / "database"
+            c_dir = db_dir / "br_mg_manifesto_ok"
+            c_dir.mkdir(parents=True)
+            (c_dir / "croqui.yaml").write_text(
+                f"# SPDX-License-Identifier: ODbL-1.0\n"
+                f"# Copyright (C) 2026 Aresta Climb Contributors\n"
+                f"uid: {gerar_uid()}\n"
+                f"id: br_mg_manifesto_ok\n"
+                f"nome: Manifesto OK\n"
+                f"ultima_migracao: {obter_ultima_versao_migracao()}\n",
+                encoding="utf-8",
+            )
+            deploy_generated.deploy(
+                out_dir,
+                target_paths=[c_dir],
+                database_dir=db_dir,
+                is_producao=False,
+                sair_ao_falhar=False,
+            )
+            self.assertIn(
+                "br_mg_manifesto_ok/compilado.binarypb",
+                (out_dir / "arquivos_serving.yaml").read_text(encoding="utf-8"),
+            )
 
 
 if __name__ == "__main__":

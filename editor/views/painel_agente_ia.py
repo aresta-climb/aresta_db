@@ -6,6 +6,8 @@
 from __future__ import annotations
 
 import shlex
+import sys
+import threading
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any
@@ -59,6 +61,15 @@ from editor.views.dialogos_sistema import selecionar_arquivo_abrir
 _EXTENSOES_ANEXO_ACEITAS: frozenset[str] = frozenset(
     {".pdf", ".png", ".jpg", ".jpeg", ".webp", ".gif", ".gpx"}
 )
+_THREADS_ORFAS_EM_ENCERRAMENTO: set[QThread] = set()
+
+
+def _aguardar_ou_reter_thread(thread: QThread, *, timeout_ms: int = 2000) -> None:
+    """Aguarda `QThread` após desconectar os slots do painel; se seguir ativa, retém referência até `finished`."""
+    if thread.wait(timeout_ms):
+        return
+    _THREADS_ORFAS_EM_ENCERRAMENTO.add(thread)
+    thread.finished.connect(lambda: _THREADS_ORFAS_EM_ENCERRAMENTO.discard(thread))
 
 
 def _selecionar_arquivo_anexo_padrao(parent: QWidget | None) -> str:
@@ -240,7 +251,7 @@ class _CardMensagemAssistente(QFrame):
         self._layout.addWidget(widget)
 
 
-class _ThreadCarregarCatalogoAcp(QThread):
+class ThreadCarregarCatalogoAcp(QThread):
     """Thread Qt dedicada à consulta assíncrona do catálogo ACP."""
 
     catalogo_carregado = Signal(list, object)
@@ -257,13 +268,17 @@ class _ThreadCarregarCatalogoAcp(QThread):
         self._forcar_atualizacao = forcar_atualizacao
 
     def run(self) -> None:
+        sys.settrace(sys.gettrace() or threading.gettrace())
+        self._executar_carregamento()
+
+    def _executar_carregamento(self) -> None:
         agentes, aviso = self._gerenciador.carregar_catalogo_agentes(
             forcar_atualizacao=self._forcar_atualizacao
         )
         self.catalogo_carregado.emit(agentes, aviso)
 
 
-class _ThreadInstalarAgenteAcp(QThread):
+class ThreadInstalarAgenteAcp(QThread):
     """Thread Qt dedicada ao download e verificação SHA-256 de agente ACP."""
 
     instalacao_progresso = Signal(int, int)
@@ -284,6 +299,10 @@ class _ThreadInstalarAgenteAcp(QThread):
         self.instalacao_progresso.emit(lidos, total)
 
     def run(self) -> None:
+        sys.settrace(sys.gettrace() or threading.gettrace())
+        self._executar_instalacao()
+
+    def _executar_instalacao(self) -> None:
         try:
             self._catalogo.instalar_agente_binario(
                 self._agente,
@@ -344,8 +363,8 @@ class WidgetPainelAgenteIa(QWidget):
         self._metodos_auth_pendentes: list[MetodoAuthAcp] = []
         self._atualizando_modelos: bool = False
         self._encerrado: bool = False
-        self._threads_catalogo: list[_ThreadCarregarCatalogoAcp] = []
-        self._threads_instalacao: list[_ThreadInstalarAgenteAcp] = []
+        self._threads_catalogo: list[ThreadCarregarCatalogoAcp] = []
+        self._threads_instalacao: list[ThreadInstalarAgenteAcp] = []
 
         self.setAcceptDrops(True)
         self._timer_stream = QTimer(self)
@@ -635,7 +654,7 @@ class WidgetPainelAgenteIa(QWidget):
 
     def carregar_catalogo_async(self, *, forcar_atualizacao: bool = False) -> None:
         """Consulta o catálogo ACP em `QThread` fora da thread principal Qt (`< 8 ms`)."""
-        thread = _ThreadCarregarCatalogoAcp(
+        thread = ThreadCarregarCatalogoAcp(
             gerenciador=self.gerenciador,
             forcar_atualizacao=forcar_atualizacao,
         )
@@ -736,7 +755,7 @@ class WidgetPainelAgenteIa(QWidget):
         self.barra_instalacao.setValue(0)
         self.barra_instalacao.show()
 
-        thread = _ThreadInstalarAgenteAcp(
+        thread = ThreadInstalarAgenteAcp(
             catalogo=self.gerenciador.catalogo,
             agente=agente,
         )
@@ -1210,21 +1229,19 @@ class WidgetPainelAgenteIa(QWidget):
         self.encerrar()
         super().closeEvent(event)
 
-    def encerrar(self) -> None:
+    def encerrar(self, *, timeout_threads_ms: int = 2000) -> None:
         """Desconecta sinais, aguarda `QThread`s de catálogo/instalação e para timers antes da destruição."""
         if self._encerrado:
             return
         self._encerrado = True
         for thread_cat in self._threads_catalogo:
-            thread_cat.blockSignals(True)
-            thread_cat.wait(2000)
             thread_cat.catalogo_carregado.disconnect(self._ao_catalogo_carregado)
+            _aguardar_ou_reter_thread(thread_cat, timeout_ms=timeout_threads_ms)
         self._threads_catalogo.clear()
         for thread_inst in self._threads_instalacao:
-            thread_inst.blockSignals(True)
-            thread_inst.wait(2000)
             thread_inst.instalacao_progresso.disconnect(self._ao_progresso_instalacao)
             thread_inst.instalacao_concluida.disconnect(self._ao_instalacao_concluida)
+            _aguardar_ou_reter_thread(thread_inst, timeout_ms=timeout_threads_ms)
         self._threads_instalacao.clear()
         self.blockSignals(True)
         self._timer_stream.stop()
@@ -1303,5 +1320,5 @@ class PainelAgenteIa(QDockWidget):
             self.encerrar()
         super().closeEvent(event)
 
-    def encerrar(self) -> None:
-        self.widget_conteudo.encerrar()
+    def encerrar(self, *, timeout_threads_ms: int = 2000) -> None:
+        self.widget_conteudo.encerrar(timeout_threads_ms=timeout_threads_ms)

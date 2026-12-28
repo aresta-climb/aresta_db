@@ -324,3 +324,28 @@ def test_migracao_croqui_yaml_corrompido_e_falha_de_leitura(tmp_path: Path) -> N
 
     # Não deve lançar exceção
     migracao_0005.migrar(croqui_dir)
+
+
+def test_migracao_0005_sem_yaml_e_botoes_fora_de_ordem_ou_invalidos(tmp_path: Path) -> None:
+    """Cobre diretório sem croqui.yaml, botões não-dict e reposicionamento de uid existente."""
+    pasta_vazia = tmp_path / "sem_croqui_yaml"
+    pasta_vazia.mkdir()
+    migracao_0005.migrar(pasta_vazia)
+
+    uid_existente = "AbCdEfGhIj1234"
+    croqui_yaml = f"""\
+id: "br_mg_botoes_borda"
+nome: "Borda"
+botoes:
+  - "item_invalido"
+  - texto: "Botão Com UID No Fim"
+    uid: "{uid_existente}"
+"""
+    croqui_dir = configurar_croqui_teste(tmp_path, croqui_yaml)
+    migracao_0005.migrar(croqui_dir)
+
+    dados = carregar_yaml_migrado(croqui_dir)
+    botao = dados["botoes"][1]
+    assert list(botao.keys())[0] == "uid"
+    assert botao["uid"] == uid_existente
+    assert botao["texto"] == "Botão Com UID No Fim"

@@ -47,6 +47,7 @@ def test_fake_fechar_encerra_conexao_sqlite_sem_resource_warning() -> None:
     with pytest.raises(sqlite3.ProgrammingError):
         fake.executar_query("SELECT 1")
 
+    gc.collect()
     with warnings.catch_warnings(record=True) as avisos:
         warnings.simplefilter("always", ResourceWarning)
         outro = ClienteCloudflareD1Fake()

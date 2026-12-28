@@ -592,6 +592,7 @@ class PainelCuradoria(QWidget):
         tamanho_fatia_cards: int | None = None,
         tamanho_pagina: int = TAMANHO_PAGINA_CURADORIA,
         habilitar_acp: bool = False,
+        duracao_feedback_copia_ms: int = 2000,
         parent: QWidget | None = None,
     ) -> None:
         super().__init__(parent)
@@ -602,6 +603,7 @@ class PainelCuradoria(QWidget):
         self.ao_solicitar_conexao_mcp = ao_solicitar_conexao_mcp
         self.ao_solicitar_avaliacao_ia = ao_solicitar_avaliacao_ia
         self._habilitar_acp: bool = bool(habilitar_acp)
+        self._duracao_feedback_copia_ms: int = max(0, int(duracao_feedback_copia_ms))
         self.tamanho_fatia_cards: int = (
             (TAMANHO_FATIA_CARDS_PADRAO if carregar_assincrono else 0)
             if tamanho_fatia_cards is None
@@ -843,7 +845,7 @@ class PainelCuradoria(QWidget):
             gerar_prompt_mcp_avaliacao_betas(id_croqui=id_croqui, nome_croqui=nome_croqui)
         )
         self.btn_copiar_prompt_mcp.setText("✅ Copiado para a área de transferência!")
-        QTimer.singleShot(2000, self._restaurar_botao_copiar_prompt_mcp)
+        QTimer.singleShot(self._duracao_feedback_copia_ms, self._restaurar_botao_copiar_prompt_mcp)
 
     def _restaurar_botao_copiar_prompt_mcp(self) -> None:
         self.btn_copiar_prompt_mcp.setText("📋 Copiar Prompt MCP")

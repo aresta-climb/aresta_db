@@ -798,7 +798,7 @@ class WidgetEditorImagens(QWidget):
             cena_anterior.deleteLater()
         return nova_cena
 
-    def _limpar_visualizador(self) -> None:
+    def limpar_visualizador(self) -> None:
         """Limpa o visualizador de imagens e os modos ativos quando não há imagem selecionável."""
         if hasattr(self, "crop_btn") and hasattr(self, "viewer"):
             self.cancelar_selecao()
@@ -834,7 +834,7 @@ class WidgetEditorImagens(QWidget):
 
         if not image_files:
             self.list_widget.blockSignals(False)
-            self._limpar_visualizador()
+            self.limpar_visualizador()
             return
 
         linha_para_selecionar: int | None = None
@@ -974,7 +974,7 @@ class WidgetEditorImagens(QWidget):
             self.states.pop(file_path, None)
             self._assinatura_cache.pop(file_path, None)
             if self.current_file == file_path:
-                self._limpar_visualizador()
+                self.limpar_visualizador()
             return
         else:
             assinatura_disco = self._obter_assinatura_arquivo_disco(file_path)

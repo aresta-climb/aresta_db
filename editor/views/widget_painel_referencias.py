@@ -588,12 +588,8 @@ class PainelReferencias(QWidget):
         return False
 
     def _referencia_ja_existe(self, ref_nova: Any) -> bool:
-        if not self.msg_mapa_proxy:
-            return False
-        for ref in self.msg_mapa_proxy.referencias:
-            if self._referencias_iguais(ref, ref_nova):
-                return True
-        return False
+        referencias = self.msg_mapa_proxy.referencias if self.msg_mapa_proxy else ()
+        return any(self._referencias_iguais(ref, ref_nova) for ref in referencias)
 
     def _ao_clicar_adicionar(self) -> None:
         if not self.msg_mapa_proxy or not self.mapas_controller or not self.mapas_controller.model:

@@ -58,9 +58,7 @@ def _extrair_entidade(
         if coord_est is not None and coord_est not in coords_est_vistos:
             coords_est_vistos.add(coord_est)
             indice = len(estacionamentos) + 1
-            nome_est = (
-                "Estacionamento Principal" if indice == 1 else f"Estacionamento {indice}"
-            )
+            nome_est = "Estacionamento Principal" if indice == 1 else f"Estacionamento {indice}"
             estacionamentos.append(
                 {
                     "nome": nome_est,
@@ -97,9 +95,7 @@ def _extrair_entidade(
                         coord_pt = normalizar_coordenada_e7(pt.get("localizacao"))
                         if coord_pt is None:
                             continue
-                        pontos_validos.append(
-                            {"latitude": coord_pt[0], "longitude": coord_pt[1]}
-                        )
+                        pontos_validos.append({"latitude": coord_pt[0], "longitude": coord_pt[1]})
                         titulo_pt = str(pt.get("nome") or "").strip()
                         desc_pt = str(pt.get("descricao") or "").strip()
                         eh_intermediario_ou_unico = len(pontos_raw) == 1 or (
@@ -174,9 +170,7 @@ def migrar(pico_path: Path) -> None:
             if (c := normalizar_coordenada_e7(e.get("localizacao"))) is not None
         }
         destinos: list[dict[str, Any]] = list(mapa_previo.get("destinos", []))
-        alvos_vistos: set[str] = {
-            str(d["alvo_uid"]) for d in destinos if d.get("alvo_uid")
-        }
+        alvos_vistos: set[str] = {str(d["alvo_uid"]) for d in destinos if d.get("alvo_uid")}
         trechos: list[dict[str, Any]] = list(mapa_previo.get("trechos", []))
         marcos: list[dict[str, Any]] = list(mapa_previo.get("marcos", []))
 

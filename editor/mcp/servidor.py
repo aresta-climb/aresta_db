@@ -452,7 +452,7 @@ class ServidorMCP:
 
         return app
 
-    def _encaminhar_via_proxy(
+    def encaminhar_via_proxy(
         self,
         url_http: str,
         mensagem: dict[str, Any],
@@ -521,7 +521,7 @@ class ServidorMCP:
                 return None
             for sessao_remota in sessoes_com_croqui:
                 if sessao_remota.id_croqui == id_croqui_req and sessao_remota.porta != self.porta:
-                    return self._encaminhar_via_proxy(
+                    return self.encaminhar_via_proxy(
                         sessao_remota.url_http,
                         mensagem,
                         porta_destino=sessao_remota.porta,
@@ -542,7 +542,7 @@ class ServidorMCP:
         if not self.croqui_aberto:
             if len(sessoes_com_croqui) == 1 and sessoes_com_croqui[0].porta != self.porta:
                 unica = sessoes_com_croqui[0]
-                return self._encaminhar_via_proxy(
+                return self.encaminhar_via_proxy(
                     unica.url_http,
                     mensagem,
                     porta_destino=unica.porta,

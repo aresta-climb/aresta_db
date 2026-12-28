@@ -20,8 +20,7 @@ import pygit2
 
 # Garante que a raiz do repositório esteja no sys.path para resolução de módulos
 _RAIZ_REPOSITORIO = Path(__file__).resolve().parent.parent
-if str(_RAIZ_REPOSITORIO) not in sys.path:  # pragma: no cover
-    sys.path.insert(0, str(_RAIZ_REPOSITORIO))
+sys.path[:] = list(dict.fromkeys([*sys.path, str(_RAIZ_REPOSITORIO)]))
 
 from editor.core.codigo_sessao import gerar_codigo_pull_request, obter_url_previa
 from editor.core.serializacao_util import ErroSerializacaoYaml, carregar_yaml

@@ -27,6 +27,7 @@ from editor.build import (
     executar_testes,
     filtrar_binarios_desnecessarios,
     filtrar_datas_desnecessarios,
+    garantir_raiz_no_sys_path,
     gerar_arquivo_icone,
     gerar_arquivo_icone_icns,
     gerar_manifesto_dependencias_flatpak,
@@ -857,3 +858,12 @@ def test_codigo_de_producao_empacotado_nao_importa_modulos_fake() -> None:
         "Módulos de produção empacotados não podem importar bibliotecas test-only (*_fake):\n"
         + "\n".join(violacoes)
     )
+
+
+def test_garantir_raiz_no_sys_path_insere_uma_unica_vez() -> None:
+    """Garante inserção idempotente no início da lista de caminhos de busca Python."""
+    caminhos: list[str] = ["/existente"]
+    assert garantir_raiz_no_sys_path("/raiz/repo", caminhos) is True
+    assert caminhos == ["/raiz/repo", "/existente"]
+    assert garantir_raiz_no_sys_path("/raiz/repo", caminhos) is False
+    assert caminhos == ["/raiz/repo", "/existente"]

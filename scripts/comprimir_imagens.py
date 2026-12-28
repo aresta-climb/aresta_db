@@ -3,11 +3,15 @@
 
 import argparse
 import io
+import logging
 import math
 import os
+from collections.abc import Callable, Sequence
 from pathlib import Path
 
 from PIL import Image
+
+logger = logging.getLogger(__name__)
 
 
 def comprimir_imagem_para_bytes(
@@ -41,7 +45,13 @@ def comprimir_imagem_para_bytes(
         return out_buf.getvalue(), img.width, img.height
 
 
-def comprimir_imagem(caminho_imagem: Path, quality: int = 85, max_area: int = 4194304) -> bool:
+def comprimir_imagem(
+    caminho_imagem: Path,
+    quality: int = 85,
+    max_area: int = 4194304,
+    *,
+    removedor: Callable[[Path], None] = os.remove,
+) -> bool:
     """Redimensiona e comprime uma imagem WebP se necessário no disco."""
     try:
         # Verifica se já está dentro dos limites
@@ -69,9 +79,13 @@ def comprimir_imagem(caminho_imagem: Path, quality: int = 85, max_area: int = 41
         # Se mudamos a extensão, apagar o original
         if caminho_final != caminho_imagem:
             try:
-                os.remove(caminho_imagem)
-            except Exception:
-                pass
+                removedor(caminho_imagem)
+            except Exception as exc:
+                logger.warning(
+                    "Não foi possível remover o arquivo original %s após conversão: %s",
+                    caminho_imagem,
+                    exc,
+                )
 
         print(
             f"  Otimizada: {caminho_imagem.name} ({size_original / 1024:.1f}KB -> {size_novo / 1024:.1f}KB)"
@@ -115,8 +129,7 @@ def processar_diretorio(diretorio: Path, quality: int, max_area: int, recursivo:
     print(f"\nConcluído! {otimizados} arquivos foram redimensionados/otimizados.")
 
 
-def main() -> None:
-
+def main(argv: Sequence[str] | None = None) -> None:
     parser = argparse.ArgumentParser(
         description="Utilitário para otimização em lote de imagens WebP no banco de dados."
     )
@@ -127,7 +140,7 @@ def main() -> None:
     )
     parser.add_argument("--recursivo", action="store_true", help="Processar subdiretórios.")
 
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
 
     input_path = Path(args.path)
 

@@ -78,6 +78,14 @@ def test_sessao_editor_headless_resolve_cenario_issue_108_sem_widgets(tmp_path: 
     app = garantir_aplicacao_qt_headless()
     assert app is not None
 
+    criacoes: list[list[str]] = []
+    app_criada = garantir_aplicacao_qt_headless(
+        obter_instancia=lambda: None,
+        fabrica_aplicacao=lambda args: (criacoes.append(args), app)[1],
+    )
+    assert app_criada is app
+    assert criacoes == [[]]
+
     raiz_repo = tmp_path / "repo"
     pasta_db = raiz_repo / "database" / "br_mg_betim_pedreira_dr_gravata"
     _criar_croqui_dr_gravata_fake(pasta_db)

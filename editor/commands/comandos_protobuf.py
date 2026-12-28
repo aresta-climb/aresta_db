@@ -724,7 +724,7 @@ class ComandoEditor(QUndoCommand):
     def alvo(self, valor: str | None) -> None:
         self._caminho_msg = valor
 
-    def _obter_msg(self, levantar_se_nao_encontrado: bool = False) -> Any:
+    def resolver_msg(self, levantar_se_nao_encontrado: bool = False) -> Any:
         """
         Resolve a mensagem alvo atual na árvore do modelo a partir de caminho_msg.
         Prioriza a resolução viva na árvore do modelo quando model e caminho_msg estão definidos,
@@ -773,7 +773,7 @@ class ComandoEditor(QUndoCommand):
 
     @property
     def msg(self) -> Any:
-        return self._obter_msg()
+        return self.resolver_msg()
 
     @msg.setter
     def msg(self, valor: Any) -> None:
@@ -977,7 +977,7 @@ class CmdAlterarCampo(ComandoEditor):
             if not isinstance(alvo, str):
                 self._msg_cache = alvo
 
-            msg_alvo = self._obter_msg()
+            msg_alvo = self.resolver_msg()
             self._modalidade_inferida = True
             if self.modalidade == "repeated_item":
                 if msg_alvo is not None and hasattr(msg_alvo, "DESCRIPTOR"):
@@ -1524,7 +1524,7 @@ class CmdAdicionarRepeated(ComandoEditor):
             )
             if not isinstance(alvo_efetivo, str):
                 self._msg_cache = alvo_efetivo
-            msg_alvo = self._obter_msg()
+            msg_alvo = self.resolver_msg()
             if msg_alvo is not None and hasattr(msg_alvo, "DESCRIPTOR"):
                 _validar_tipo_valor_campo(
                     msg_alvo.DESCRIPTOR.fields_by_name[self.campo_nome], valor, self.campo_nome
@@ -1619,7 +1619,7 @@ class CmdRemoverRepeated(ComandoEditor):
             )
             if not isinstance(alvo_efetivo, str):
                 self._msg_cache = alvo_efetivo
-            msg_alvo = self._obter_msg()
+            msg_alvo = self.resolver_msg()
             if valor_removido is None and msg_alvo is not None:
                 container = getattr(msg_alvo, self.campo_nome, None)
                 if container is not None and 0 <= index < len(container):

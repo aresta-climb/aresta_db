@@ -259,8 +259,7 @@ class GerenciadorHistorico(QObject):
 
     def _sincronizar_diario_pendente(self) -> None:
         """Agenda a sincronização do diário pendente no disco respeitando o debounce."""
-        if not self._diario:
-            return
+        assert self._diario is not None
         from PySide6.QtCore import QCoreApplication
 
         if self.intervalo_debounce_ms > 0 and QCoreApplication.instance() is not None:
@@ -276,8 +275,7 @@ class GerenciadorHistorico(QObject):
 
     def _sincronizar_diario_pendente_imediato(self) -> None:
         """Reescreve diario_pendente.bin imediatamente com os comandos pendentes atualmente na pilha."""
-        if not self._diario:
-            return
+        assert self._diario is not None
         current_idx = self._pilha.index()
         if self._total_base_salva > 0:
             base_efetiva = min(self._prefixo_salvo_intacto, current_idx)
@@ -501,7 +499,7 @@ class GerenciadorHistorico(QObject):
 
         def _obter_msg_segura(comando: Any) -> Any:
             try:
-                obter_fn = getattr(comando, "_obter_msg", None)
+                obter_fn = getattr(comando, "resolver_msg", None)
                 if callable(obter_fn):
                     return obter_fn(levantar_se_nao_encontrado=True)
                 return getattr(comando, "msg", None)

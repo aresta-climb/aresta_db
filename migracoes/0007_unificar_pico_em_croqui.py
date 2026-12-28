@@ -105,9 +105,7 @@ def transformar_dados_croqui(
     novo_arquivo_md: tuple[str, str] | None = None
     if desc_pico and desc_pico != resumo_atual:
         eh_paragrafo_curto_simples = (
-            "\n" not in desc_pico
-            and len(desc_pico) <= 240
-            and not desc_pico.startswith(("#", "!"))
+            "\n" not in desc_pico and len(desc_pico) <= 240 and not desc_pico.startswith(("#", "!"))
         )
         if not resumo_atual and eh_paragrafo_curto_simples:
             resumo_atual = desc_pico
@@ -135,7 +133,11 @@ def transformar_dados_croqui(
         dados["resumo"] = resumo_atual
 
     for campo in _CAMPOS_PROMOVIDOS_DO_PICO:
-        if campo not in dados and campo in primeiro_pico and primeiro_pico[campo] not in (None, "", []):
+        if (
+            campo not in dados
+            and campo in primeiro_pico
+            and primeiro_pico[campo] not in (None, "", [])
+        ):
             dados[campo] = primeiro_pico[campo]
 
     dados["ultima_migracao"] = MIGRATION_ID

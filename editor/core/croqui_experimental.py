@@ -35,7 +35,7 @@ class GerenciadorCroquiExperimental:
     def __init__(self, gerenciador_caminhos: GerenciadorCaminhos) -> None:
         self.caminhos: GerenciadorCaminhos = gerenciador_caminhos
 
-    def _criar_estrutura_croqui(
+    def criar_estrutura_croqui(
         self,
         id_croqui: str,
         nome_usuario: str,
@@ -135,7 +135,7 @@ class GerenciadorCroquiExperimental:
         """
         commit_base_sha = self._obter_commit_base_sha()
         # 1. Cria a estrutura base de pastas e metadados
-        caminho_raiz = self._criar_estrutura_croqui(
+        caminho_raiz = self.criar_estrutura_croqui(
             id_croqui,
             nome_usuario,
             id_original=id_croqui,
@@ -213,7 +213,7 @@ class GerenciadorCroquiExperimental:
                     )
 
         # 1. Inicializa o croqui experimental (cria pastas e metadados com commit_base_sha da main)
-        caminho_experimental = self._criar_estrutura_croqui(
+        caminho_experimental = self.criar_estrutura_croqui(
             id_oficial, nome_usuario, id_original=id_oficial, commit_base_sha=commit_base_sha
         )
 

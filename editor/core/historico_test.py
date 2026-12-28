@@ -626,8 +626,13 @@ class TestGerenciadorHistorico(unittest.TestCase):
 
     def test_sincronizar_sem_diario_retorna_imediatamente(self):
         gerenciador = GerenciadorHistorico(diario=None)
-        gerenciador._sincronizar_diario_pendente()
-        gerenciador._sincronizar_diario_pendente_imediato()
+        estado = {"valor": 0}
+        gerenciador.executar(ComandoTeste(estado, 0, 5, id_merge=42))
+        gerenciador.executar(ComandoTeste(estado, 5, 10, id_merge=42))
+        gerenciador.flush_diario_pendente()
+        gerenciador.desfazer()
+        gerenciador.refazer()
+        self.assertEqual(estado["valor"], 10)
 
     def test_desfazer_e_refazer_fazem_flush_diario(self):
         with tempfile.TemporaryDirectory() as temp_dir:
@@ -709,6 +714,7 @@ class TestGerenciadorHistorico(unittest.TestCase):
 
     def test_despachar_sinal_descarta_comando_sem_mensagem_alvo(self):
         croqui = Croqui()
+        patr = croqui.patrocinadores.add(nome="Apoiador")
         model = CroquiModel(croqui)
         gerenciador = GerenciadorHistorico()
 
@@ -723,26 +729,33 @@ class TestGerenciadorHistorico(unittest.TestCase):
             lambda *args: sinais_emitidos.append(("removido", args))
         )
 
-        cmd_campo = CmdAlterarCampo(model, croqui, "nome", "B")
+        cmd_campo = CmdAlterarCampo(model, patr, "nome", "B")
+        cmd_add = CmdAdicionarRepeated(model, croqui, "creditos", 0, "teste")
+        cmd_rem = CmdRemoverRepeated(model, croqui, "creditos", 0)
+
+        gerenciador.executar(cmd_campo)
+        gerenciador.executar(cmd_add)
+        gerenciador.executar(cmd_rem)
+        sinais_emitidos.clear()
+
+        # Invalida os alvos dos 3 comandos na pilha e percorre undo/redo pela API pública
         cmd_campo.caminho_msg = "setores_ou_grupos.99.setor"
         cmd_campo._msg_cache = None
-
-        gerenciador._despachar_sinal(cmd_campo, is_undo=False)
-        gerenciador._despachar_sinal(cmd_campo, is_undo=True)
-
-        cmd_add = CmdAdicionarRepeated(model, croqui, "creditos", 0, "teste")
         cmd_add.caminho_msg = "setores_ou_grupos.99"
         cmd_add._msg_cache = None
-        gerenciador._despachar_sinal(cmd_add, is_undo=False)
-        gerenciador._despachar_sinal(cmd_add, is_undo=True)
-
-        cmd_rem = CmdRemoverRepeated(model, croqui, "creditos", 0)
         cmd_rem.caminho_msg = "setores_ou_grupos.99"
         cmd_rem._msg_cache = None
-        gerenciador._despachar_sinal(cmd_rem, is_undo=False)
-        gerenciador._despachar_sinal(cmd_rem, is_undo=True)
 
-        gerenciador._despachar_sinal(None, is_undo=False)
+        gerenciador.desfazer()
+        gerenciador.desfazer()
+        gerenciador.desfazer()
+        gerenciador.refazer()
+        gerenciador.refazer()
+        gerenciador.refazer()
+
+        # Sinal indexChanged apontando para índice sem comando (command(...) is None) é descartado
+        gerenciador.limpar()
+        gerenciador.obter_pilha().indexChanged.emit(5)
         self.assertEqual(len(sinais_emitidos), 0)
 
     def test_despachar_sinal_sucesso_todos_comandos_canonicos(self):
@@ -758,77 +771,82 @@ class TestGerenciadorHistorico(unittest.TestCase):
         gerenciador.sinal_item_adicionado.connect(lambda *args: sinais_adicionado.append(args))
         gerenciador.sinal_item_removido.connect(lambda *args: sinais_removido.append(args))
 
-        # 1. CmdAlterarCampo (redo e undo)
+        # 1. CmdAlterarCampo (executar/redo e desfazer/undo)
         cmd_campo = CmdAlterarCampo(model, croqui, "nome", "Novo Pico")
-        gerenciador._despachar_sinal(cmd_campo, is_undo=False)
+        gerenciador.executar(cmd_campo)
         self.assertEqual(sinais_campo[-1], (id(croqui), "nome", "Novo Pico"))
 
-        gerenciador._despachar_sinal(cmd_campo, is_undo=True)
+        gerenciador.desfazer()
         self.assertEqual(sinais_campo[-1], (id(croqui), "nome", "Pico"))
 
-        # 2. CmdAdicionarRepeated (redo e undo)
+        # 2. CmdAdicionarRepeated (executar e desfazer)
         cmd_add = CmdAdicionarRepeated(model, croqui, "creditos", index=0, valor="Novo Autor")
-        gerenciador._despachar_sinal(cmd_add, is_undo=False)
+        gerenciador.executar(cmd_add)
         self.assertEqual(sinais_adicionado[-1], (id(croqui), "creditos", 0))
 
-        gerenciador._despachar_sinal(cmd_add, is_undo=True)
+        gerenciador.desfazer()
         self.assertEqual(sinais_removido[-1], (id(croqui), "creditos", 0))
 
-        # 3. CmdRemoverRepeated (redo e undo)
+        # 3. CmdRemoverRepeated (executar e desfazer)
         cmd_rem = CmdRemoverRepeated(model, croqui, "creditos", 0)
-        gerenciador._despachar_sinal(cmd_rem, is_undo=False)
+        gerenciador.executar(cmd_rem)
         self.assertEqual(sinais_removido[-1], (id(croqui), "creditos", 0))
 
-        gerenciador._despachar_sinal(cmd_rem, is_undo=True)
+        gerenciador.desfazer()
         self.assertEqual(sinais_adicionado[-1], (id(croqui), "creditos", 0))
 
-        # 4. CmdMacro com subcomandos (redo e undo)
+        # 4. CmdMacro com subcomandos (executar e desfazer)
         macro = CmdMacro(
             [
                 CmdAlterarCampo(model, croqui, "nome", "Nome Macro 1", valor_antigo="Pico"),
                 CmdAlterarCampo(model, croqui, "nome", "Nome Macro 2", valor_antigo="Nome Macro 1"),
             ]
         )
-        gerenciador._despachar_sinal(macro, is_undo=False)
+        gerenciador.executar(macro)
         self.assertEqual(sinais_campo[-1], (id(croqui), "nome", "Nome Macro 2"))
 
-        gerenciador._despachar_sinal(macro, is_undo=True)
+        gerenciador.desfazer()
         self.assertEqual(sinais_campo[-1], (id(croqui), "nome", "Pico"))
         self.assertEqual(sinais_campo[-2], (id(croqui), "nome", "Nome Macro 1"))
 
-        # 5. Fallback comando com atributo msg sem _obter_msg
+        # 5. Fallback comando com atributo msg sem resolver_msg
         class CmdComMsgDireta(CmdAlterarCampo):
-            _obter_msg = None
-            msg = None
+            resolver_msg = None  # type: ignore[assignment]
+            msg = None  # type: ignore[assignment]
 
             def __init__(self, msg_alvo):
+                QUndoCommand.__init__(self, "CmdDireto")
+                self.pode_mesclar = False
                 self.msg = msg_alvo
                 self.campo_nome = "nome"
                 self.valor_antigo = "Antigo"
                 self.valor_novo = "Novo"
 
-            def childCount(self):
-                return 0
+            def redo(self):
+                pass
+
+            def undo(self):
+                pass
 
         cmd_direto = CmdComMsgDireta(croqui)
-        gerenciador._despachar_sinal(cmd_direto, is_undo=False)
+        gerenciador.executar(cmd_direto)
         self.assertEqual(sinais_campo[-1], (id(croqui), "nome", "Novo"))
 
         # 6. Comando composto nativo do Qt (childCount > 0)
         pai = QUndoCommand()
-        filho = CmdAlterarCampo(model, croqui, "nome", "Filho Qt", parent=pai)
+        _filho = CmdAlterarCampo(model, croqui, "nome", "Filho Qt", parent=pai)
         self.assertEqual(pai.childCount(), 1)
-        gerenciador._despachar_sinal(pai, is_undo=False)
+        gerenciador.executar(pai)
         self.assertEqual(sinais_campo[-1], (id(croqui), "nome", "Filho Qt"))
 
     def test_on_index_changed_sem_diferenca_ou_pausado(self):
         gerenciador = GerenciadorHistorico()
         # Sem diferença no índice: nada faz
-        gerenciador._on_index_changed(0)
+        gerenciador.obter_pilha().indexChanged.emit(0)
 
         # Com gravação pausada
         gerenciador._gravacao_pausada = True
-        gerenciador._on_index_changed(5)
+        gerenciador.obter_pilha().indexChanged.emit(5)
         self.assertEqual(gerenciador._ultimo_index, 5)
 
     def test_slot_on_index_changed_registrado_no_metaobject_e_getattr_protege_privados(self):

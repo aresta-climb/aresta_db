@@ -7,23 +7,20 @@ Testes comportamentais e guardião AST da governança da suíte de testes do `ar
 
 from __future__ import annotations
 
-import json
 from pathlib import Path
 
 from tests.governanca_testes import (
     MetricasArquivoGovernanca,
     analisar_arquivo_governanca,
-    carregar_baseline_governanca,
     coletar_arquivos_python_em_database,
     coletar_arquivos_sem_espelho_teste,
     coletar_imports_fake_em_producao,
     coletar_metricas_repositorio,
     coletar_testes_prefixo_legado,
-    validar_ratchet_governanca,
+    validar_governanca_zero,
 )
 
 RAIZ_REPOSITORIO = Path(__file__).resolve().parent.parent
-CAMINHO_BASELINE = Path(__file__).resolve().parent / "baseline_governanca_testes.json"
 
 
 def test_analisar_arquivo_detecta_unittest_mock_e_mocker(tmp_path: Path) -> None:
@@ -94,6 +91,8 @@ def test_analisar_arquivo_conta_pragma_e_except_silencioso_fora_editor(tmp_path:
     pasta_scripts.mkdir()
     arq = pasta_scripts / "ferramenta.py"
     arq.write_text(
+        "LITERAL_IGNORADO = 'pragma: no cover em string literal nao conta'\n"
+        "\n"
         "def rodar():\n"
         "    try:\n"
         "        return 1\n"
@@ -149,64 +148,26 @@ def test_proibicoes_absolutas_detectam_fake_em_prod_sem_espelho_prefixo_e_py_em_
     assert py_db == ["database/croqui_x/script_solto.py"]
 
 
-def test_validar_ratchet_bloqueia_novo_regressao_e_exige_auto_aperto() -> None:
-    baseline = {
-        "a_test.py": {"chamadas_privadas": 4},
-        "b_test.py": {"pragma_no_cover": 2},
-        "removido_test.py": {"chamadas_privadas": 1},
-    }
+def test_validar_governanca_zero_rejeita_qualquer_violacao_nas_cinco_metricas() -> None:
     medido = {
-        "a_test.py": MetricasArquivoGovernanca(chamadas_privadas=5),  # Regressão
-        "b_test.py": MetricasArquivoGovernanca(pragma_no_cover=1),  # Auto-aperto
-        "novo_test.py": MetricasArquivoGovernanca(chamadas_privadas=1),  # Novo violador
-    }
-    erros = validar_ratchet_governanca(medido, baseline)
-    texto = "\n".join(erros)
-    assert "a_test.py" in texto and "Regressão" in texto
-    assert "b_test.py" in texto and "Auto-aperto" in texto
-    assert "novo_test.py" in texto and "não permitido" in texto
-    assert "removido_test.py" in texto and "Auto-aperto" in texto
-
-
-def test_validar_ratchet_proibe_absolutamente_unittest_mock_e_monkeypatch_mesmo_no_baseline() -> (
-    None
-):
-    baseline = {
-        "legado_test.py": {"unittest_mock": 2},
-        "env_test.py": {"monkeypatch_mutacao": 1},
-    }
-    medido = {
-        "legado_test.py": MetricasArquivoGovernanca(unittest_mock=2),
-        "env_test.py": MetricasArquivoGovernanca(),
-        "novo_mp_test.py": MetricasArquivoGovernanca(monkeypatch_mutacao=1),
-    }
-    erros = validar_ratchet_governanca(medido, baseline)
-    texto = "\n".join(erros)
-    assert "legado_test.py (unittest_mock): encontrado 2" in texto
-    assert "legado_test.py (unittest_mock): entrada no baseline (2)" in texto
-    assert "env_test.py (monkeypatch_mutacao): entrada no baseline (1)" in texto
-    assert "novo_mp_test.py (monkeypatch_mutacao): encontrado 1" in texto
-    assert "injeção de dependência explícita ou Fake determinístico" in texto
-
-
-def test_validar_ratchet_aceita_correspondencia_exata() -> None:
-    baseline = {"a_test.py": {"chamadas_privadas": 3, "pragma_no_cover": 1}}
-    medido = {
-        "a_test.py": MetricasArquivoGovernanca(chamadas_privadas=3, pragma_no_cover=1),
+        "a_test.py": MetricasArquivoGovernanca(unittest_mock=2, monkeypatch_mutacao=1),
+        "b_test.py": MetricasArquivoGovernanca(chamadas_privadas=3),
+        "c.py": MetricasArquivoGovernanca(pragma_no_cover=1, except_silencioso_fora_editor=1),
         "limpo_test.py": MetricasArquivoGovernanca(),
     }
-    assert validar_ratchet_governanca(medido, baseline) == []
+    erros = validar_governanca_zero(medido)
+    texto = "\n".join(erros)
+    assert len(erros) == 5
+    assert "a_test.py (unittest_mock): encontrado 2" in texto
+    assert "a_test.py (monkeypatch_mutacao): encontrado 1" in texto
+    assert "b_test.py (chamadas_privadas): encontrado 3" in texto
+    assert "c.py (pragma_no_cover): encontrado 1" in texto
+    assert "c.py (except_silencioso_fora_editor): encontrado 1" in texto
+    assert "limpo_test.py" not in texto
 
 
-def test_carregar_baseline_invalido_falha_explicito(tmp_path: Path) -> None:
-    caminho = tmp_path / "baseline.json"
-    caminho.write_text(json.dumps(["nao_e_dict"]), encoding="utf-8")
-    try:
-        carregar_baseline_governanca(caminho)
-    except ValueError as exc:
-        assert "dicionário" in str(exc)
-    else:
-        raise AssertionError("Esperava ValueError para JSON inválido")
+def test_validar_governanca_zero_aceita_repositorio_limpo() -> None:
+    assert validar_governanca_zero({"ok_test.py": MetricasArquivoGovernanca()}) == []
 
 
 def test_guardiao_repositorio_proibicoes_absolutas() -> None:
@@ -217,9 +178,9 @@ def test_guardiao_repositorio_proibicoes_absolutas() -> None:
     assert coletar_arquivos_python_em_database(RAIZ_REPOSITORIO) == []
 
 
-def test_guardiao_repositorio_ratchet_governanca_testes() -> None:
-    """Garante zero novos mocks/monkeypatch/privados/pragma/except silencioso e auto-aperto no baseline."""
-    baseline = carregar_baseline_governanca(CAMINHO_BASELINE)
+def test_guardiao_repositorio_governanca_zero_absoluto() -> None:
+    """Garante tolerância zero absoluta (sem baseline legado) nas 5 métricas AST em todo o repositório."""
+    assert not (Path(__file__).resolve().parent / "baseline_governanca_testes.json").exists()
     medido = coletar_metricas_repositorio(RAIZ_REPOSITORIO)
-    erros = validar_ratchet_governanca(medido, baseline)
-    assert erros == [], "Violações do ratchet de governança de testes:\n" + "\n".join(erros)
+    erros = validar_governanca_zero(medido)
+    assert erros == [], "Violações de governança AST detectadas:\n" + "\n".join(erros)

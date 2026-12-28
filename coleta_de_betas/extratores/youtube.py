@@ -32,7 +32,8 @@ MAX_RESULTADOS_PAGINA_INNERTUBE = 50
 _CODIGOS_HTTP_TRANSITORIOS = frozenset({429, 502, 503, 504})
 
 
-def _criar_cliente_http_youtube_padrao() -> ClienteHttpProtocolo:
+def criar_cliente_http_youtube_padrao() -> ClienteHttpProtocolo:
+    """Cria o cliente HTTP padrão (`primp`) utilizado nas consultas ao YouTube InnerTube."""
     return cast(
         ClienteHttpProtocolo,
         primp.Client(
@@ -157,7 +158,7 @@ class ExtratorYouTube:
         dormir: Callable[[float], None] = time.sleep,
     ) -> None:
         self._cliente_http_fixo = cliente_http
-        self._fabrica_cliente_http = fabrica_cliente_http or _criar_cliente_http_youtube_padrao
+        self._fabrica_cliente_http = fabrica_cliente_http or criar_cliente_http_youtube_padrao
         self._local = threading.local()
         self._intervalo_minimo_s = float(intervalo_minimo_s)
         self._backoff_retry_s = float(backoff_retry_s)
@@ -233,7 +234,8 @@ class ExtratorYouTube:
             },
             "query": query,
         }
-        for tentativa in range(2):
+        tentativa = 0
+        while True:
             self._aguardar_pacing()
             cliente = self._obter_cliente_http()
             try:
@@ -245,6 +247,7 @@ class ExtratorYouTube:
                 )
             except Exception as e:
                 if tentativa == 0:
+                    tentativa += 1
                     self._preparar_retry_thread()
                     continue
                 self._descartar_cliente_thread()
@@ -254,13 +257,13 @@ class ExtratorYouTube:
                 return _extrair_itens_innertube(resposta.json(), max_resultados=max_resultados)
 
             if resposta.status_code in _CODIGOS_HTTP_TRANSITORIOS and tentativa == 0:
+                tentativa += 1
                 self._preparar_retry_thread()
                 continue
 
             raise RuntimeError(
                 f"Erro no YouTube InnerTube ({resposta.status_code}): {resposta.text}"
             )
-        raise AssertionError("Inalcançável")  # pragma: no cover
 
     def executar_query_bruta(
         self,

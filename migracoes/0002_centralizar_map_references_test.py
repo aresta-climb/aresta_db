@@ -802,7 +802,9 @@ def test_migrar_cobre_guardas_id_inline_setor_multi_barra_e_frontmatter_vazio(tm
     dir_migrado.mkdir()
     (dir_migrado / "croqui.yaml").write_text("id: ok\nultima_migracao: 2\n", encoding="utf-8")
     migrar(dir_migrado)
-    assert (dir_migrado / "croqui.yaml").read_text(encoding="utf-8") == "id: ok\nultima_migracao: 2\n"
+    assert (dir_migrado / "croqui.yaml").read_text(
+        encoding="utf-8"
+    ) == "id: ok\nultima_migracao: 2\n"
 
     # Inline setor/grupo com id_no_mapa, múltiplos grupos além dos mapas e .md com YAML vazio
     db_path = tmp_path / "completo"
@@ -844,7 +846,9 @@ escaladas:
     assert any(r.get("setor") == "Setor Lista Com Id" and r["ids"] == ["S2"] for r in refs)
     assert any(r.get("escalada") == "Via Excedente" and r["ids"] == ["1", "B"] for r in refs)
 
-    falhas = carregar_yaml((db_path / "ids_no_mapa_nao_encontrados.yaml").read_text(encoding="utf-8"))
+    falhas = carregar_yaml(
+        (db_path / "ids_no_mapa_nao_encontrados.yaml").read_text(encoding="utf-8")
+    )
     assert any(f["escalada"] == "Via Excedente" and f["ids_procurados"] == "99" for f in falhas)
 
     # Propaga contexto via `grupo` -> `arquivo_setor` com falha multi-barra e mescla com YAML de falhas existente
@@ -973,4 +977,3 @@ escaladas:
         f["escalada"] == "Via Multi Falha" and f.get("grupo_contexto") == "Grupo Externo"
         for f in falhas_grupo
     )
-

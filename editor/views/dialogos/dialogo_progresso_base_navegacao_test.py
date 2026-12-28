@@ -20,7 +20,16 @@ from geoespacial.cliente_terrarium_fake import ClienteTerrariumFake
 
 
 def test_executar_em_background_atualiza_log_streaming_in_place_e_conclui(qtbot: Any) -> None:
-    overpass_fake = ClienteOverpassFake(
+    class _OverpassComStreaming(ClienteOverpassFake):
+        def executar_query_ql(self, query_ql: str, **kwargs: Any) -> list[dict[str, Any]]:
+            ao_progresso = kwargs.get("ao_progresso")
+            if ao_progresso is not None:
+                ao_progresso("Iniciando consulta Overpass...", 10)
+                ao_progresso("Recebendo dados OSM (12 KB)...", 20)
+                ao_progresso("Recebendo dados OSM (48 KB)...", 25)
+            return super().executar_query_ql(query_ql, **kwargs)
+
+    overpass_fake = _OverpassComStreaming(
         elementos_padrao=[
             {
                 "type": "way",
@@ -44,14 +53,6 @@ def test_executar_em_background_atualiza_log_streaming_in_place_e_conclui(qtbot:
     )
     qtbot.addWidget(dlg)
 
-    # Dispara múltiplas mensagens consecutivas de streaming para validar substituição in-place
-    dlg._registrar_progresso("Iniciando consulta Overpass...", 10)
-    dlg._registrar_progresso("Recebendo dados OSM (12 KB)...", 20)
-    dlg._registrar_progresso("Recebendo dados OSM (48 KB)...", 25)
-    linhas_parciais = dlg.lista_etapas.toPlainText().splitlines()
-    assert len([ln for ln in linhas_parciais if "Recebendo dados OSM" in ln]) == 1
-    assert "48 KB" in linhas_parciais[-1]
-
     def _auto_concluir_quando_pronto() -> None:
         if dlg.btn_concluir.isEnabled():
             dlg.btn_concluir.click()
@@ -63,6 +64,11 @@ def test_executar_em_background_atualiza_log_streaming_in_place_e_conclui(qtbot:
 
     assert codigo == QDialog.DialogCode.Accepted
     assert dlg.barra_progresso.value() == 100
+    linhas_streaming = [
+        ln for ln in dlg.lista_etapas.toPlainText().splitlines() if "Recebendo dados OSM" in ln
+    ]
+    assert len(linhas_streaming) == 1
+    assert "48 KB" in linhas_streaming[0]
     assert dlg.resultado is not None
     assert len(dlg.resultado.base_vetorial.feicoes_lineares) == 1
     assert len(dlg.resultado.base_vetorial.curvas_nivel) >= 1

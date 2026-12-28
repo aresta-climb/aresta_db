@@ -19,8 +19,7 @@ from botocore.config import Config
 from botocore.exceptions import ClientError
 
 RAIZ_REPO = Path(__file__).resolve().parent.parent
-if str(RAIZ_REPO) not in sys.path:  # pragma: no cover
-    sys.path.insert(0, str(RAIZ_REPO))
+sys.path[:] = list(dict.fromkeys([*sys.path, str(RAIZ_REPO)]))
 
 from serving.sincronizar_d1_lib import sincronizar_catalogo_d1
 

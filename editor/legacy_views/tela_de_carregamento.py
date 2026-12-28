@@ -1074,7 +1074,7 @@ class TelaDeCarregamento(QDialog):
         self._encerrar_recursos_agente_ia()
         super().closeEvent(event)
 
-    def _abrir_croqui_via_mcp(self, caminho: Path) -> dict[str, Any]:
+    def abrir_croqui_via_mcp(self, caminho: Path) -> dict[str, Any]:
         """Seleciona o croqui solicitado via MCP, prepara handoff da sessão ACP e aceita o diálogo."""
         if self._gerenciador_agente_ia is not None and self.painel_agente_ia is not None:
             self._handoff_preparado = bool(
@@ -1105,7 +1105,7 @@ class TelaDeCarregamento(QDialog):
             servidor=self.servidor_mcp,
             storage=self.storage,
             usuario=self.usuario,
-            callback_abrir_croqui=self._abrir_croqui_via_mcp,
+            callback_abrir_croqui=self.abrir_croqui_via_mcp,
         )
         if iniciar_rede and not self.servidor_mcp.esta_ativo:
             self.servidor_mcp.iniciar()

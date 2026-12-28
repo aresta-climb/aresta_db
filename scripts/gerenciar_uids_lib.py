@@ -8,6 +8,7 @@ de identificadores imutáveis NanoID 14c em Base62 para todo o ecossistema Arest
 O uso da biblioteca externa 'nanoid' é estritamente encapsulado neste módulo.
 """
 
+import logging
 import re
 import string
 import urllib.parse
@@ -16,6 +17,8 @@ from pathlib import Path
 from typing import Any
 
 import nanoid
+
+logger = logging.getLogger(__name__)
 
 from editor.core.serializacao_util import (
     carregar_yaml,
@@ -95,7 +98,8 @@ def extrair_uid_de_url(url: str) -> str | None:
 
     try:
         parsed = urllib.parse.urlparse(texto)
-    except Exception:
+    except Exception as exc:
+        logger.warning("URL malformada ao extrair UID (%r): %s", url, exc)
         return None
 
     host = parsed.netloc.lower()
@@ -184,7 +188,8 @@ def sanear_uids_croqui(
             lido = carregar_yaml(caminho_yaml.read_text(encoding="utf-8"))
             if isinstance(lido, dict):
                 dados_croqui = lido
-        except Exception:
+        except Exception as exc:
+            logger.warning("Falha ao ler %s durante saneamento de UIDs: %s", caminho_yaml, exc)
             dados_croqui = {}
 
     if dados_croqui:
@@ -296,7 +301,12 @@ def sanear_uids_croqui(
                 try:
                     fm, corpo_lido = parse_md_com_frontmatter(md_path, lancar_erro_yaml=True)
                     cache_md_memoria[md_path.name] = (fm, corpo_lido)
-                except Exception:
+                except Exception as exc:
+                    logger.warning(
+                        "Ignorando Markdown inválido %s durante saneamento de UIDs: %s",
+                        md_path,
+                        exc,
+                    )
                     continue
 
     dados_md_carregados: dict[Path, tuple[dict[str, Any], str, bool]] = {}

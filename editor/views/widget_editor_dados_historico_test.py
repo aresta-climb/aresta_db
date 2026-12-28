@@ -39,10 +39,10 @@ def test_widget_editor_dados_integracao_historico(qtbot):
 
         # Seleciona o nó raiz na árvore (Croqui)
         croqui_idx = editor_dados.tree_model.index(0, 0)
+        editor_dados.tree_view.selectionModel().clearSelection()
         editor_dados.tree_view.selectionModel().select(
             croqui_idx, editor_dados.tree_view.selectionModel().SelectionFlag.ClearAndSelect
         )
-        editor_dados._on_tree_selection_changed(None, None)
 
         # Encontra o campo de texto do nome do Croqui
         line_edits = form.findChildren(QLineEdit)
@@ -117,10 +117,10 @@ def test_atalho_qlineedit_engole_desfazer_global_e_como_evitar(qtbot):
         editor_dados = janela.pagina_dados.editor_dados
         form = editor_dados.form_padrao
         croqui_idx = editor_dados.tree_model.index(0, 0)
+        editor_dados.tree_view.selectionModel().clearSelection()
         editor_dados.tree_view.selectionModel().select(
             croqui_idx, editor_dados.tree_view.selectionModel().SelectionFlag.ClearAndSelect
         )
-        editor_dados._on_tree_selection_changed(None, None)
 
         line_edits = form.findChildren(QLineEdit)
         edit_nome = next(le for le in line_edits if le.property("protobuf_field") == "nome")
@@ -175,10 +175,10 @@ def test_widget_editor_dados_integracao_esvaziamento_presenca_e_undo_redo(qtbot)
         form = editor_dados.form_padrao
 
         setor_idx = editor_dados.tree_model.index(0, 0)
+        editor_dados.tree_view.selectionModel().clearSelection()
         editor_dados.tree_view.selectionModel().select(
             setor_idx, editor_dados.tree_view.selectionModel().SelectionFlag.ClearAndSelect
         )
-        editor_dados._on_tree_selection_changed(None, None)
         QApplication.processEvents()
 
         # 1. Verifica ausência de botões contextuais "Adicionar" e "Remover" nos cards individuais

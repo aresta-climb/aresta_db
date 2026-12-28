@@ -12,6 +12,7 @@ from coleta_de_betas.extratores.blog import (
     ItemMidiaColetada,
     _BuscadorDuckDuckGoPadrao,
     classificar_fonte_url,
+    criar_cliente_http_blog_padrao,
     eh_nome_escalada_placeholder,
     eh_url_bloqueada,
     extrair_midias_embutidas_html,
@@ -529,7 +530,7 @@ def test_buscador_duckduckgo_padrao_keep_alive_sem_limite_preventivo_e_retry_rea
                 texto='<iframe src="https://www.youtube.com/embed/EmbRec01"></iframe>',
             )
 
-        def post(self, url: str, **_kw: object) -> object:  # pragma: no cover
+        def post(self, url: str, **_kw: object) -> object:
             raise NotImplementedError(url)
 
     ext_blog = ExtratorBlog(
@@ -539,7 +540,7 @@ def test_buscador_duckduckgo_padrao_keep_alive_sem_limite_preventivo_e_retry_rea
     embeds = ext_blog.extrair_embeds_de_blog("https://blog.com/artigo", "Artigo")
     assert [e.midia.url for e in embeds] == ["https://youtube.com/watch?v=EmbRec01"]
     assert tentativas_html[0] == 2
-    assert ExtratorBlog(buscador=BuscadorWebFake())._obter_cliente_http() is not None
+    assert criar_cliente_http_blog_padrao() is not None
 
     # Pacing zerado e deduplicação de variantes normalizadas na mesma query (executar_query_bruta)
     buscador_zero = _BuscadorDuckDuckGoPadrao(fabrica_ddgs=_SessaoDdgsFake, intervalo_minimo_s=0.0)

@@ -381,8 +381,6 @@ class CroquiController:
             novo_norm = novo_norm[2:]
         if not antigo_norm or antigo_norm == novo_norm:
             return None
-        if not hasattr(self.model, "obter_croqui_readonly"):
-            return None
 
         from editor.core.imagens_croqui import extrair_caminhos_imagens
 

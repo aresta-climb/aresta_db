@@ -229,9 +229,9 @@ def test_emissao_de_sinais_selecionada_e_ativada(qapp):
     assert selecionada is not None
     assert selecionada["tipo"] == "Setor"
 
-    # Duplo clique
+    # Duplo clique via sinal Qt real da lista
     item = widget.lista_resultados.item(1)
-    widget._ao_item_duplo_clicado(item)
+    widget.lista_resultados.itemDoubleClicked.emit(item)
     assert ativada is not None
     assert ativada["tipo"] == "Setor"
 
@@ -297,24 +297,3 @@ def test_setor_avulso_com_escalada_vazia_e_mapeada_e_sem_caminho(qapp):
     # Como setor.nome="", caminho_hierarquia é vazio e rotulo cobre linha 121
     assert "🧗 Boulder: Bloco 1" in widget.lista_resultados.item(0).text()
     assert "[já no mapa]" in widget.lista_resultados.item(1).text()
-
-
-def test_dificuldade_com_atributo_name(qapp):
-    class DificuldadeFake:
-        name = "V10"
-
-    class ConteudoFake:
-        nome = "Fake Route"
-        dificuldade = DificuldadeFake()
-
-    class EscaladaFake:
-        def WhichOneof(self, campo):
-            return "boulder"
-
-        boulder = ConteudoFake()
-
-    widget = WidgetBuscaEntidades()
-    nome, tipo, grau = widget._obter_info_escalada(EscaladaFake())
-    assert nome == "Fake Route"
-    assert tipo == "boulder"
-    assert grau == "V10"

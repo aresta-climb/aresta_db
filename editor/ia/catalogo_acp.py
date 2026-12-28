@@ -14,7 +14,7 @@ import stat
 import tarfile
 import uuid
 import zipfile
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Protocol, runtime_checkable
@@ -84,7 +84,7 @@ class AmbienteSistemaAcpProtocolo(Protocol):
 class ClienteHttpRegistroHttpx:
     """Implementação HTTP de produção baseada em `httpx`."""
 
-    def obter_json(self, url: str, timeout: float = 10.0) -> dict[str, Any]:  # pragma: no cover
+    def obter_json(self, url: str, timeout: float = 10.0) -> dict[str, Any]:
         with httpx.Client(timeout=timeout, follow_redirects=True) as cliente:
             resp = cliente.get(url)
             resp.raise_for_status()
@@ -99,7 +99,7 @@ class ClienteHttpRegistroHttpx:
         destino: Path,
         timeout: float = 60.0,
         ao_progresso: Callable[[int, int], None] | None = None,
-    ) -> None:  # pragma: no cover
+    ) -> None:
         destino.parent.mkdir(parents=True, exist_ok=True)
         with httpx.Client(timeout=timeout, follow_redirects=True) as cliente:
             with cliente.stream("GET", url) as resp:
@@ -117,30 +117,58 @@ class ClienteHttpRegistroHttpx:
 class AmbienteSistemaAcpPadrao:
     """Implementação real do ambiente do sistema operacional atual."""
 
+    def __init__(
+        self,
+        *,
+        sistema: str | None = None,
+        arquitetura: str | None = None,
+        em_flatpak: bool | None = None,
+        home: Path | None = None,
+        ambiente: Mapping[str, str] | None = None,
+    ) -> None:
+        self._sistema_override = sistema
+        self._arquitetura_override = arquitetura
+        self._em_flatpak_override = em_flatpak
+        self._home_override = home
+        self._ambiente_override = ambiente
+
     @property
     def sistema(self) -> str:
-        return obter_identificador_plataforma()
+        return (
+            self._sistema_override
+            if self._sistema_override is not None
+            else obter_identificador_plataforma()
+        )
 
     @property
     def arquitetura(self) -> str:
-        return platform.machine()
+        return (
+            self._arquitetura_override
+            if self._arquitetura_override is not None
+            else platform.machine()
+        )
 
     @property
     def em_flatpak(self) -> bool:
-        return Path("/.flatpak-info").exists()
+        return (
+            self._em_flatpak_override
+            if self._em_flatpak_override is not None
+            else Path("/.flatpak-info").exists()
+        )
 
     def encontrar_no_path(self, nome: str) -> Path | None:
         encontrado = shutil.which(nome)
         return Path(encontrado) if encontrado else None
 
-    def diretorios_busca_local(self) -> list[Path]:  # pragma: no cover
+    def diretorios_busca_local(self) -> list[Path]:
         if self.em_flatpak:
             return []
-        home = Path.home()
+        home = self._home_override if self._home_override is not None else Path.home()
+        env = self._ambiente_override if self._ambiente_override is not None else os.environ
         candidatos: list[Path] = []
         if self.sistema.startswith("win"):
-            local_app = os.environ.get("LOCALAPPDATA", "").strip()
-            app_data = os.environ.get("APPDATA", "").strip()
+            local_app = env.get("LOCALAPPDATA", "").strip()
+            app_data = env.get("APPDATA", "").strip()
             if local_app:
                 candidatos.append(Path(local_app) / "agy" / "bin")
                 candidatos.append(Path(local_app) / "Programs")

@@ -247,7 +247,7 @@ class PublishController:
         self.progresso_pr: QProgressDialog | None = None
         self._dialogo_sucesso_ativo: DialogoSucessoPR | None = None
 
-    def _tem_worker_ativo(self) -> bool:
+    def tem_worker_ativo(self) -> bool:
         """Retorna True se houver qualquer worker criado, enfileirado pós-salvamento ou em execução."""
         return any(
             w is not None
@@ -465,7 +465,7 @@ class PublishController:
         Inicia o fluxo de publicação consultando atualizações da loja em `QThread` fora da UI thread,
         mantendo o bloqueio de publicação até a resposta sem congelar a interface gráfica.
         """
-        if not self.workspace or not self.auth or self._tem_worker_ativo():
+        if not self.workspace or not self.auth or self.tem_worker_ativo():
             return
 
         parent_dialogo = self.parent if isinstance(self.parent, QWidget) else None
@@ -570,7 +570,7 @@ class PublishController:
 
     def _iniciar_pre_verificacao_pr(self, pr_branch: str, pr_url: str) -> None:
         """Executa verificação da PR aberta e sincronização remota em `QThread` com autosave pausado."""
-        if self._tem_worker_ativo():
+        if self.tem_worker_ativo():
             return
         id_croqui = self._obter_id_croqui_atual()
         caminho_db = (
@@ -686,7 +686,7 @@ class PublishController:
         manter_local: bool,
     ) -> None:
         """Executa resolução explícita de conflito em `QThread` antes de atualizar a PR."""
-        if self._tem_worker_ativo():
+        if self.tem_worker_ativo():
             return
         servico = self._obter_servico_submissao_efetivo()
         caminho_db = self.workspace.obter_caminho_database()
@@ -795,7 +795,7 @@ class PublishController:
         """
         Configura e inicia a tarefa de background para publicação com autosave pausado.
         """
-        if self._tem_worker_ativo():
+        if self.tem_worker_ativo():
             return
         texto = "Atualizando Pull Request..." if modo_atualizacao else "Iniciando publicação..."
         self._recarregar_apos_publicacao = recarregar_ao_final
@@ -1145,7 +1145,7 @@ class PublishController:
         Inicia `TarefaPublicacao` (`QThread`) na thread Qt com autosave pausado, progresso visível
         na GUI e `DialogoSucessoPR` não-modal ao final, retornando um `Future` resolvido ao término.
         """
-        if self._tem_worker_ativo():
+        if self.tem_worker_ativo():
             raise RuntimeError(
                 "Já existe uma publicação ou verificação de Pull Request em andamento."
             )

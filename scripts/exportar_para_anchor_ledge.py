@@ -11,8 +11,7 @@ from typing import Any
 # Adiciona o diretório gerado ao PYTHONPATH para conseguir importar o croqui_pb2
 PROJECT_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 GENERATED_PROTO_DIR = os.path.join(PROJECT_ROOT, "aresta_api", "proto", "generated")
-if GENERATED_PROTO_DIR not in sys.path:
-    sys.path.insert(0, GENERATED_PROTO_DIR)
+sys.path[:] = list(dict.fromkeys([*sys.path, GENERATED_PROTO_DIR]))
 
 from aresta_api.proto.generated import croqui_pb2
 
@@ -162,9 +161,7 @@ def processar_croqui(
     with open(proto_path, "rb") as f:
         croqui.ParseFromString(f.read())
 
-    enum_grau = croqui_pb2.GrauVia.DESCRIPTOR.enum_types_by_name.get("GrauVia")
-    if not enum_grau:
-        print("Erro: Enum GrauVia não encontrado no proto.")
+    enum_grau = croqui_pb2.GrauVia.DESCRIPTOR.enum_types_by_name["GrauVia"]
 
     routes = []
 

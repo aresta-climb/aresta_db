@@ -44,8 +44,8 @@ class TestWidgetMensagemCoordenada:
 
         widget = WidgetMensagemCoordenada(ObjetoSimples())
         qtbot.addWidget(widget)
-        assert widget._obter_has_field(widget.msg, "latitude") is True
-        assert widget._obter_has_field(widget.msg, "longitude") is False
+        assert widget.obter_latitude_e7() == 100
+        assert widget.obter_longitude_e7() is None
 
     def test_inicializacao_preenchida(self, qtbot):
         coord = Coordenada()
@@ -122,7 +122,7 @@ class TestWidgetMensagemCoordenada:
 
         # Edita latitude
         widget.edit_lat.setText("-20.1234567")
-        widget._confirmar_edicao_lat()
+        widget.edit_lat.editingFinished.emit()
 
         assert coord.latitude == -201234567
         assert "S (Sul)" in widget.rotulo_cardinal_lat.text()
@@ -130,7 +130,7 @@ class TestWidgetMensagemCoordenada:
 
         # Edita longitude com 0
         widget.edit_lon.setText("0")
-        widget._confirmar_edicao_lon()
+        widget.edit_lon.editingFinished.emit()
 
         assert coord.longitude == 0
         assert widget.rotulo_cardinal_lon.text() == "Greenwich"
@@ -151,19 +151,19 @@ class TestWidgetMensagemCoordenada:
         qtbot.addWidget(widget)
 
         widget.edit_lat.setText("10.5")
-        widget._confirmar_edicao_lat()
+        widget.edit_lat.editingFinished.emit()
         assert coord.latitude == 105000000
 
         widget.edit_lon.setText("20.5")
-        widget._confirmar_edicao_lon()
+        widget.edit_lon.editingFinished.emit()
         assert coord.longitude == 205000000
 
         widget.edit_lat.setText("")
-        widget._confirmar_edicao_lat()
+        widget.edit_lat.editingFinished.emit()
         assert not coord.HasField("latitude")
 
         widget.edit_lon.setText("")
-        widget._confirmar_edicao_lon()
+        widget.edit_lon.editingFinished.emit()
         assert not coord.HasField("longitude")
 
     def test_limpar_campos_com_texto_vazio_apaga_no_protobuf(self, qtbot):
@@ -178,12 +178,12 @@ class TestWidgetMensagemCoordenada:
         qtbot.addWidget(widget)
 
         widget.edit_lat.setText("")
-        widget._confirmar_edicao_lat()
+        widget.edit_lat.editingFinished.emit()
         assert not coord.HasField("latitude")
         assert widget.rotulo_cardinal_lat.text() == ""
 
         widget.edit_lon.setText("")
-        widget._confirmar_edicao_lon()
+        widget.edit_lon.editingFinished.emit()
         assert not coord.HasField("longitude")
         assert widget.rotulo_cardinal_lon.text() == ""
         assert widget.btn_maps.isEnabled() is False
@@ -379,7 +379,7 @@ class TestWidgetMensagemCoordenada:
         qtbot.addWidget(widget)
 
         widget.edit_lat.setText("-20")
-        widget._confirmar_edicao_lat()
+        widget.edit_lat.editingFinished.emit()
         assert est.HasField("localizacao")
         assert est.localizacao.latitude == -200000000
 
@@ -398,9 +398,9 @@ class TestWidgetMensagemCoordenada:
         assert not est.HasField("localizacao")
 
         widget.edit_lat.setText("-21.5")
-        widget._confirmar_edicao_lat()
+        widget.edit_lat.editingFinished.emit()
         widget.edit_lon.setText("-43.5")
-        widget._confirmar_edicao_lon()
+        widget.edit_lon.editingFinished.emit()
         assert est.HasField("localizacao")
         assert est.localizacao.latitude == -215000000
         assert est.localizacao.longitude == -435000000
@@ -446,12 +446,12 @@ class TestWidgetMensagemCoordenada:
 
         # Preenche apenas latitude: ainda incompleto
         widget.edit_lat.setText("-20.0")
-        widget._confirmar_edicao_lat()
+        widget.edit_lat.editingFinished.emit()
         assert widget.btn_gerar_malha.isEnabled() is False
 
         # Ao preencher longitude com cliente_overpass configurado, abre janela não-modal e grava automaticamente ao concluir
         widget.edit_lon.setText("-44.0")
-        widget._confirmar_edicao_lon()
+        widget.edit_lon.editingFinished.emit()
         assert QApplication.activeModalWidget() is None
         assert widget.ultimo_dialogo_progresso is not None
 
@@ -476,7 +476,7 @@ class TestWidgetMensagemCoordenada:
 
         # Se a malha for limpa ou a coordenada mudar sem regerar, exibe o warning
         croqui.ClearField("malha_estrada")
-        widget._atualizar_status_malha_croqui()
+        model.dado_alterado.emit(croqui, "malha_estrada")
         assert "⚠️" in widget.rotulo_status_malha.text()
         assert "não gerado" in widget.rotulo_status_malha.text()
 
@@ -500,7 +500,7 @@ class TestWidgetMensagemCoordenada:
 
         # Se a malha estiver sincronizada e com tempo em minutos, mas em versão antiga (< 5), avisa para atualizar!
         croqui.malha_estrada.conteudo.versao = 2
-        widget._atualizar_status_malha_croqui()
+        model.dado_alterado.emit(croqui, "malha_estrada")
         assert "⚠️" in widget.rotulo_status_malha.text()
         assert "desatualizado (v2 → v5)" in widget.rotulo_status_malha.text()
 
@@ -508,7 +508,7 @@ class TestWidgetMensagemCoordenada:
         for no_malha in croqui.malha_estrada.conteudo.nos:
             if no_malha.distancia_metros > 0:
                 no_malha.duracao_minutos = 0
-        widget._atualizar_status_malha_croqui()
+        model.dado_alterado.emit(croqui, "malha_estrada")
         assert "⚠️" in widget.rotulo_status_malha.text()
         assert "sem tempo em minutos" in widget.rotulo_status_malha.text()
 
@@ -620,12 +620,20 @@ class TestWidgetMensagemCoordenada:
         worker_log = WorkerGeracaoMalhaEstrada(-200000000, -440000000, fake)
         dialogo_log = DialogoProgressoMalhaEstrada(worker_log)
         qtbot.addWidget(dialogo_log)
-        dialogo_log._ao_progresso("Consultando malha viária no OpenStreetMap (Overpass API)...", 15)
-        dialogo_log._ao_progresso("Aguardando resposta de lz4.overpass-api.de...", 16)
-        dialogo_log._ao_progresso("Recebendo malha viária de lz4.overpass-api.de (0.1 MB)...", 18)
-        dialogo_log._ao_progresso("Recebendo malha viária de lz4.overpass-api.de (2.4 MB)...", 22)
-        dialogo_log._ao_progresso("Recebendo malha viária de lz4.overpass-api.de (6.8 MB)...", 31)
-        dialogo_log._ao_progresso(
+        worker_log.progresso_alterado.emit(
+            "Consultando malha viária no OpenStreetMap (Overpass API)...", 15
+        )
+        worker_log.progresso_alterado.emit("Aguardando resposta de lz4.overpass-api.de...", 16)
+        worker_log.progresso_alterado.emit(
+            "Recebendo malha viária de lz4.overpass-api.de (0.1 MB)...", 18
+        )
+        worker_log.progresso_alterado.emit(
+            "Recebendo malha viária de lz4.overpass-api.de (2.4 MB)...", 22
+        )
+        worker_log.progresso_alterado.emit(
+            "Recebendo malha viária de lz4.overpass-api.de (6.8 MB)...", 31
+        )
+        worker_log.progresso_alterado.emit(
             "Construindo grafo viário e filtrando componente principal (1200 elementos)...", 45
         )
         linhas_log = dialogo_log.lista_etapas.toPlainText().splitlines()

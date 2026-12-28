@@ -1028,7 +1028,7 @@ class CmdAdicionarMapaArquivo(ComandoEditor):
         self.context_path: str | None = context_path
 
     def undo(self) -> None:
-        msg = self._obter_msg()
+        msg = self.resolver_msg()
         if msg is None:
             return
         self.model._remover_repeated(msg, self.campo_nome, self.index)
@@ -1039,7 +1039,7 @@ class CmdAdicionarMapaArquivo(ComandoEditor):
             self.model.notificar_foco_requisitado(self.context_path)
 
     def executar_redo(self) -> None:
-        msg = self._obter_msg()
+        msg = self.resolver_msg()
         if msg is None:
             return
         if self.caminho_relativo and self.img_bytes:
@@ -1062,7 +1062,7 @@ class CmdAdicionarMapaArquivo(ComandoEditor):
         return {
             "classe": "CmdAdicionarMapaArquivo",
             "caminho_msg": self.caminho_msg
-            or resolver_caminho_mensagem(self.model.obter_croqui_readonly(), self._obter_msg()),
+            or resolver_caminho_mensagem(self.model.obter_croqui_readonly(), self.resolver_msg()),
             "campo_nome": self.campo_nome,
             "index": self.index,
             "valor": _serializar_valor(self.valor, anonimizado=anonimizado),
@@ -1145,7 +1145,7 @@ class CmdRenomearEscalada(ComandoEditor):
 
     @property
     def msg_escalada(self) -> Any:
-        return self._obter_msg()
+        return self.resolver_msg()
 
     @property
     def referencias(self) -> list[Any]:

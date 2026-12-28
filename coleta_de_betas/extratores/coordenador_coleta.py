@@ -8,11 +8,14 @@ customizados), alimentação por janela deslizante limitada, deduplicação de q
 progresso exato por escalada, propagação Fail-Fast e cancelamento cooperativo imediato.
 """
 
+import logging
 import queue
 import threading
 from collections.abc import Callable, Sequence
 from functools import partial
 from typing import Any, cast
+
+logger = logging.getLogger(__name__)
 
 from aresta_api.proto.generated import beta_pb2
 from coleta_de_betas.extratores.blog import ItemMidiaColetada, eh_nome_escalada_placeholder
@@ -313,6 +316,7 @@ class CoordenadorColetaParalela:
                                             )
                                         )
             except BaseException as exc:
+                logger.warning("Falha no pool '%s' durante coleta paralela: %s", nome_pool, exc)
                 erro = exc
             finally:
                 with lock_estado:

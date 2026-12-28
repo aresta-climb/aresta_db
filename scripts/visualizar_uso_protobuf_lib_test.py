@@ -196,3 +196,51 @@ def test_graphviz_renderer_filter_unused() -> None:
     assert "nao_usado_via" not in dot
     assert "Isolada" not in dot
     assert "<i>Nenhum campo utilizado</i>" in dot
+
+
+def test_graphviz_renderer_single_column_e_tooltips_fallback() -> None:
+    msg_indice = MessageInfo(name="Indice", full_name="pacote.Indice")
+    msg_indice.fields.append(
+        FieldInfo(name="resumo", is_message=True, message_full_name="pacote.Resumo")
+    )
+    msg_indice.fields.append(
+        FieldInfo(name="fonte", is_message=False, is_enum=True, enum_full_name="pacote.Fonte.Enum")
+    )
+    msg_indice.fields.append(
+        FieldInfo(name="grau", is_message=False, is_enum=True, enum_full_name="pacote.Grau")
+    )
+
+    msg_resumo = MessageInfo(name="Resumo", full_name="pacote.Resumo")
+    messages = {"pacote.Indice": msg_indice, "pacote.Resumo": msg_resumo}
+
+    counter = BinaryPbCounter()
+    counter.total_all = 2
+    counter.total_published = 2
+    counter.message_totals = {"pacote.Indice": {"all": 2, "published": 2}}
+    counter.counts = {
+        "pacote.Indice": {
+            "resumo": {"all": 2, "published": 2},
+            "fonte": {"all": 1, "published": 1},
+            "grau": {"all": 1, "published": 1},
+        }
+    }
+    comments = {
+        ("Resumo", "__message__"): "Doc de Resumo",
+        ("Fonte", "__message__"): "Doc de Fonte Enum",
+        ("Grau", "__message__"): "Doc de Grau",
+    }
+
+    renderer = GraphvizRenderer(
+        messages,
+        counter,
+        single_column=True,
+        comments=comments,
+    )
+    dot = renderer.render()
+
+    assert 'colspan="3"' in dot
+    assert "<b>Relativo</b>" in dot
+    assert "<b>Absoluto</b>" in dot
+    assert 'tooltip="Doc de Resumo"' in dot
+    assert 'tooltip="Doc de Fonte Enum"' in dot
+    assert 'tooltip="Doc de Grau"' in dot

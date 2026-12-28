@@ -9,6 +9,7 @@ para consulta assíncrona com timeout e instalação híbrida in-app sem bloquea
 
 from __future__ import annotations
 
+import importlib
 import sys
 import threading
 from collections.abc import Callable
@@ -52,8 +53,14 @@ class ProvedorUiLoja(Protocol):
 class _ProvedorWinrtLojaSistema:
     """Implementação de produção sobre `winrt.windows.*` e `winrt.runtime.interop`."""
 
-    def __init__(self, plataforma: str | None = None) -> None:
+    def __init__(
+        self,
+        plataforma: str | None = None,
+        *,
+        carregador_modulo: Callable[[str], Any] = importlib.import_module,
+    ) -> None:
         self._plataforma: str = plataforma if plataforma is not None else sys.platform
+        self._carregador_modulo: Callable[[str], Any] = carregador_modulo
 
     def plataforma_eh_windows(self) -> bool:
         return self._plataforma == "win32"
@@ -62,25 +69,22 @@ class _ProvedorWinrtLojaSistema:
         if not self.plataforma_eh_windows():
             raise OSError(15700, "Ambiente não-Windows: identidade de pacote MSIX não suportada.")
         try:
-            from winrt.windows.applicationmodel import Package
-
-            return Package.current
+            mod_app = self._carregador_modulo("winrt.windows.applicationmodel")
+            return mod_app.Package.current
         except Exception as exc:
             raise OSError(15700, f"Processo sem identidade de pacote: {exc}")
 
     def obter_contexto_loja(self) -> Any:
         if not self.plataforma_eh_windows():
             raise OSError(15700, "Ambiente não-Windows: StoreContext não suportado.")
-        from winrt.windows.services.store import StoreContext
-
-        return StoreContext.get_default()
+        mod_store = self._carregador_modulo("winrt.windows.services.store")
+        return mod_store.StoreContext.get_default()
 
     def inicializar_com_janela(self, contexto: Any, hwnd: int) -> None:
         if not self.plataforma_eh_windows():
             raise OSError(15700, "Ambiente não-Windows: IInitializeWithWindow não suportado.")
-        from winrt.runtime.interop import initialize_with_window
-
-        initialize_with_window(contexto, hwnd)
+        mod_interop = self._carregador_modulo("winrt.runtime.interop")
+        mod_interop.initialize_with_window(contexto, hwnd)
 
 
 class _ProvedorUiLojaQt:
@@ -92,15 +96,23 @@ class _ProvedorUiLojaQt:
         abridor_url: Callable[[QUrl], bool] | None = None,
         encerrador_app: Callable[[], None] | None = None,
         obter_app: Callable[[], Any] | None = None,
+        obter_janela_ativa: Callable[[], Any] | None = None,
+        listar_janelas_topo: Callable[[], list[Any]] | None = None,
     ) -> None:
         self._abridor_url: Callable[[QUrl], bool] = abridor_url or QDesktopServices.openUrl
         self._encerrador_app: Callable[[], None] = encerrador_app or QApplication.quit
         self._obter_app: Callable[[], Any] = obter_app or QApplication.instance
+        self._obter_janela_ativa: Callable[[], Any] = (
+            obter_janela_ativa or QApplication.activeWindow
+        )
+        self._listar_janelas_topo: Callable[[], list[Any]] = (
+            listar_janelas_topo or QApplication.topLevelWidgets
+        )
 
     def obter_hwnd_janela_ativa(self) -> int | None:
-        janela = QApplication.activeWindow()
+        janela = self._obter_janela_ativa()
         if janela is None:
-            for candidata in QApplication.topLevelWidgets():
+            for candidata in self._listar_janelas_topo():
                 if candidata.isVisible():
                     janela = candidata
                     break

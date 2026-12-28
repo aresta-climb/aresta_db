@@ -253,3 +253,64 @@ class ProvedorUiLojaFake:
 
     def encerrar_aplicacao(self) -> None:
         self.encerramentos += 1
+
+
+class CarregadorModulosWinrtFake:
+    """
+    Carregador de módulos PyWinRT determinístico em memória para testar
+    `_ProvedorWinrtLojaSistema` em qualquer plataforma (Windows, Linux e macOS).
+    """
+
+    def __init__(
+        self,
+        *,
+        pacote_atual: PacoteWinrtFake | None = None,
+        erro_pacote: Exception | None = None,
+        contexto_loja: ContextoLojaWinrtFake | None = None,
+    ) -> None:
+        self.pacote_atual = pacote_atual if pacote_atual is not None else PacoteWinrtFake()
+        self.erro_pacote = erro_pacote
+        self.contexto_loja = contexto_loja if contexto_loja is not None else ContextoLojaWinrtFake()
+        self.inicializacoes_janela: list[tuple[Any, int]] = []
+
+    def __call__(self, nome_modulo: str) -> Any:
+        dono = self
+        if nome_modulo == "winrt.windows.applicationmodel":
+
+            class _MetaPackage(type):
+                @property
+                def current(cls) -> Any:
+                    if dono.erro_pacote is not None:
+                        raise dono.erro_pacote
+                    return dono.pacote_atual
+
+            class _Package(metaclass=_MetaPackage):
+                pass
+
+            class _ModApp:
+                Package = _Package
+
+            return _ModApp
+
+        if nome_modulo == "winrt.windows.services.store":
+
+            class _StoreContext:
+                @staticmethod
+                def get_default() -> Any:
+                    return dono.contexto_loja
+
+            class _ModStore:
+                StoreContext = _StoreContext
+
+            return _ModStore
+
+        if nome_modulo == "winrt.runtime.interop":
+
+            class _ModInterop:
+                @staticmethod
+                def initialize_with_window(contexto: Any, hwnd: int) -> None:
+                    dono.inicializacoes_janela.append((contexto, hwnd))
+
+            return _ModInterop
+
+        raise ModuleNotFoundError(f"Módulo WinRT não suportado pelo fake: {nome_modulo}")
