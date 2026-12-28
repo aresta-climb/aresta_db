@@ -1,8 +1,10 @@
 # SPDX-License-Identifier: MPL-2.0
 # Copyright (C) 2026 Aresta Climb Contributors
 
+import json
+import threading
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any
-from unittest.mock import patch
 
 import pytest
 from PySide6.QtCore import Qt
@@ -10,6 +12,7 @@ from PySide6.QtCore import Qt
 from editor.core.cliente_auth_supabase_fake import ClienteAuthSupabaseFake
 from editor.core.gerenciador_sessao_fake import GerenciadorSessaoFake
 from editor.plataforma import ResultadoAtualizacao, StatusAtualizacao
+from editor.views.dialogos_sistema_fake import usar_dialogos_sistema_fake
 from editor.views.tela_de_abertura import TelaDeAbertura
 
 
@@ -223,12 +226,12 @@ def test_tela_abertura_erro_solicitar_otp(qtbot, cliente_auth_fake):
 
 
 def test_tela_abertura_botao_fechar(qtbot):
-    with patch("editor.views.tela_de_abertura.QApplication.quit") as mock_quit:
-        abertura = TelaDeAbertura()
-        qtbot.addWidget(abertura)
-        qtbot.mouseClick(abertura.btn_close, Qt.MouseButton.LeftButton)
-        mock_quit.assert_called_once()
-        abertura.close()
+    encerramentos: list[bool] = []
+    abertura = TelaDeAbertura(ao_fechar_aplicacao=lambda: encerramentos.append(True))
+    qtbot.addWidget(abertura)
+    qtbot.mouseClick(abertura.btn_close, Qt.MouseButton.LeftButton)
+    assert encerramentos == [True]
+    abertura.close()
 
 
 def test_tela_abertura_nao_fica_no_topo(qtbot):
@@ -299,13 +302,13 @@ def test_tela_abertura_iniciar_login_github_configuracao_url(qtbot):
 
     abertura.iniciar_fluxo_login()
 
-    with patch("PySide6.QtGui.QDesktopServices.openUrl") as mock_open:
+    with usar_dialogos_sistema_fake() as provedor:
         abertura.iniciar_login_github()
         assert abertura.container_auth_github.isVisible()
         assert not abertura.container_auth_selecao.isVisible()
 
-        mock_open.assert_called_once()
-        url = mock_open.call_args[0][0].toString()
+        assert len(provedor.urls_abertas) == 1
+        url = provedor.urls_abertas[0]
         assert "provider=github" in url
         assert "public_repo" in url
         assert "user%3Aemail" in url or "user:email" in url
@@ -319,7 +322,7 @@ def test_tela_abertura_fechamento_encerra_servidor_oauth(qtbot):
     abertura.show()
     qtbot.addWidget(abertura)
 
-    with patch("PySide6.QtGui.QDesktopServices.openUrl"):
+    with usar_dialogos_sistema_fake():
         abertura.iniciar_login_github()
         assert abertura.servidor_oauth is not None
         servidor = abertura.servidor_oauth
@@ -338,9 +341,9 @@ def test_tela_abertura_login_github_retorna_erro_trata_e_volta_para_selecao(qtbo
     servidor_fake = _ServidorOAuthFake()
     abertura.servidor_oauth = servidor_fake  # type: ignore[assignment]
 
-    with patch("PySide6.QtWidgets.QMessageBox.warning") as mock_aviso:
+    with usar_dialogos_sistema_fake() as provedor:
         abertura._ao_receber_tokens_github({"erro": "access_denied"})
-        mock_aviso.assert_called_once()
+        assert len(provedor.avisos) == 1
         assert servidor_fake.encerrado == 1
         assert abertura.servidor_oauth is None
         assert abertura.container_auth_selecao.isVisible()
@@ -392,16 +395,32 @@ def test_tela_abertura_drag_and_drop(qtbot):
 
 def test_tela_abertura_solicitar_otp_com_cliente_padrao_chama_url_absoluta(
     qtbot,
+    monkeypatch,
 ):
-    import responses
+    requisicoes: list[tuple[str, str]] = []
 
-    with responses.RequestsMock() as rsps:
-        rsps.add(
-            responses.POST,
-            "https://yzkhiaoqtxvvcyyuwmqg.supabase.co/auth/v1/otp",
-            json={"message": "ok"},
-            status=200,
-        )
+    class _HandlerOtp(BaseHTTPRequestHandler):
+        def do_POST(self) -> None:
+            tamanho = int(self.headers.get("Content-Length", "0"))
+            _ = self.rfile.read(tamanho)
+            requisicoes.append((self.command, self.path))
+            corpo = json.dumps({"message": "ok"}).encode("utf-8")
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(corpo)))
+            self.end_headers()
+            self.wfile.write(corpo)
+
+        def log_message(self, format: str, *args: object) -> None:
+            _ = (format, args)
+
+    servidor = ThreadingHTTPServer(("127.0.0.1", 0), _HandlerOtp)
+    porta = servidor.server_address[1]
+    thread = threading.Thread(target=servidor.serve_forever, daemon=True)
+    thread.start()
+    monkeypatch.setenv("ARESTA_SUPABASE_URL", f"http://127.0.0.1:{porta}")
+
+    try:
         abertura = TelaDeAbertura()
         abertura.show()
         qtbot.addWidget(abertura)
@@ -414,19 +433,22 @@ def test_tela_abertura_solicitar_otp_com_cliente_padrao_chama_url_absoluta(
         qtbot.waitUntil(lambda: abertura.container_auth_codigo.isVisible(), timeout=3000)
 
         assert abertura.container_auth_codigo.isVisible()
-        assert len(rsps.calls) == 1
-        assert rsps.calls[0].request.url == "https://yzkhiaoqtxvvcyyuwmqg.supabase.co/auth/v1/otp"
+        assert requisicoes == [("POST", "/auth/v1/otp")]
         abertura.close()
+    finally:
+        servidor.shutdown()
+        servidor.server_close()
+        thread.join(timeout=2.0)
 
 
 def test_tela_abertura_define_titulo_e_configura_barra_de_tarefas(qtbot):
-    with patch("editor.views.tela_de_abertura.configurar_presenca_barra_de_tarefas") as mock_config:
-        abertura = TelaDeAbertura()
-        qtbot.addWidget(abertura)
+    janelas_configuradas: list[int] = []
+    abertura = TelaDeAbertura(configurador_barra_tarefas=janelas_configuradas.append)
+    qtbot.addWidget(abertura)
 
-        assert abertura.windowTitle() == "Editor Aresta"
-        mock_config.assert_called_once_with(int(abertura.winId()))
-        abertura.close()
+    assert abertura.windowTitle() == "Editor Aresta"
+    assert janelas_configuradas == [int(abertura.winId())]
+    abertura.close()
 
 
 def test_tela_abertura_estilo_campos_entrada_fundo_claro(qtbot):
@@ -448,7 +470,7 @@ def test_tela_abertura_estilo_campos_entrada_fundo_claro(qtbot):
 
 def test_tela_abertura_janela_deslizante_permite_ate_6_envios(qtbot, cliente_auth_fake):
     """Valida que envios abaixo de 6 por minuto usam apenas cooldown curto (3s), sem bloquear por 60s."""
-    abertura = TelaDeAbertura(cliente_auth=cliente_auth_fake)
+    abertura = TelaDeAbertura(cliente_auth=cliente_auth_fake, relogio=lambda: 100.0)
     abertura.show()
     qtbot.addWidget(abertura)
 
@@ -456,9 +478,8 @@ def test_tela_abertura_janela_deslizante_permite_ate_6_envios(qtbot, cliente_aut
     abertura.mostrar_formulario_email()
     abertura.edit_email.setText("escalador@arestaclimb.com")
 
-    with patch("time.time", return_value=100.0):
-        abertura.solicitar_otp()
-        qtbot.waitUntil(lambda: abertura.container_auth_codigo.isVisible(), timeout=2000)
+    abertura.solicitar_otp()
+    qtbot.waitUntil(lambda: abertura.container_auth_codigo.isVisible(), timeout=2000)
 
     # 1º envio: espera deve ser de apenas 3 segundos de cooldown
     assert abertura._segundos_reenvio == 3
@@ -475,7 +496,7 @@ def test_tela_abertura_janela_deslizante_permite_ate_6_envios(qtbot, cliente_aut
 
 def test_tela_abertura_janela_deslizante_bloqueia_no_sexto_envio(qtbot, cliente_auth_fake):
     """Valida que ao atingir 6 envios em 60s, o botão bloqueia calculando o tempo até expirar o 1º envio."""
-    abertura = TelaDeAbertura(cliente_auth=cliente_auth_fake)
+    abertura = TelaDeAbertura(cliente_auth=cliente_auth_fake, relogio=lambda: 40.0)
     abertura.show()
     qtbot.addWidget(abertura)
 
@@ -487,9 +508,8 @@ def test_tela_abertura_janela_deslizante_bloqueia_no_sexto_envio(qtbot, cliente_
     abertura._historico_envios_otp = [10.0, 15.0, 20.0, 25.0, 30.0]
 
     # Realiza o 6º envio no instante t=40.0
-    with patch("time.time", return_value=40.0):
-        abertura.solicitar_otp()
-        qtbot.waitUntil(lambda: abertura.container_auth_codigo.isVisible(), timeout=2000)
+    abertura.solicitar_otp()
+    qtbot.waitUntil(lambda: abertura.container_auth_codigo.isVisible(), timeout=2000)
 
     # O 1º envio foi aos 10.0s. Janela de 60s expira em: 60 - (40 - 10) = 30 segundos!
     assert len(abertura._historico_envios_otp) == 6
@@ -501,7 +521,7 @@ def test_tela_abertura_janela_deslizante_bloqueia_no_sexto_envio(qtbot, cliente_
 
 def test_tela_abertura_janela_deslizante_limpeza_expirados(qtbot, cliente_auth_fake):
     """Valida que envios mais antigos que 60 segundos são descartados da janela deslizante."""
-    abertura = TelaDeAbertura(cliente_auth=cliente_auth_fake)
+    abertura = TelaDeAbertura(cliente_auth=cliente_auth_fake, relogio=lambda: 100.0)
     abertura.show()
     qtbot.addWidget(abertura)
 
@@ -513,9 +533,8 @@ def test_tela_abertura_janela_deslizante_limpeza_expirados(qtbot, cliente_auth_f
     abertura._historico_envios_otp = [10.0, 20.0, 30.0, 80.0, 90.0]
 
     # Novo envio em t=100.0 (os envios em 10, 20 e 30 devem ser descartados)
-    with patch("time.time", return_value=100.0):
-        abertura.solicitar_otp()
-        qtbot.waitUntil(lambda: abertura.container_auth_codigo.isVisible(), timeout=2000)
+    abertura.solicitar_otp()
+    qtbot.waitUntil(lambda: abertura.container_auth_codigo.isVisible(), timeout=2000)
 
     # Sobram: 80.0, 90.0 e o novo 100.0 = 3 envios na janela
     assert abertura._historico_envios_otp == [80.0, 90.0, 100.0]
@@ -596,13 +615,14 @@ def test_tela_abertura_banner_cofre_quando_gerenciador_sessao_none(qtbot):
 
 def test_tela_abertura_init_trata_excecao_ao_instanciar_gerenciador_sessao(qtbot):
     """Valida que se a instanciação do GerenciadorSessao falhar no __init__, define como None."""
-    with patch(
-        "editor.core.gerenciador_sessao.GerenciadorSessao", side_effect=Exception("Falha init")
-    ):
-        abertura = TelaDeAbertura()
-        qtbot.addWidget(abertura)
-        assert abertura.gerenciador_sessao is None
-        abertura.close()
+
+    def _falhar_init() -> object:
+        raise RuntimeError("Falha init")
+
+    abertura = TelaDeAbertura(fabrica_gerenciador_sessao=_falhar_init)
+    qtbot.addWidget(abertura)
+    assert abertura.gerenciador_sessao is None
+    abertura.close()
 
 
 def test_tarefa_assincrona_executa_e_emite_sinais(qtbot):
@@ -655,15 +675,15 @@ def test_tela_abertura_solicitar_otp_email_invalido(qtbot):
     abertura = TelaDeAbertura()
     qtbot.addWidget(abertura)
 
-    with patch("PySide6.QtWidgets.QMessageBox.warning") as mock_aviso:
+    with usar_dialogos_sistema_fake() as provedor:
         abertura.edit_email.setText("emailinvalido")
         abertura.solicitar_otp()
-        mock_aviso.assert_called_once()
+        assert len(provedor.avisos) == 1
 
-    with patch("PySide6.QtWidgets.QMessageBox.warning") as mock_aviso:
+    with usar_dialogos_sistema_fake() as provedor:
         abertura.edit_email.setText("   ")
         abertura.solicitar_otp()
-        mock_aviso.assert_called_once()
+        assert len(provedor.avisos) == 1
     abertura.close()
 
 
@@ -672,10 +692,10 @@ def test_tela_abertura_validar_otp_codigo_tamanho_invalido(qtbot):
     abertura = TelaDeAbertura()
     qtbot.addWidget(abertura)
 
-    with patch("PySide6.QtWidgets.QMessageBox.warning") as mock_aviso:
+    with usar_dialogos_sistema_fake() as provedor:
         abertura.edit_codigo.setText("123")
         abertura.validar_otp()
-        mock_aviso.assert_called_once()
+        assert len(provedor.avisos) == 1
     abertura.close()
 
 
@@ -684,9 +704,9 @@ def test_tela_abertura_ao_erro_validar_otp(qtbot):
     abertura = TelaDeAbertura()
     qtbot.addWidget(abertura)
 
-    with patch("PySide6.QtWidgets.QMessageBox.critical") as mock_critico:
+    with usar_dialogos_sistema_fake() as provedor:
         abertura._ao_erro_validar_otp(ValueError("Código expirado"))
-        mock_critico.assert_called_once()
+        assert len(provedor.erros) == 1
         assert abertura.btn_validar_codigo.isEnabled()
     abertura.close()
 

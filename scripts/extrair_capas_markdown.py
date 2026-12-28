@@ -12,6 +12,7 @@ para evitar duplicação visual e otimiza a imagem em disco se exceder 1 Megapix
 
 import re
 import sys
+from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
@@ -183,13 +184,18 @@ def processar_diretorio(
     }
 
 
-def main() -> None:
+def main(
+    argv: Sequence[str] | None = None,
+    *,
+    diretorio_padrao: Path | None = None,
+) -> None:
     """Execução via linha de comando."""
     raiz = Path(__file__).resolve().parent.parent
-    alvo = raiz / "database"
+    alvo = diretorio_padrao if diretorio_padrao is not None else (raiz / "database")
 
-    if len(sys.argv) > 1:
-        alvo = Path(sys.argv[1]).resolve()
+    argumentos = list(sys.argv[1:] if argv is None else argv)
+    if argumentos:
+        alvo = Path(argumentos[0]).resolve()
 
     print(f"Iniciando extração de capas em: {alvo}")
     if alvo.is_file():

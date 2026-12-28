@@ -9,6 +9,7 @@ from editor.ia.cliente_acp import (
     ClienteAcp,
     EventoFerramentaAcp,
     PedidoConfirmacaoAcp,
+    ThreadEventLoopAcp,
     montar_blocos_prompt,
     montar_mcp_servers_sessao,
 )
@@ -58,12 +59,21 @@ def test_montar_mcp_servers_negocia_http_ou_stdio_bridge_com_env_de_porta(tmp_pa
     )
     assert getattr(stdio_dev[0], "args", []) == ["-m", "editor.main", "--mcp-bridge"]
 
+    stdio_padrao = montar_mcp_servers_sessao(
+        porta_mcp=27393,
+        suporta_mcp_http=False,
+    )
+    env_padrao = {e.name: e.value for e in getattr(stdio_padrao[0], "env", [])}
+    assert env_padrao == {"ARESTA_MCP_PORTA": "27393"}
+
 
 def test_montar_blocos_prompt_trata_texto_imagem_e_pdf(tmp_path: Path) -> None:
     img = tmp_path / "parede.png"
     img.write_bytes(b"\x89PNG\r\n\x1a\nfake")
     pdf = tmp_path / "croqui.pdf"
     pdf.write_bytes(b"%PDF-1.4")
+    desconhecido = tmp_path / "dados.aresta_desconhecido"
+    desconhecido.write_bytes(b"\x00\x01")
 
     blocos_multimodal = montar_blocos_prompt(
         "Converta este croqui",
@@ -81,6 +91,16 @@ def test_montar_blocos_prompt_trata_texto_imagem_e_pdf(tmp_path: Path) -> None:
         suporta_imagem=False,
     )
     assert all(b.type != "image" for b in blocos_sem_img)
+
+    blocos_so_texto = montar_blocos_prompt("   Apenas texto   ")
+    assert len(blocos_so_texto) == 1
+    assert blocos_so_texto[0].type == "text"
+    assert getattr(blocos_so_texto[0], "text", "") == "Apenas texto"
+
+    blocos_so_anexo = montar_blocos_prompt("   ", anexos=[desconhecido], suporta_imagem=True)
+    assert blocos_so_anexo[0].type == "text"
+    assert "application/octet-stream" in getattr(blocos_so_anexo[0], "text", "")
+    assert blocos_so_anexo[1].type == "resource_link"
 
 
 def test_cliente_acp_integra_ponta_a_ponta_com_servidor_mcp_real_e_politica_permissoes(
@@ -638,9 +658,19 @@ def test_fabrica_conexao_acp_sdk_real_aceita_creationflags_e_encerra_subprocesso
         pasta.limpar()
 
     # Valida também o encerramento forçado (kill) quando um subprocesso ignora fechamento de stdin
+    class _ClienteMinimoSdk:
+        async def request_permission(self, *args: Any, **kwargs: Any) -> Any:
+            _ = (args, kwargs)
+            raise AssertionError("request_permission não esperado neste teste")
+
+        async def session_update(self, *args: Any, **kwargs: Any) -> None:
+            _ = (args, kwargs)
+
+    adaptador_minimo = _ClienteMinimoSdk()
+
     async def _testar_encerramento_forcado() -> None:
         async with fabrica_conexao_acp_sdk(
-            cliente._adaptador,
+            adaptador_minimo,
             sys.executable,
             ["-c", "import time; time.sleep(30)"],
             transport_kwargs=None,
@@ -650,7 +680,7 @@ def test_fabrica_conexao_acp_sdk_real_aceita_creationflags_e_encerra_subprocesso
 
         # Também garante cobertura de transport_kwargs explícito (cwd + limit) em todos os SOs
         async with fabrica_conexao_acp_sdk(
-            cliente._adaptador,
+            adaptador_minimo,
             sys.executable,
             ["-m", "editor.ia.agente_acp_smoke"],
             transport_kwargs={"limit": 2 * 1024 * 1024, "cwd": str(tmp_path)},
@@ -658,6 +688,225 @@ def test_fabrica_conexao_acp_sdk_real_aceita_creationflags_e_encerra_subprocesso
             assert canal.conexao is not None
 
     asyncio.run(_testar_encerramento_forcado())
+
+
+def test_cliente_acp_transporte_real_stdio_mcp_permissao_e_queda_subprocesso(
+    qtbot: Any, tmp_path: Path
+) -> None:
+    """
+    Valida `ClienteAcp` com transporte real stdin/stdout JSON-RPC (`fabrica_conexao_acp_sdk`):
+    1) Aprovação de ferramenta MCP real, negação de terminal e troca de modelo com `agente_acp_smoke`;
+    2) Detecção de queda abrupta de subprocesso real após `initialize` emitindo `crash:42`.
+    """
+    import sys
+
+    from editor.ia.catalogo_acp import preparar_comando_subprocesso
+    from editor.plataforma import obter_identificador_plataforma
+
+    servidor_mcp = ServidorMCP(porta_preferencial=0, diretorio_sessao=tmp_path / "sess_real")
+    chamadas_mcp: list[dict[str, Any]] = []
+
+    def _ping_real(args: dict[str, Any]) -> dict[str, Any]:
+        chamadas_mcp.append(dict(args))
+        return {"ok": True, "origem": "stdio_real"}
+
+    servidor_mcp.registrar_ferramenta(
+        nome="aresta_ping_real",
+        descricao="Ping real via transporte ACP stdin/stdout",
+        esquema_entrada={"type": "object", "properties": {"id_croqui": {"type": "string"}}},
+        manipulador=_ping_real,
+        requer_croqui=False,
+    )
+    sessao_mcp = servidor_mcp.iniciar()
+    pasta = PastaIsoladaSessaoAcp(base_temp=tmp_path / "cwd_real", id_sessao="real")
+    cliente = ClienteAcp()
+    try:
+        cmd_exe, cmd_args, t_kwargs = preparar_comando_subprocesso(
+            sys.executable,
+            ["-m", "editor.ia.agente_acp_smoke"],
+            sistema=obter_identificador_plataforma(),
+        )
+        sessoes: list[tuple[str, list[Any]]] = []
+        textos: list[str] = []
+        ferramentas: list[EventoFerramentaAcp] = []
+        concluidos: list[str] = []
+
+        cliente.sessao_criada.connect(lambda sid, mods: sessoes.append((sid, mods)))
+        cliente.texto_recebido.connect(lambda _sid, txt: textos.append(txt))
+        cliente.ferramenta_atualizada.connect(lambda _sid, ev: ferramentas.append(ev))
+        cliente.turno_concluido.connect(lambda _sid, razao: concluidos.append(razao))
+
+        cliente.iniciar_conexao(
+            ComandoAgenteResolvido(
+                agente_id="smoke-stdio-real",
+                nome_exibicao="Agente ACP Smoke",
+                comando=cmd_exe,
+                args=cmd_args,
+                transport_kwargs=t_kwargs,
+            )
+        )
+        qtbot.waitUntil(lambda: cliente.esta_conectado, timeout=10000)
+
+        cliente.criar_sessao(
+            cwd=pasta.caminho,
+            porta_mcp=sessao_mcp.porta,
+            politica=PoliticaPermissoesAcp(id_croqui_sessao="cipo"),
+        )
+        qtbot.waitUntil(lambda: len(sessoes) == 1, timeout=10000)
+        sid, modelos = sessoes[0]
+        assert any(m.id == "smoke-pro" for m in modelos)
+
+        cliente.selecionar_modelo(session_id=sid, model_id="smoke-pro")
+        cliente.enviar_prompt(
+            session_id=sid,
+            texto='SMOKE:MCP:aresta_ping_real:{"id_croqui":"cipo"}',
+        )
+        qtbot.waitUntil(lambda: len(concluidos) == 1, timeout=10000)
+        assert chamadas_mcp == [{"id_croqui": "cipo"}]
+        assert any("MCP_OK:" in t for t in textos)
+        assert any(ev.status == "completed" for ev in ferramentas)
+
+        cliente.enviar_prompt(session_id=sid, texto="SMOKE:TERMINAL:whoami")
+        qtbot.waitUntil(lambda: len(concluidos) == 2, timeout=10000)
+        assert any("TERMINAL_BLOQUEADO" in t for t in textos)
+        assert any(ev.status == "failed" for ev in ferramentas)
+    finally:
+        cliente.encerrar()
+        pasta.limpar()
+        servidor_mcp.parar()
+
+    # Subprocesso real em Python que responde `initialize` JSON-RPC e encerra abruptamente com código 42
+    script_crash = tmp_path / "agente_crash_real.py"
+    script_crash.write_text(
+        (
+            "import json, sys, time\n"
+            "linha = sys.stdin.readline()\n"
+            "req = json.loads(linha)\n"
+            "resp = {\n"
+            "    'jsonrpc': '2.0',\n"
+            "    'id': req['id'],\n"
+            "    'result': {\n"
+            "        'protocolVersion': 1,\n"
+            "        'agentInfo': {'name': 'CrashReal', 'version': '0.1'},\n"
+            "        'agentCapabilities': {},\n"
+            "        'authMethods': [],\n"
+            "    },\n"
+            "}\n"
+            "sys.stdout.write(json.dumps(resp) + '\\n')\n"
+            "sys.stdout.flush()\n"
+            "time.sleep(0.05)\n"
+            "raise SystemExit(42)\n"
+        ),
+        encoding="utf-8",
+    )
+    cli_crash = ClienteAcp()
+    erros_crash: list[tuple[str, str, str]] = []
+    desconectados_crash: list[str] = []
+    cli_crash.erro_ocorrido.connect(lambda cat, msg, s: erros_crash.append((cat, msg, s)))
+    cli_crash.desconectado.connect(desconectados_crash.append)
+    try:
+        cli_crash.iniciar_conexao(
+            ComandoAgenteResolvido(
+                agente_id="crash-real",
+                nome_exibicao="CrashReal",
+                comando=sys.executable,
+                args=[str(script_crash)],
+            )
+        )
+        qtbot.waitUntil(lambda: any(c == "processo" for c, _, _ in erros_crash), timeout=10000)
+        qtbot.waitUntil(lambda: "crash:42" in desconectados_crash, timeout=10000)
+    finally:
+        cli_crash.encerrar()
+
+
+def test_cliente_acp_recusa_confirmacao_usuario_e_encerra_com_tarefa_em_voo(
+    qtbot: Any, tmp_path: Path
+) -> None:
+    """
+    Valida recusa explícita pelo usuário em confirmação irreversível (`aprovado=False`)
+    e cancelamento limpo de tarefas em voo durante `encerrar()`.
+    """
+    fake = ServidorAcpFake(
+        acoes_prompt=[
+            AcaoPromptFake(
+                pedir_permissao_ferramenta="call_mcp_tool",
+                raw_input_permissao={
+                    "ServerName": "editor-aresta",
+                    "ToolName": "aresta_criar_pull_request",
+                    "Arguments": {"titulo": "PR recusado"},
+                },
+                chunks_texto=["PR não enviado."],
+            ),
+            AcaoPromptFake(
+                chunks_texto=["Em andamento..."],
+                aguardar_liberacao_meio_turno=True,
+                chunks_pos_liberacao=["Nunca deve completar após encerrar."],
+            ),
+        ],
+    )
+    cliente = ClienteAcp(fabrica_conexao=fake.fabrica_conexao)
+    sessoes: list[str] = []
+    confirmacoes: list[PedidoConfirmacaoAcp] = []
+    concluidos: list[str] = []
+    desconectados: list[str] = []
+
+    cliente.sessao_criada.connect(lambda sid, _m: sessoes.append(sid))
+    cliente.confirmacao_requerida.connect(lambda _sid, ped: confirmacoes.append(ped))
+    cliente.turno_concluido.connect(lambda _sid, razao: concluidos.append(razao))
+    cliente.desconectado.connect(desconectados.append)
+
+    pasta = PastaIsoladaSessaoAcp(base_temp=tmp_path / "cwd_voo", id_sessao="voo")
+    try:
+        cliente.iniciar_conexao(_comando_fake())
+        qtbot.waitUntil(lambda: cliente.esta_conectado, timeout=3000)
+        cliente.criar_sessao(
+            cwd=pasta.caminho,
+            porta_mcp=27378,
+            politica=PoliticaPermissoesAcp(id_croqui_sessao=""),
+        )
+        qtbot.waitUntil(lambda: len(sessoes) == 1, timeout=3000)
+        sid = sessoes[0]
+
+        # 1. Recusa explícita pelo usuário (`aprovado=False`)
+        cliente.enviar_prompt(session_id=sid, texto="Criar PR")
+        qtbot.waitUntil(lambda: len(confirmacoes) == 1, timeout=3000)
+        cliente.responder_confirmacao(confirmacoes[0].id_pedido, aprovado=False)
+        qtbot.waitUntil(lambda: len(concluidos) == 1, timeout=3000)
+        assert fake.permissoes_respondidas == [False]
+
+        # 2. Encerramento cooperativo com tarefa de prompt ainda suspensa em voo
+        cliente.enviar_prompt(session_id=sid, texto="Turno longo em voo")
+        qtbot.waitUntil(lambda: fake.pausado_meio_turno_evento.is_set(), timeout=3000)
+        cliente.encerrar()
+        qtbot.waitUntil(lambda: "encerrado" in desconectados, timeout=3000)
+        assert not cliente.esta_conectado
+    finally:
+        cliente.encerrar()
+        pasta.limpar()
+
+
+def test_thread_event_loop_acp_executa_loop_sinaliza_pronto_e_fecha_limpamente() -> None:
+    """Valida o contrato público de `ThreadEventLoopAcp`: nome, prontidão, execução e fechamento."""
+    import asyncio
+    import threading
+
+    loop = asyncio.new_event_loop()
+    evento_pronto = threading.Event()
+    executado: list[bool] = []
+
+    def _executar_e_parar() -> None:
+        executado.append(evento_pronto.is_set())
+        loop.stop()
+
+    loop.call_soon(_executar_e_parar)
+    thread = ThreadEventLoopAcp(loop, evento_pronto)
+    assert thread.objectName() == "aresta-cliente-acp"
+
+    thread.run()
+
+    assert evento_pronto.is_set()
+    assert executado == [True]
+    assert loop.is_closed()
 
 
 def test_cliente_acp_usa_qthread_e_libera_sem_ciclos_apos_encerrar(

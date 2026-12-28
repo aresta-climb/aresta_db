@@ -16,6 +16,7 @@ import argparse
 import json
 import sqlite3
 import sys
+from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
@@ -240,7 +241,7 @@ def gerar_sql_insercao_delta_d1(deltas: dict[str, Any]) -> str:
     return sql
 
 
-def main() -> int:
+def main(argv: Sequence[str] | None = None) -> int:
     """Interface de linha de comando para cálculo de deltas."""
     parser = argparse.ArgumentParser(
         description="Calcula a diferença entre duas versões de catalogo.db para alimentar o Cloudflare D1."
@@ -270,7 +271,7 @@ def main() -> int:
         help="Caminho opcional para salvar o comando SQL de inserção no D1.",
     )
 
-    args = parser.parse_args()
+    args = parser.parse_args(list(argv) if argv is not None else None)
 
     deltas = calcular_deltas_catalogo(args.anterior, args.novo)
 

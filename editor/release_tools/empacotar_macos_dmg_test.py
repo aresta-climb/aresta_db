@@ -5,13 +5,20 @@
 Testes unitários para a ferramenta de empacotamento, assinatura e notarização macOS (DMG).
 """
 
+import os
+import subprocess
 import sys
 from pathlib import Path
 from typing import Any
-from unittest.mock import MagicMock, patch
 
+import pytest
+
+from editor.executor_build_fake import ExecutorBuildFake
 from editor.release_tools.empacotar_macos_dmg import (
     ENTITLEMENTS_PADRAO_MACOS,
+    OPERACOES_FS_BUNDLE_PADRAO,
+    OperacoesFsBundlePadrao,
+    OperacoesFsBundleProtocolo,
     assinar_bundle_macos,
     assinar_dmg_macos,
     assinar_subcomponentes_de_framework,
@@ -25,6 +32,66 @@ from editor.release_tools.empacotar_macos_dmg import (
     precompilar_scripts_para_bytecode,
     sanitizar_bundle_para_codesign,
 )
+
+
+class _OperacoesFsBundleTeste(OperacoesFsBundlePadrao):
+    """Subclasse determinística para simular permissões POSIX e falhas de I/O em testes multi-SO."""
+
+    def __init__(
+        self,
+        *,
+        modos_por_nome: dict[str, int] | None = None,
+        falhar_symlink: bool = False,
+        falhar_mover: bool = False,
+        falhar_chmod: bool = False,
+    ) -> None:
+        self.modos_por_nome = dict(modos_por_nome or {})
+        self.falhar_symlink = falhar_symlink
+        self.falhar_mover = falhar_mover
+        self.falhar_chmod = falhar_chmod
+        self.chmod_chamados: list[Path] = []
+
+    def criar_symlink(self, origem: Path, alvo: str, *, eh_diretorio: bool = False) -> None:
+        if self.falhar_symlink:
+            raise OSError("Symlink proibido")
+        super().criar_symlink(origem, alvo, eh_diretorio=eh_diretorio)
+
+    def mover(self, origem: Path, destino: Path) -> None:
+        if self.falhar_mover:
+            raise OSError("Falha de IO")
+        super().mover(origem, destino)
+
+    def obter_modo(self, caminho: Path) -> int:
+        if caminho.name in self.modos_por_nome:
+            return self.modos_por_nome[caminho.name]
+        return super().obter_modo(caminho)
+
+    def definir_modo(self, caminho: Path, modo: int) -> None:
+        self.chmod_chamados.append(caminho)
+        if self.falhar_chmod:
+            raise OSError("Permissao negada")
+        if caminho.name not in self.modos_por_nome:
+            super().definir_modo(caminho, modo)
+
+
+def test_operacoes_fs_bundle_padrao(tmp_path: Path) -> None:
+    """Valida a implementação padrão das operações de sistema de arquivos do bundle."""
+    assert isinstance(OPERACOES_FS_BUNDLE_PADRAO, OperacoesFsBundleProtocolo)
+
+    origem = tmp_path / "origem.txt"
+    origem.write_text("conteudo", encoding="utf-8")
+    movido = tmp_path / "movido.txt"
+    OPERACOES_FS_BUNDLE_PADRAO.mover(origem, movido)
+    assert movido.exists()
+    assert not origem.exists()
+
+    modo = OPERACOES_FS_BUNDLE_PADRAO.obter_modo(movido)
+    assert modo > 0
+    OPERACOES_FS_BUNDLE_PADRAO.definir_modo(movido, modo)
+
+    link = tmp_path / "link.txt"
+    OPERACOES_FS_BUNDLE_PADRAO.criar_symlink(link, str(movido), eh_diretorio=False)
+    assert link.is_symlink()
 
 
 def test_gerar_conteudo_info_plist() -> None:
@@ -116,33 +183,36 @@ def test_assinar_bundle_macos_dry_run(tmp_path: Path) -> None:
     (dir_app / "Contents" / "MacOS").mkdir()
     (dir_app / "Contents" / "MacOS" / "EditorAresta").write_bytes(b"bin")
 
+    fake = ExecutorBuildFake()
     comandos = assinar_bundle_macos(
         caminho_app=dir_app,
         identidade_assinatura="Developer ID Application: Aresta Climb (ABC123XYZ)",
         dry_run=True,
+        executor=fake,
     )
 
     assert len(comandos) > 0
+    assert fake.comandos_executados == []
     assert any("codesign" in cmd and "Developer ID Application" in cmd for cmd in comandos)
 
 
 def test_assinar_bundle_macos_execucao_real(tmp_path: Path) -> None:
-    """Valida a invocação de subprocess.run durante assinatura quando dry_run é False."""
+    """Valida a invocação do executor durante assinatura quando dry_run é False."""
     dir_app = tmp_path / "EditorAresta.app"
     dir_app.mkdir(parents=True)
     (dir_app / "Contents").mkdir()
     (dir_app / "Contents" / "MacOS").mkdir()
     (dir_app / "Contents" / "MacOS" / "EditorAresta").write_bytes(b"bin")
 
-    with patch("subprocess.run") as mock_run:
-        mock_run.return_value = MagicMock(returncode=0)
-        comandos = assinar_bundle_macos(
-            caminho_app=dir_app,
-            identidade_assinatura="Developer ID",
-            dry_run=False,
-        )
-        assert mock_run.call_count >= 1
-        assert len(comandos) >= 1
+    fake = ExecutorBuildFake()
+    comandos = assinar_bundle_macos(
+        caminho_app=dir_app,
+        identidade_assinatura="Developer ID",
+        dry_run=False,
+        executor=fake,
+    )
+    assert len(fake.comandos_executados) >= 1
+    assert len(comandos) >= 1
 
 
 def test_gerar_dmg_macos_dry_run(tmp_path: Path) -> None:
@@ -151,33 +221,37 @@ def test_gerar_dmg_macos_dry_run(tmp_path: Path) -> None:
     dir_app.mkdir()
     dmg_saida = tmp_path / "EditorAresta.dmg"
 
+    fake = ExecutorBuildFake()
     comandos = gerar_dmg_macos(
         caminho_app=dir_app,
         caminho_saida_dmg=dmg_saida,
         nome_volume="Editor Aresta",
         dry_run=True,
+        executor=fake,
     )
 
     assert len(comandos) == 1
+    assert fake.comandos_executados == []
     assert "hdiutil create" in comandos[0]
     assert "EditorAresta.dmg" in comandos[0]
 
 
 def test_gerar_dmg_macos_execucao_real(tmp_path: Path) -> None:
-    """Valida a execução de subprocess.run para geração do DMG."""
+    """Valida a execução do executor para geração do DMG."""
     dir_app = tmp_path / "EditorAresta.app"
     dir_app.mkdir()
     dmg_saida = tmp_path / "EditorAresta.dmg"
 
-    with patch("subprocess.run") as mock_run:
-        mock_run.return_value = MagicMock(returncode=0)
-        comandos = gerar_dmg_macos(
-            caminho_app=dir_app,
-            caminho_saida_dmg=dmg_saida,
-            dry_run=False,
-        )
-        assert mock_run.call_count == 1
-        assert len(comandos) == 1
+    fake = ExecutorBuildFake()
+    comandos = gerar_dmg_macos(
+        caminho_app=dir_app,
+        caminho_saida_dmg=dmg_saida,
+        dry_run=False,
+        executor=fake,
+    )
+    assert len(fake.comandos_executados) == 1
+    assert fake.comandos_executados[0][:2] == ["hdiutil", "create"]
+    assert len(comandos) == 1
 
 
 def test_notarizar_dmg_macos_dry_run(tmp_path: Path) -> None:
@@ -185,46 +259,48 @@ def test_notarizar_dmg_macos_dry_run(tmp_path: Path) -> None:
     dmg = tmp_path / "EditorAresta.dmg"
     dmg.write_bytes(b"dmg")
 
-    # Cenário com profile
+    fake = ExecutorBuildFake()
     comandos_profile = notarizar_dmg_macos(
         caminho_dmg=dmg,
         profile="AC_NOTARY_PROFILE",
         dry_run=True,
+        executor=fake,
     )
     assert any("notarytool submit" in c for c in comandos_profile)
     assert any("stapler staple" in c for c in comandos_profile)
+    assert fake.comandos_executados == []
 
-    # Cenário com credenciais explícitas
     comandos_creds = notarizar_dmg_macos(
         caminho_dmg=dmg,
         apple_id="autor@aresta.com",
         app_password="senha-app-especifica",
         team_id="TEAM123",
         dry_run=True,
+        executor=fake,
     )
     assert any("apple-id" in c for c in comandos_creds)
 
 
 def test_notarizar_dmg_macos_execucao_real(tmp_path: Path) -> None:
-    """Valida a execução de subprocess.run na notarização com sucesso."""
+    """Valida a execução do executor na notarização com sucesso."""
     dmg = tmp_path / "EditorAresta.dmg"
     dmg.write_bytes(b"dmg")
 
-    res_submit = MagicMock(
+    fake = ExecutorBuildFake()
+    fake.enfileirar_resposta_comando(
         returncode=0,
         stdout='{"id": "sub-123", "status": "Accepted", "message": "Processing complete"}',
-        stderr="",
     )
-    res_staple = MagicMock(returncode=0, stdout="", stderr="")
+    fake.enfileirar_resposta_comando(returncode=0)
 
-    with patch("subprocess.run", side_effect=[res_submit, res_staple]) as mock_run:
-        comandos = notarizar_dmg_macos(
-            caminho_dmg=dmg,
-            profile="AC_PROFILE",
-            dry_run=False,
-        )
-        assert mock_run.call_count == 2
-        assert len(comandos) == 2
+    comandos = notarizar_dmg_macos(
+        caminho_dmg=dmg,
+        profile="AC_PROFILE",
+        dry_run=False,
+        executor=fake,
+    )
+    assert len(fake.comandos_executados) == 2
+    assert len(comandos) == 2
 
 
 def test_empacotar_distribuicao_macos_fluxo_completo(tmp_path: Path) -> None:
@@ -321,17 +397,18 @@ def test_assinar_bundle_macos_com_dylib_e_entitlements(tmp_path: Path) -> None:
     entitlements = tmp_path / "entitlements.plist"
     entitlements.write_text("<plist></plist>", encoding="utf-8")
 
-    with patch("subprocess.run") as mock_run:
-        mock_run.return_value = MagicMock(returncode=0)
-        comandos = assinar_bundle_macos(
-            caminho_app=dir_app,
-            identidade_assinatura="Dev ID",
-            caminho_entitlements=entitlements,
-            dry_run=False,
-        )
-        assert any("--entitlements" in c for c in comandos)
-        assert any("libteste.dylib" in c for c in comandos)
-        assert any("libextra.so" in c for c in comandos)
+    fake = ExecutorBuildFake()
+    comandos = assinar_bundle_macos(
+        caminho_app=dir_app,
+        identidade_assinatura="Dev ID",
+        caminho_entitlements=entitlements,
+        dry_run=False,
+        executor=fake,
+    )
+    assert any("--entitlements" in c for c in comandos)
+    assert any("libteste.dylib" in c for c in comandos)
+    assert any("libextra.so" in c for c in comandos)
+    assert len(fake.comandos_executados) >= 4
 
 
 def test_gerar_dmg_macos_remove_dmg_pre_existente(tmp_path: Path) -> None:
@@ -341,14 +418,15 @@ def test_gerar_dmg_macos_remove_dmg_pre_existente(tmp_path: Path) -> None:
     dmg_saida = tmp_path / "EditorAresta.dmg"
     dmg_saida.write_bytes(b"antigo")
 
-    with patch("subprocess.run") as mock_run:
-        mock_run.return_value = MagicMock(returncode=0)
-        gerar_dmg_macos(
-            caminho_app=dir_app,
-            caminho_saida_dmg=dmg_saida,
-            dry_run=False,
-        )
-        assert not dmg_saida.exists()
+    fake = ExecutorBuildFake()
+    gerar_dmg_macos(
+        caminho_app=dir_app,
+        caminho_saida_dmg=dmg_saida,
+        dry_run=False,
+        executor=fake,
+    )
+    assert not dmg_saida.exists()
+    assert len(fake.comandos_executados) == 1
 
 
 def test_criar_estrutura_bundle_macos_com_sparkle_framework(tmp_path: Path) -> None:
@@ -391,14 +469,15 @@ def test_assinar_bundle_macos_com_sparkle_framework(tmp_path: Path) -> None:
     frameworks_dir.mkdir(parents=True)
     (frameworks_dir / "Autoupdate").write_bytes(b"autoupdate_bin")
 
-    with patch("subprocess.run") as mock_run:
-        mock_run.return_value = MagicMock(returncode=0)
-        comandos = assinar_bundle_macos(
-            caminho_app=dir_app,
-            identidade_assinatura="Dev ID",
-            dry_run=False,
-        )
-        assert any("Sparkle.framework" in c for c in comandos)
+    fake = ExecutorBuildFake()
+    comandos = assinar_bundle_macos(
+        caminho_app=dir_app,
+        identidade_assinatura="Dev ID",
+        dry_run=False,
+        executor=fake,
+    )
+    assert any("Sparkle.framework" in c for c in comandos)
+    assert len(fake.comandos_executados) >= 2
 
 
 def test_sanitizar_bundle_para_codesign_remove_dist_info_egg_info_e_pycache(tmp_path: Path) -> None:
@@ -408,10 +487,8 @@ def test_sanitizar_bundle_para_codesign_remove_dist_info_egg_info_e_pycache(tmp_
     internal_dir = macos_dir / "_internal"
     internal_dir.mkdir(parents=True)
 
-    # Cria arquivo executável legítimo
     (macos_dir / "EditorAresta").write_bytes(b"bin")
 
-    # Cria pastas de metadados do pip que causam erro no codesign
     dist_info = internal_dir / "websockets-17.2.dist-info"
     dist_info.mkdir()
     (dist_info / "METADATA").write_text("info", encoding="utf-8")
@@ -458,11 +535,11 @@ def test_sanitizar_bundle_para_codesign_executa_xattr_no_darwin(tmp_path: Path) 
     app_dir = tmp_path / "EditorAresta.app"
     app_dir.mkdir()
 
-    with patch("sys.platform", "darwin"), patch("subprocess.run") as mock_run:
-        mock_run.return_value = MagicMock(returncode=0)
-        sanitizar_bundle_para_codesign(app_dir, dry_run=False)
-        assert mock_run.call_count == 1
-        assert "xattr" in mock_run.call_args[0][0]
+    fake = ExecutorBuildFake()
+    sanitizar_bundle_para_codesign(app_dir, dry_run=False, plataforma="darwin", executor=fake)
+
+    assert len(fake.comandos_executados) == 1
+    assert fake.comandos_executados[0][:2] == ["xattr", "-cr"]
 
 
 def test_sanitizar_bundle_para_codesign_ignora_ausencia_xattr(tmp_path: Path) -> None:
@@ -470,12 +547,20 @@ def test_sanitizar_bundle_para_codesign_ignora_ausencia_xattr(tmp_path: Path) ->
     app_dir = tmp_path / "EditorAresta.app"
     app_dir.mkdir()
 
-    with (
-        patch("sys.platform", "darwin"),
-        patch("subprocess.run", side_effect=FileNotFoundError("xattr missing")),
-    ):
-        removidos = sanitizar_bundle_para_codesign(app_dir, dry_run=False)
-        assert isinstance(removidos, list)
+    def lancar_xattr_ausente(
+        cmd: list[str],
+        cwd: Path | None,
+        capturar_saida: bool,
+        verificar: bool,
+    ) -> subprocess.CompletedProcess[str]:
+        del cmd, cwd, capturar_saida, verificar
+        raise FileNotFoundError("xattr missing")
+
+    fake = ExecutorBuildFake(manipulador_comando=lancar_xattr_ausente)
+    removidos = sanitizar_bundle_para_codesign(
+        app_dir, dry_run=False, plataforma="darwin", executor=fake
+    )
+    assert isinstance(removidos, list)
 
 
 def test_criar_estrutura_bundle_macos_sanitiza_subcomponentes_automaticamente(
@@ -486,7 +571,6 @@ def test_criar_estrutura_bundle_macos_sanitiza_subcomponentes_automaticamente(
     dir_onedir.mkdir()
     (dir_onedir / "EditorAresta").write_bytes(b"bin")
 
-    # Simula pasta .dist-info vinda do PyInstaller onedir
     internal_onedir = dir_onedir / "_internal"
     internal_onedir.mkdir()
     dist_info = internal_onedir / "websockets-17.2.dist-info"
@@ -539,7 +623,6 @@ def test_sanitizar_bundle_para_codesign_remove_arquivos_de_teste_e_pasta_tests(
 
     removidos = sanitizar_bundle_para_codesign(app_dir, dry_run=False)
 
-    # A pasta migracoes deve ser movida para Contents/Resources/migracoes com seus arquivos .py de produção
     assert not migracoes_dir.exists()
     assert (resources_dir / "migracoes" / "0005_migrar_uids_e_rotulos.py").exists()
     assert not (resources_dir / "migracoes" / "0005_migrar_uids_e_rotulos_test.py").exists()
@@ -553,40 +636,22 @@ def test_sanitizar_bundle_para_codesign_remove_arquivos_de_teste_e_pasta_tests(
 def test_sanitizar_bundle_para_codesign_remove_permissao_execucao_de_arquivos_comuns(
     tmp_path: Path,
 ) -> None:
-    """Valida que arquivos não-binários perdem o bit executável (+x) para prevenir erro 'code object is not signed at all'."""
+    """Valida que arquivos não-binários perdem o bit executável (+x) e tolera OSError em chmod."""
     app_dir = tmp_path / "EditorAresta.app"
     macos_dir = app_dir / "Contents" / "MacOS"
     internal_dir = macos_dir / "_internal"
     internal_dir.mkdir(parents=True)
 
-    arquivo_txt = internal_dir / "dados.txt"
-    arquivo_txt.write_text("dados", encoding="utf-8")
+    (internal_dir / "dados.txt").write_text("dados", encoding="utf-8")
+    (macos_dir / "EditorAresta").write_bytes(b"binario_mach_o")
 
-    executavel_principal = macos_dir / "EditorAresta"
-    executavel_principal.write_bytes(b"binario_mach_o")
+    fs_ok = _OperacoesFsBundleTeste(modos_por_nome={"dados.txt": 0o100755})
+    sanitizar_bundle_para_codesign(app_dir, dry_run=False, operacoes_fs=fs_ok)
+    assert any(p.name == "dados.txt" for p in fs_ok.chmod_chamados)
 
-    # Mocka st_mode com bit executável ativo (0o755) em arquivos comuns para cobrir o branch de remoção do bit
-    stat_real = Path.stat
-    mock_stat = MagicMock(st_mode=0o100755)
-
-    def mock_stat_fn(self: Path, *args: Any, **kwargs: Any) -> Any:
-        if self.name == "dados.txt":
-            return mock_stat
-        return stat_real(self, *args, **kwargs)
-
-    with (
-        patch.object(Path, "stat", mock_stat_fn),
-        patch.object(Path, "chmod") as mock_chmod,
-    ):
-        sanitizar_bundle_para_codesign(app_dir, dry_run=False)
-        assert mock_chmod.call_count >= 1
-
-    # Cobre também a captura defensiva de OSError no chmod
-    with (
-        patch.object(Path, "stat", mock_stat_fn),
-        patch.object(Path, "chmod", side_effect=OSError("Permissao negada")),
-    ):
-        sanitizar_bundle_para_codesign(app_dir, dry_run=False)
+    fs_erro = _OperacoesFsBundleTeste(modos_por_nome={"dados.txt": 0o100755}, falhar_chmod=True)
+    sanitizar_bundle_para_codesign(app_dir, dry_run=False, operacoes_fs=fs_erro)
+    assert any(p.name == "dados.txt" for p in fs_erro.chmod_chamados)
 
 
 def test_assinar_bundle_macos_assina_executavel_principal_antes_do_bundle(tmp_path: Path) -> None:
@@ -596,28 +661,24 @@ def test_assinar_bundle_macos_assina_executavel_principal_antes_do_bundle(tmp_pa
     macos_dir.mkdir(parents=True)
     (macos_dir / "EditorAresta").write_bytes(b"binario_executavel")
 
-    with patch("subprocess.run") as mock_run:
-        mock_run.return_value = MagicMock(returncode=0)
-        comandos = assinar_bundle_macos(
-            caminho_app=app_dir,
-            identidade_assinatura="Developer ID",
-            dry_run=False,
-        )
+    fake = ExecutorBuildFake()
+    comandos = assinar_bundle_macos(
+        caminho_app=app_dir,
+        identidade_assinatura="Developer ID",
+        dry_run=False,
+        executor=fake,
+    )
 
-        # Deve haver comando para o executável principal e outro para o .app raiz
-        cmd_executavel = next((c for c in comandos if c.endswith("EditorAresta")), None)
-        cmd_app = next((c for c in comandos if c.endswith("EditorAresta.app")), None)
+    cmd_executavel = next((c for c in comandos if c.endswith("EditorAresta")), None)
+    cmd_app = next((c for c in comandos if c.endswith("EditorAresta.app")), None)
 
-        assert cmd_executavel is not None, (
-            "Executável principal Contents/MacOS/EditorAresta deve ser assinado."
-        )
-        assert cmd_app is not None, "Bundle EditorAresta.app raiz deve ser assinado."
-
-        idx_executavel = comandos.index(cmd_executavel)
-        idx_app = comandos.index(cmd_app)
-        assert idx_executavel < idx_app, (
-            "O executável principal deve ser assinado ANTES do bundle pai."
-        )
+    assert cmd_executavel is not None, (
+        "Executável principal Contents/MacOS/EditorAresta deve ser assinado."
+    )
+    assert cmd_app is not None, "Bundle EditorAresta.app raiz deve ser assinado."
+    assert comandos.index(cmd_executavel) < comandos.index(cmd_app), (
+        "O executável principal deve ser assinado ANTES do bundle pai."
+    )
 
 
 def test_eh_binario_mach_o(tmp_path: Path) -> None:
@@ -648,7 +709,7 @@ def test_eh_binario_mach_o(tmp_path: Path) -> None:
 def test_sanitizar_bundle_para_codesign_move_migracoes_e_preserva_fontes_py(
     tmp_path: Path,
 ) -> None:
-    """Valida que a pasta migracoes é movida de Contents/MacOS/_internal para Contents/Resources preservando os arquivos .py."""
+    """Valida que a pasta migracoes é movida de Contents/MacOS/_internal para Contents/Resources preservando .py."""
     app_dir = tmp_path / "EditorAresta.app"
     migracoes_macos = app_dir / "Contents" / "MacOS" / "_internal" / "migracoes"
     migracoes_macos.mkdir(parents=True)
@@ -665,12 +726,8 @@ def test_sanitizar_bundle_para_codesign_move_migracoes_e_preserva_fontes_py(
     destino_resources_pyc = (
         app_dir / "Contents" / "Resources" / "migracoes" / "0003_migrar_mapas_gerais.pyc"
     )
-    assert destino_resources.exists(), (
-        "O script .py original deve ser preservado em Contents/Resources/migracoes"
-    )
-    assert destino_resources_pyc.exists(), (
-        "O bytecode .pyc deve ser gerado e preservado ao lado do fonte .py"
-    )
+    assert destino_resources.exists()
+    assert destino_resources_pyc.exists()
     assert "MIGRATION_ID = 3" in destino_resources.read_text(encoding="utf-8")
     assert any("migracoes" in str(r) for r in removidos)
 
@@ -696,33 +753,23 @@ def test_precompilar_scripts_para_bytecode_sucesso(tmp_path: Path) -> None:
 
 def test_precompilar_scripts_para_bytecode_diretorio_inexistente(tmp_path: Path) -> None:
     """Valida retorno de lista vazia para diretório inexistente."""
-    pasta_inexistente = tmp_path / "inexistente"
-    assert precompilar_scripts_para_bytecode(pasta_inexistente) == []
+    assert precompilar_scripts_para_bytecode(tmp_path / "inexistente") == []
 
 
 def test_precompilar_scripts_para_bytecode_trata_erros(tmp_path: Path) -> None:
-    """Valida tratamento resiliente para PyCompileError ou OSError."""
-    import py_compile
-
+    """Valida tratamento resiliente para PyCompileError (sintaxe inválida) e OSError (diretório .py)."""
     pasta = tmp_path / "scripts"
     pasta.mkdir()
-    script = pasta / "erro.py"
-    script.write_text("codigo", encoding="utf-8")
+    (pasta / "erro_sintaxe.py").write_text("def quebrado(:\n", encoding="utf-8")
+    (pasta / "diretorio_falso.py").mkdir()
 
-    with patch(
-        "py_compile.compile",
-        side_effect=py_compile.PyCompileError(SyntaxError, SyntaxError("Erro"), "erro.py"),
-    ):
-        assert precompilar_scripts_para_bytecode(pasta) == []
-
-    with patch("py_compile.compile", side_effect=OSError("Permissao negada")):
-        assert precompilar_scripts_para_bytecode(pasta) == []
+    assert precompilar_scripts_para_bytecode(pasta) == []
 
 
 def test_sanitizar_bundle_para_codesign_remove_scripts_soltos_em_contents_macos(
     tmp_path: Path,
 ) -> None:
-    """Valida que scripts .py e .pyc residuais soltos em Contents/MacOS são removidos para não quebrar o codesign."""
+    """Valida que scripts .py e .pyc residuais soltos em Contents/MacOS são removidos."""
     app_dir = tmp_path / "EditorAresta.app"
     macos_dir = app_dir / "Contents" / "MacOS"
     macos_dir.mkdir(parents=True)
@@ -743,7 +790,7 @@ def test_sanitizar_bundle_para_codesign_remove_scripts_soltos_em_contents_macos(
 def test_sanitizar_bundle_para_codesign_remove_arquivos_ico_e_artefatos_windows(
     tmp_path: Path,
 ) -> None:
-    """Valida que arquivos .ico, .exe, .bat e .cmd do ecossistema Windows são removidos do bundle macOS."""
+    """Valida que arquivos .ico, .exe, .bat e .cmd do ecossistema Windows são removidos."""
     app_dir = tmp_path / "EditorAresta.app"
     internal_dir = app_dir / "Contents" / "MacOS" / "_internal"
     recursos_dir = internal_dir / "recursos"
@@ -795,14 +842,14 @@ def test_criar_estrutura_bundle_macos_move_migracoes_para_contents_resources(
 def test_sanitizar_bundle_para_codesign_movimentacao_migracoes_trata_oserror(
     tmp_path: Path,
 ) -> None:
-    """Valida tratamento defensivo de falha de IO ao mover a pasta migracoes."""
+    """Valida tratamento defensivo de falha de IO ao mover _internal/migracoes."""
     app_dir = tmp_path / "EditorAresta.app"
     migracoes_macos = app_dir / "Contents" / "MacOS" / "_internal" / "migracoes"
     migracoes_macos.mkdir(parents=True)
 
-    with patch("shutil.move", side_effect=OSError("Falha de IO")):
-        removidos = sanitizar_bundle_para_codesign(app_dir, dry_run=False)
-        assert isinstance(removidos, list)
+    fs_erro = _OperacoesFsBundleTeste(falhar_mover=True)
+    removidos = sanitizar_bundle_para_codesign(app_dir, dry_run=False, operacoes_fs=fs_erro)
+    assert isinstance(removidos, list)
 
 
 def test_assinar_bundle_macos_detecta_binario_macho_por_magic_bytes(tmp_path: Path) -> None:
@@ -817,17 +864,18 @@ def test_assinar_bundle_macos_detecta_binario_macho_por_magic_bytes(tmp_path: Pa
     executavel_principal = app_dir / "Contents" / "MacOS" / "EditorAresta"
     executavel_principal.write_bytes(b"binario_executavel")
 
-    with patch("subprocess.run") as mock_run:
-        mock_run.return_value = MagicMock(returncode=0)
-        comandos = assinar_bundle_macos(
-            caminho_app=app_dir,
-            identidade_assinatura="Developer ID",
-            dry_run=False,
-        )
+    fake = ExecutorBuildFake()
+    comandos = assinar_bundle_macos(
+        caminho_app=app_dir,
+        identidade_assinatura="Developer ID",
+        dry_run=False,
+        executor=fake,
+    )
 
-        assert any("python_helper" in cmd for cmd in comandos), (
-            "Binário Mach-O auxiliar deve ser assinado"
-        )
+    assert any("python_helper" in cmd for cmd in comandos), (
+        "Binário Mach-O auxiliar deve ser assinado"
+    )
+    assert len(fake.comandos_executados) >= 3
 
 
 def test_eh_binario_mach_o_captura_oserror(tmp_path: Path) -> None:
@@ -835,12 +883,15 @@ def test_eh_binario_mach_o_captura_oserror(tmp_path: Path) -> None:
     arquivo = tmp_path / "arquivo_com_erro"
     arquivo.write_bytes(b"1234")
 
-    with patch("builtins.open", side_effect=OSError("Erro de permissao")):
-        assert eh_binario_mach_o(arquivo) is False
+    def leitor_falho(caminho: Path) -> bytes:
+        del caminho
+        raise OSError("Erro de permissao")
+
+    assert eh_binario_mach_o(arquivo, leitor_cabecalho=leitor_falho) is False
 
 
 def test_assinar_bundle_macos_ignora_symlinks(tmp_path: Path) -> None:
-    """Valida que links simbólicos não são adicionados na lista de binários a assinar."""
+    """Valida que links simbólicos reais não são adicionados na lista de binários a assinar."""
     app_dir = tmp_path / "EditorAresta.app"
     internal_bin_dir = app_dir / "Contents" / "MacOS" / "_internal"
     internal_bin_dir.mkdir(parents=True)
@@ -849,15 +900,13 @@ def test_assinar_bundle_macos_ignora_symlinks(tmp_path: Path) -> None:
     arquivo_dylib.write_bytes(b"real")
 
     symlink_dylib = internal_bin_dir / "liblink.dylib"
-    symlink_dylib.write_bytes(b"link")
+    symlink_dylib.symlink_to(arquivo_dylib)
 
-    def mock_is_symlink(self: Path) -> bool:
-        return self.name == "liblink.dylib"
-
-    with patch.object(Path, "is_symlink", mock_is_symlink):
-        comandos = assinar_bundle_macos(
-            caminho_app=app_dir, identidade_assinatura="Dev", dry_run=True
-        )
+    comandos = assinar_bundle_macos(
+        caminho_app=app_dir,
+        identidade_assinatura="Dev",
+        dry_run=True,
+    )
 
     assert any("libreal.dylib" in c for c in comandos)
     assert not any("liblink.dylib" in c for c in comandos)
@@ -866,7 +915,7 @@ def test_assinar_bundle_macos_ignora_symlinks(tmp_path: Path) -> None:
 def test_assinar_bundle_macos_assina_frameworks_aninhados_como_bundle_e_nao_binarios_internos(
     tmp_path: Path,
 ) -> None:
-    """Valida que frameworks aninhados (ex: PySide6/Qt/lib/QtGui.framework) são assinados no nível do diretório e não seus binários internos soltos."""
+    """Valida que frameworks aninhados são assinados no nível do diretório e não seus binários internos soltos."""
     app_dir = tmp_path / "EditorAresta.app"
     macos_dir = app_dir / "Contents" / "MacOS"
     macos_dir.mkdir(parents=True)
@@ -888,19 +937,13 @@ def test_assinar_bundle_macos_assina_frameworks_aninhados_como_bundle_e_nao_bina
         dry_run=True,
     )
 
-    # 1. Os binários internos de QtGui.framework não devem ser assinados isoladamente
-    assert not any(str(binario_qtgui) in cmd for cmd in comandos), (
-        "Binários internos de um .framework não devem ser assinados como arquivos isolados"
-    )
-
-    # 2. O diretório QtGui.framework e Sparkle.framework devem ser assinados como frameworks
+    assert not any(str(binario_qtgui) in cmd for cmd in comandos)
     cmd_qtgui_fw = next((cmd for cmd in comandos if cmd.endswith(str(qt_framework_dir))), None)
     cmd_sparkle_fw = next((cmd for cmd in comandos if cmd.endswith(str(frameworks_dir))), None)
 
-    assert cmd_qtgui_fw is not None, "QtGui.framework deve ser assinado como bundle"
-    assert cmd_sparkle_fw is not None, "Sparkle.framework deve ser assinado como bundle"
+    assert cmd_qtgui_fw is not None
+    assert cmd_sparkle_fw is not None
 
-    # 3. Framework mais aninhado (QtGui.framework em _internal/PySide6/Qt/lib) deve ser assinado antes do executável principal e bundle raiz
     idx_qtgui = comandos.index(cmd_qtgui_fw)
     cmd_app = next(cmd for cmd in comandos if cmd.endswith(str(app_dir)))
     assert idx_qtgui < comandos.index(cmd_app)
@@ -909,86 +952,76 @@ def test_assinar_bundle_macos_assina_frameworks_aninhados_como_bundle_e_nao_bina
 def test_sanitizar_bundle_para_codesign_preserva_executavel_de_binario_macho_e_arquivos_em_framework(
     tmp_path: Path,
 ) -> None:
-    """Valida que binários Mach-O e arquivos dentro de diretórios .framework não perdem a permissão de execução."""
+    """Valida que binários Mach-O e arquivos dentro de .framework não perdem a permissão de execução."""
     app_dir = tmp_path / "EditorAresta.app"
     macos_dir = app_dir / "Contents" / "MacOS"
     internal_dir = macos_dir / "_internal"
     internal_dir.mkdir(parents=True)
 
-    # Binário Mach-O sem extensão .dylib/.so
     bin_macho = internal_dir / "executavel_auxiliar"
     bin_macho.write_bytes(b"\xcf\xfa\xed\xfe" + b"\x00" * 20)
 
-    # Arquivo dentro de um .framework
     framework_dir = internal_dir / "Meu.framework"
     framework_dir.mkdir()
     bin_fw = framework_dir / "Meu"
     bin_fw.write_bytes(b"\xcf\xfa\xed\xfe" + b"\x00" * 20)
 
-    # Arquivo de texto comum (este sim deve perder o bit executável se tiver)
     arquivo_txt = internal_dir / "readme.txt"
     arquivo_txt.write_text("texto", encoding="utf-8")
 
-    chmod_chamados: list[Path] = []
+    fs_teste = _OperacoesFsBundleTeste(
+        modos_por_nome={
+            "readme.txt": 0o100755,
+            "executavel_auxiliar": 0o100755,
+            "Meu": 0o100755,
+        }
+    )
+    sanitizar_bundle_para_codesign(app_dir, dry_run=False, operacoes_fs=fs_teste)
 
-    def mock_chmod(self: Path, modo: int) -> None:
-        chmod_chamados.append(self)
-
-    stat_real = Path.stat
-    mock_stat = MagicMock(st_mode=0o100755)
-
-    def mock_stat_fn(self: Path, *args: Any, **kwargs: Any) -> Any:
-        if self.name in ("readme.txt", "executavel_auxiliar", "Meu"):
-            return mock_stat
-        return stat_real(self, *args, **kwargs)
-
-    with (
-        patch.object(Path, "stat", mock_stat_fn),
-        patch.object(Path, "chmod", mock_chmod),
-    ):
-        sanitizar_bundle_para_codesign(app_dir, dry_run=False)
-
-    # Apenas o arquivo comum de texto deve acionar chmod (não binários Mach-O nem dentro de .framework)
-    assert bin_macho not in chmod_chamados
-    assert bin_fw not in chmod_chamados
-    assert any(p.name == "readme.txt" for p in chmod_chamados)
+    nomes_chmod = [p.name for p in fs_teste.chmod_chamados]
+    assert "executavel_auxiliar" not in nomes_chmod
+    assert "Meu" not in nomes_chmod
+    assert "readme.txt" in nomes_chmod
 
 
 def test_criar_estrutura_bundle_macos_preserva_symlinks(tmp_path: Path) -> None:
-    """Valida que a cópia de diretórios onedir usa symlinks=True para preservar links simbólicos de frameworks."""
+    """Valida que a cópia de diretórios onedir preserva links simbólicos reais no destino."""
     dir_onedir = tmp_path / "EditorAresta_onedir"
     dir_onedir.mkdir()
     subpasta = dir_onedir / "subpasta"
     subpasta.mkdir()
-    (subpasta / "item.txt").write_text("item", encoding="utf-8")
+    item_real = subpasta / "item.txt"
+    item_real.write_text("item", encoding="utf-8")
+    link_item = subpasta / "link.txt"
+    link_item.symlink_to(item_real)
+
     dir_saida_app = tmp_path / "EditorAresta.app"
 
-    with patch("shutil.copytree") as mock_copytree:
-        criar_estrutura_bundle_macos(
-            diretorio_origem_onedir=dir_onedir,
-            diretorio_destino_app=dir_saida_app,
-            versao="0.4.0",
-        )
-        assert mock_copytree.call_count >= 1
-        for call in mock_copytree.call_args_list:
-            assert call.kwargs.get("symlinks") is True
+    criar_estrutura_bundle_macos(
+        diretorio_origem_onedir=dir_onedir,
+        diretorio_destino_app=dir_saida_app,
+        versao="0.4.0",
+    )
+
+    assert (dir_saida_app / "Contents" / "MacOS" / "subpasta" / "link.txt").is_symlink()
 
 
 def test_criar_estrutura_bundle_macos_trata_oserror_ao_criar_symlink(
     tmp_path: Path,
 ) -> None:
-    """Valida que falha em symlink_to não impede a criação do bundle."""
+    """Valida que falha em criar_symlink não impede a criação do bundle."""
     dir_origem = tmp_path / "origem_onedir"
     (dir_origem / "_internal").mkdir(parents=True)
     (dir_origem / "_internal" / "lib.so").write_bytes(b"so")
     dir_destino = tmp_path / "EditorAresta.app"
 
-    with patch.object(Path, "symlink_to", side_effect=OSError("Symlink proibido")):
-        criar_estrutura_bundle_macos(
-            diretorio_origem_onedir=dir_origem,
-            diretorio_destino_app=dir_destino,
-            versao="0.4.0",
-        )
+    fs_erro = _OperacoesFsBundleTeste(falhar_symlink=True)
+    criar_estrutura_bundle_macos(
+        diretorio_origem_onedir=dir_origem,
+        diretorio_destino_app=dir_destino,
+        versao="0.4.0",
+        operacoes_fs=fs_erro,
+    )
     assert (dir_destino / "Contents" / "Resources" / "_internal" / "lib.so").exists()
 
 
@@ -1020,8 +1053,8 @@ def test_sanitizar_bundle_para_codesign_trata_oserror_ao_criar_symlink(
     macos_internal.mkdir(parents=True)
     (macos_internal / "lib.so").write_bytes(b"so")
 
-    with patch.object(Path, "symlink_to", side_effect=OSError("Symlink negado")):
-        sanitizar_bundle_para_codesign(app_dir, dry_run=False)
+    fs_erro = _OperacoesFsBundleTeste(falhar_symlink=True)
+    sanitizar_bundle_para_codesign(app_dir, dry_run=False, operacoes_fs=fs_erro)
 
     assert (app_dir / "Contents" / "Resources" / "_internal" / "lib.so").exists()
 
@@ -1111,18 +1144,21 @@ def test_assinar_dmg_macos_dry_run_e_execucao(tmp_path: Path) -> None:
     dmg = tmp_path / "EditorAresta.dmg"
     dmg.write_bytes(b"dmg")
 
-    # Em dry-run
-    comandos_dry = assinar_dmg_macos(dmg, "Developer ID Application: Aresta", dry_run=True)
+    fake_dry = ExecutorBuildFake()
+    comandos_dry = assinar_dmg_macos(
+        dmg, "Developer ID Application: Aresta", dry_run=True, executor=fake_dry
+    )
     assert len(comandos_dry) == 1
+    assert fake_dry.comandos_executados == []
     assert "codesign --force --timestamp --sign" in comandos_dry[0]
     assert str(dmg) in comandos_dry[0]
 
-    # Em execução real
-    with patch("subprocess.run") as mock_run:
-        mock_run.return_value = MagicMock(returncode=0)
-        comandos_real = assinar_dmg_macos(dmg, "Developer ID Application: Aresta", dry_run=False)
-        assert len(comandos_real) == 1
-        mock_run.assert_called_once()
+    fake_real = ExecutorBuildFake()
+    comandos_real = assinar_dmg_macos(
+        dmg, "Developer ID Application: Aresta", dry_run=False, executor=fake_real
+    )
+    assert len(comandos_real) == 1
+    assert len(fake_real.comandos_executados) == 1
 
 
 def test_entitlements_padrao_macos() -> None:
@@ -1144,39 +1180,36 @@ def test_notarizar_dmg_macos_status_invalid_busca_log_e_lanca_erro(
     dmg = tmp_path / "EditorAresta.dmg"
     dmg.write_bytes(b"dmg")
 
-    res_submit = MagicMock(
+    fake = ExecutorBuildFake()
+    fake.enfileirar_resposta_comando(
         returncode=0,
         stdout='{"id": "70a48d46-b66b", "status": "Invalid", "message": "Processing complete"}',
-        stderr="",
     )
-    res_log = MagicMock(
+    fake.enfileirar_resposta_comando(
         returncode=0,
         stdout='{"issues": [{"message": "The binary is not signed with a valid Developer ID certificate"}]}',
-        stderr="",
     )
 
-    import pytest
+    with pytest.raises(
+        RuntimeError,
+        match="A notarização Apple da imagem DMG falhou com status 'Invalid'",
+    ):
+        notarizar_dmg_macos(
+            caminho_dmg=dmg,
+            profile="MEU_PERFIL",
+            dry_run=False,
+            executor=fake,
+        )
 
-    with patch("subprocess.run", side_effect=[res_submit, res_log]) as mock_run:
-        with pytest.raises(
-            RuntimeError,
-            match="A notarização Apple da imagem DMG falhou com status 'Invalid'",
-        ):
-            notarizar_dmg_macos(
-                caminho_dmg=dmg,
-                profile="MEU_PERFIL",
-                dry_run=False,
-            )
+    assert len(fake.comandos_executados) == 2
+    cmd_log = fake.comandos_executados[1]
+    assert "notarytool" in cmd_log
+    assert "log" in cmd_log
+    assert "70a48d46-b66b" in cmd_log
 
-        assert mock_run.call_count == 2
-        cmd_log = mock_run.call_args_list[1][0][0]
-        assert "notarytool" in cmd_log
-        assert "log" in cmd_log
-        assert "70a48d46-b66b" in cmd_log
-
-        saida = capsys.readouterr().out
-        assert "RELATÓRIO DE AUDITORIA APPLE" in saida
-        assert "The binary is not signed with a valid Developer ID certificate" in saida
+    saida = capsys.readouterr().out
+    assert "RELATÓRIO DE AUDITORIA APPLE" in saida
+    assert "The binary is not signed with a valid Developer ID certificate" in saida
 
 
 def test_notarizar_dmg_macos_saida_texto_invalido_busca_log_e_lanca_erro(
@@ -1186,29 +1219,26 @@ def test_notarizar_dmg_macos_saida_texto_invalido_busca_log_e_lanca_erro(
     dmg = tmp_path / "EditorAresta.dmg"
     dmg.write_bytes(b"dmg")
 
-    texto_saida = "Submission ID received\n  id: 1111-2222\nstatus: Invalid"
-    res_submit = MagicMock(
+    fake = ExecutorBuildFake()
+    fake.enfileirar_resposta_comando(
         returncode=0,
-        stdout=texto_saida,
-        stderr="",
+        stdout="Submission ID received\n  id: 1111-2222\nstatus: Invalid",
     )
-    res_log = MagicMock(
+    fake.enfileirar_resposta_comando(
         returncode=0,
         stdout="Erro no DMG",
         stderr="Detalhes no stderr",
     )
 
-    import pytest
-
-    with patch("subprocess.run", side_effect=[res_submit, res_log]):
-        with pytest.raises(RuntimeError, match="A notarização Apple da imagem DMG falhou"):
-            notarizar_dmg_macos(
-                caminho_dmg=dmg,
-                apple_id="a@b.com",
-                app_password="pwd",
-                team_id="T1",
-                dry_run=False,
-            )
+    with pytest.raises(RuntimeError, match="A notarização Apple da imagem DMG falhou"):
+        notarizar_dmg_macos(
+            caminho_dmg=dmg,
+            apple_id="a@b.com",
+            app_password="pwd",
+            team_id="T1",
+            dry_run=False,
+            executor=fake,
+        )
 
 
 def test_notarizar_dmg_macos_saida_texto_accepted(tmp_path: Path) -> None:
@@ -1216,17 +1246,20 @@ def test_notarizar_dmg_macos_saida_texto_accepted(tmp_path: Path) -> None:
     dmg = tmp_path / "EditorAresta.dmg"
     dmg.write_bytes(b"dmg")
 
-    texto_saida = "Submission ID received\n  id: 1111-2222\nstatus: Accepted"
-    res_submit = MagicMock(returncode=0, stdout=texto_saida, stderr="")
-    res_staple = MagicMock(returncode=0, stdout="", stderr="")
+    fake = ExecutorBuildFake()
+    fake.enfileirar_resposta_comando(
+        returncode=0,
+        stdout="Submission ID received\n  id: 1111-2222\nstatus: Accepted",
+    )
+    fake.enfileirar_resposta_comando(returncode=0)
 
-    with patch("subprocess.run", side_effect=[res_submit, res_staple]) as mock_run:
-        notarizar_dmg_macos(
-            caminho_dmg=dmg,
-            profile="MEU_PERFIL",
-            dry_run=False,
-        )
-        assert mock_run.call_count == 2
+    notarizar_dmg_macos(
+        caminho_dmg=dmg,
+        profile="MEU_PERFIL",
+        dry_run=False,
+        executor=fake,
+    )
+    assert len(fake.comandos_executados) == 2
 
 
 def test_assinar_bundle_macos_assina_subcomponentes_do_sparkle_inside_out(
@@ -1242,26 +1275,20 @@ def test_assinar_bundle_macos_assina_subcomponentes_do_sparkle_inside_out(
     versoes_b = sparkle_dir / "Versions" / "B"
     versoes_b.mkdir(parents=True)
 
-    # Binário principal da dylib
     (versoes_b / "Sparkle").write_bytes(b"\xcf\xfa\xed\xfe" + b"\x00" * 20)
-
-    # Executável auxiliar Autoupdate
     autoupdate = versoes_b / "Autoupdate"
     autoupdate.write_bytes(b"\xcf\xfa\xed\xfe" + b"\x00" * 20)
 
-    # Sub-bundle Updater.app
     updater_macos = versoes_b / "Updater.app" / "Contents" / "MacOS"
     updater_macos.mkdir(parents=True)
     updater_bin = updater_macos / "Updater"
     updater_bin.write_bytes(b"\xcf\xfa\xed\xfe" + b"\x00" * 20)
 
-    # Sub-bundle Downloader.xpc
     downloader_macos = versoes_b / "XPCServices" / "Downloader.xpc" / "Contents" / "MacOS"
     downloader_macos.mkdir(parents=True)
     downloader_bin = downloader_macos / "Downloader"
     downloader_bin.write_bytes(b"\xcf\xfa\xed\xfe" + b"\x00" * 20)
 
-    # Sub-bundle Installer.xpc
     installer_macos = versoes_b / "XPCServices" / "Installer.xpc" / "Contents" / "MacOS"
     installer_macos.mkdir(parents=True)
     installer_bin = installer_macos / "Installer"
@@ -1273,7 +1300,6 @@ def test_assinar_bundle_macos_assina_subcomponentes_do_sparkle_inside_out(
         dry_run=True,
     )
 
-    # 1. Todos os 4 componentes reportados pela Apple devem ter sido assinados
     cmd_downloader_bin = next((c for c in comandos if c.endswith(str(downloader_bin))), None)
     cmd_downloader_bundle = next(
         (c for c in comandos if c.endswith(str(downloader_macos.parent.parent))),
@@ -1301,7 +1327,6 @@ def test_assinar_bundle_macos_assina_subcomponentes_do_sparkle_inside_out(
     assert cmd_autoupdate is not None
     assert cmd_sparkle_fw is not None
 
-    # 2. Ordem inside-out: subcomponentes devem ser assinados ANTES de Sparkle.framework
     idx_sparkle = comandos.index(cmd_sparkle_fw)
     assert comandos.index(cmd_downloader_bin) < idx_sparkle
     assert comandos.index(cmd_downloader_bundle) < idx_sparkle
@@ -1315,16 +1340,14 @@ def test_assinar_bundle_macos_assina_subcomponentes_do_sparkle_inside_out(
 def test_assinar_subcomponentes_de_framework_execucao_real(
     tmp_path: Path,
 ) -> None:
-    """Valida execução real (subprocess.run) de assinar_subcomponentes_de_framework com ignorar subpastas xpc/app."""
+    """Valida execução real (ExecutorBuildFake) de assinar_subcomponentes_de_framework."""
     sparkle_dir = tmp_path / "Sparkle.framework"
     versoes_b = sparkle_dir / "Versions" / "B"
     versoes_b.mkdir(parents=True)
 
-    # Autoupdate
     autoupdate = versoes_b / "Autoupdate"
     autoupdate.write_bytes(b"\xcf\xfa\xed\xfe" + b"\x00" * 20)
 
-    # Sub-bundle Updater.app com arquivo de recurso interno
     updater_macos = versoes_b / "Updater.app" / "Contents" / "MacOS"
     updater_macos.mkdir(parents=True)
     (updater_macos / "Updater").write_bytes(b"\xcf\xfa\xed\xfe" + b"\x00" * 20)
@@ -1333,20 +1356,19 @@ def test_assinar_subcomponentes_de_framework_execucao_real(
         b"\xcf\xfa\xed\xfe" + b"\x00" * 20
     )
 
-    # Sub-bundle Downloader.xpc
     downloader_macos = versoes_b / "XPCServices" / "Downloader.xpc" / "Contents" / "MacOS"
     downloader_macos.mkdir(parents=True)
     (downloader_macos / "Downloader").write_bytes(b"\xcf\xfa\xed\xfe" + b"\x00" * 20)
 
-    with patch("subprocess.run") as mock_run:
-        mock_run.return_value = MagicMock(returncode=0)
-        comandos = assinar_subcomponentes_de_framework(
-            caminho_framework=sparkle_dir,
-            cmd_base=["codesign", "--sign", "DevID"],
-            dry_run=False,
-        )
-        assert mock_run.call_count >= 5
-        assert len(comandos) >= 5
+    fake = ExecutorBuildFake()
+    comandos = assinar_subcomponentes_de_framework(
+        caminho_framework=sparkle_dir,
+        cmd_base=["codesign", "--sign", "DevID"],
+        dry_run=False,
+        executor=fake,
+    )
+    assert len(fake.comandos_executados) >= 5
+    assert len(comandos) >= 5
 
 
 def test_criar_estrutura_bundle_macos_usa_app_nativo_pyinstaller_preservando_frameworks_python(
@@ -1354,11 +1376,9 @@ def test_criar_estrutura_bundle_macos_usa_app_nativo_pyinstaller_preservando_fra
 ) -> None:
     """
     Garante que quando PyInstaller 6 gera EditorAresta.app nativamente via BUNDLE() ao lado do onedir,
-    criar_estrutura_bundle_macos preserva Contents/Frameworks/Python (exigido pelo bootloader macOS),
-    mantém metadados .dist-info em Contents/Resources, ignora symlinks válidos e remove symlinks órfãos.
+    criar_estrutura_bundle_macos preserva Contents/Frameworks/Python, mantém metadados .dist-info em
+    Contents/Resources, ignora symlinks válidos e remove symlinks órfãos.
     """
-    import os
-
     dist_dir = tmp_path / "dist"
     onedir_dir = dist_dir / "EditorAresta"
     onedir_dir.mkdir(parents=True)
@@ -1385,7 +1405,6 @@ def test_criar_estrutura_bundle_macos_usa_app_nativo_pyinstaller_preservando_fra
     migracoes_res.mkdir()
     (migracoes_res / "m001.py").write_text("VERSAO = 1\n", encoding="utf-8")
 
-    # Caso o SO suporte symlinks sem privilégio especial, valida preservação de links válidos e poda de órfãos
     suporta_symlink = True
     try:
         (macos_src / "logo.icns").symlink_to(

@@ -24,6 +24,8 @@ __all__ = [
     "configurar_cofre_credenciais",
     "configurar_identidade_processo",
     "configurar_presenca_barra_de_tarefas",
+    "definir_adaptador_plataforma",
+    "limpar_cache_adaptadores_plataforma",
     "normalizar_caminho_estendido",
     "obter_adaptador_plataforma",
     "obter_diretorio_dados_usuario",
@@ -99,6 +101,26 @@ class _AdaptadorPadraoFallback:
 
 
 _ADAPTADORES_POR_PLATAFORMA: dict[str, AdaptadorPlataforma] = {}
+_ADAPTADOR_SOBRESCRITO: AdaptadorPlataforma | None = None
+
+
+def definir_adaptador_plataforma(
+    adaptador: AdaptadorPlataforma | None,
+) -> AdaptadorPlataforma | None:
+    """
+    Sobrescreve o adaptador retornado por `obter_adaptador_plataforma()` quando não há
+    plataforma explícita informada. Passe `None` para restaurar a resolução automática.
+    Retorna a sobrescrita anterior.
+    """
+    global _ADAPTADOR_SOBRESCRITO
+    anterior = _ADAPTADOR_SOBRESCRITO
+    _ADAPTADOR_SOBRESCRITO = adaptador
+    return anterior
+
+
+def limpar_cache_adaptadores_plataforma() -> None:
+    """Limpa o cache interno de instâncias de adaptadores de plataforma."""
+    _ADAPTADORES_POR_PLATAFORMA.clear()
 
 
 def obter_identificador_plataforma() -> str:
@@ -106,17 +128,21 @@ def obter_identificador_plataforma() -> str:
     return sys.platform
 
 
-def obter_adaptador_plataforma() -> AdaptadorPlataforma:
+def obter_adaptador_plataforma(plataforma: str | None = None) -> AdaptadorPlataforma:
     """
-    Retorna o adaptador concreto correspondente ao sistema operacional em execução.
+    Retorna o adaptador concreto correspondente ao sistema operacional em execução
+    (ou à `plataforma` informada explicitamente).
     Carrega sob demanda o módulo correspondente preservando o arranque rápido.
     """
-    plataforma = sys.platform
-    if plataforma.startswith("win"):
+    if plataforma is None and _ADAPTADOR_SOBRESCRITO is not None:
+        return _ADAPTADOR_SOBRESCRITO
+
+    identificador = sys.platform if plataforma is None else plataforma
+    if identificador.startswith("win"):
         chave = "win32"
-    elif plataforma.startswith("linux"):
+    elif identificador.startswith("linux"):
         chave = "linux"
-    elif plataforma == "darwin":
+    elif identificador == "darwin":
         chave = "darwin"
     else:
         chave = "padrao"

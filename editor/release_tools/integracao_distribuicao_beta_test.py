@@ -1,13 +1,13 @@
 # SPDX-License-Identifier: MPL-2.0
 # Copyright (C) 2026 Aresta Climb Contributors
 
-import json
 from pathlib import Path
-from unittest.mock import MagicMock, patch
 
 from editor.release_tools.gerador_appinstaller import gerar_conteudo_appinstaller
 from editor.release_tools.gerador_instalador_bat import gerar_script_instalador_bat
 from editor.release_tools.publicador_r2_beta import PublicadorR2Beta
+from editor.release_tools.servidor_http_release_fake import ServidorHttpReleaseFake
+from serving.cliente_r2_fake import ClienteR2Fake
 
 
 def test_integracao_contrato_ponta_a_ponta_distribuicao_beta(tmp_path: Path) -> None:
@@ -15,8 +15,8 @@ def test_integracao_contrato_ponta_a_ponta_distribuicao_beta(tmp_path: Path) -> 
     Testa o contrato de integração de ponta a ponta do pipeline de distribuição:
     1. Geração do XML .appinstaller com parâmetros de versão e URI do R2.
     2. Geração do script .bat auto-contido com certificado X.509 embutido.
-    3. Upload dos artefatos estáticos para o bucket R2 mockado.
-    4. Purgação de cache das URLs correspondentes na Cloudflare via API mockada.
+    3. Upload real dos artefatos estáticos para o ClienteR2Fake em memória.
+    4. Purgação de cache real contra servidor HTTP loopback simulando a API Cloudflare.
     """
     versao = "1.2.0.0"
     uri_base = "https://serving.arestaclimb.com/editor-beta"
@@ -42,7 +42,7 @@ def test_integracao_contrato_ponta_a_ponta_distribuicao_beta(tmp_path: Path) -> 
     )
     assert certificado_falso_pem in conteudo_bat
 
-    # 3 & 4. Simulação de upload no R2 e purgação de cache
+    # 3 & 4. Upload no ClienteR2Fake e purgação de cache via HTTP loopback real
     caminho_appinstaller = tmp_path / "EditorArestaBeta.appinstaller"
     caminho_appinstaller.write_text(conteudo_appinstaller, encoding="utf-8")
 
@@ -52,19 +52,18 @@ def test_integracao_contrato_ponta_a_ponta_distribuicao_beta(tmp_path: Path) -> 
     caminho_bat = tmp_path / "InstalarCertificadoEditorArestaBeta.bat"
     caminho_bat.write_text(conteudo_bat, encoding="utf-8")
 
-    mock_cliente_s3 = MagicMock()
-    mock_resposta_purge = MagicMock()
-    mock_resposta_purge.__enter__.return_value.status = 200
+    cliente_r2 = ClienteR2Fake()
 
-    publicador = PublicadorR2Beta(
-        cliente_s3=mock_cliente_s3,
-        bucket="aresta-serving",
-        zone_id="zona_teste_123",
-        api_token="token_teste_abc",
-        uri_base=uri_base,
-    )
+    with ServidorHttpReleaseFake(status_resposta=200) as servidor_cf:
+        publicador = PublicadorR2Beta(
+            cliente_s3=cliente_r2,
+            bucket="aresta-serving",
+            zone_id="zona_teste_123",
+            api_token="token_teste_abc",
+            uri_base=uri_base,
+            url_api_cloudflare=servidor_cf.url_base,
+        )
 
-    with patch("urllib.request.urlopen", return_value=mock_resposta_purge) as mock_urlopen:
         resultado = publicador.publicar_e_purgar(
             caminho_appinstaller=caminho_appinstaller,
             caminho_msix=caminho_msix,
@@ -73,20 +72,36 @@ def test_integracao_contrato_ponta_a_ponta_distribuicao_beta(tmp_path: Path) -> 
 
         assert resultado is True
 
-        # Verifica uploads no S3
-        assert mock_cliente_s3.upload_file.call_count == 3
-        chamadas_upload = [chamada[0] for chamada in mock_cliente_s3.upload_file.call_args_list]
-        chaves_remotas = [args[2] for args in chamadas_upload]
-        assert "editor-beta/EditorArestaBeta.appinstaller" in chaves_remotas
-        assert "editor-beta/EditorArestaBeta.msix" in chaves_remotas
-        assert "editor-beta/InstalarCertificadoEditorArestaBeta.bat" in chaves_remotas
-
-        # Verifica chamada de purgação de cache na Cloudflare
-        mock_urlopen.assert_called_once()
-        req = mock_urlopen.call_args[0][0]
+        # Verifica uploads no ClienteR2Fake
+        chaves_remotas = cliente_r2.listar_chaves("aresta-serving")
+        assert chaves_remotas == [
+            "editor-beta/EditorArestaBeta.appinstaller",
+            "editor-beta/EditorArestaBeta.msix",
+            "editor-beta/InstalarCertificadoEditorArestaBeta.bat",
+        ]
         assert (
-            "https://api.cloudflare.com/client/v4/zones/zona_teste_123/purge_cache" in req.full_url
+            cliente_r2.obter_tipo_conteudo(
+                "aresta-serving", "editor-beta/EditorArestaBeta.appinstaller"
+            )
+            == "application/appinstaller"
         )
-        dados_purge = json.loads(req.data.decode("utf-8"))
-        assert f"{uri_base}/EditorArestaBeta.appinstaller" in dados_purge["files"]
-        assert f"{uri_base}/EditorArestaBeta.msix" in dados_purge["files"]
+        assert (
+            cliente_r2.obter_tipo_conteudo("aresta-serving", "editor-beta/EditorArestaBeta.msix")
+            == "application/msix"
+        )
+        assert (
+            cliente_r2.obter_tipo_conteudo(
+                "aresta-serving", "editor-beta/InstalarCertificadoEditorArestaBeta.bat"
+            )
+            == "application/x-bat"
+        )
+
+        # Verifica requisição HTTP real de purgação de cache na Cloudflare
+        assert len(servidor_cf.requisicoes) == 1
+        req = servidor_cf.requisicoes[0]
+        assert req.metodo == "POST"
+        assert req.caminho == "/zones/zona_teste_123/purge_cache"
+        assert req.cabecalhos["authorization"] == "Bearer token_teste_abc"
+        assert f"{uri_base}/EditorArestaBeta.appinstaller" in req.corpo_json["files"]
+        assert f"{uri_base}/EditorArestaBeta.msix" in req.corpo_json["files"]
+        assert f"{uri_base}/InstalarCertificadoEditorArestaBeta.bat" in req.corpo_json["files"]

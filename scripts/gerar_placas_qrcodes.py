@@ -214,7 +214,11 @@ def criar_analisador_argumentos() -> argparse.ArgumentParser:
     return parser
 
 
-def main(argumentos: list[str] | None = None) -> int:
+def main(
+    argumentos: list[str] | None = None,
+    *,
+    raiz_padrao: Path | None = None,
+) -> int:
     """Ponto de entrada principal do utilitário CLI."""
     analisador = criar_analisador_argumentos()
     args = analisador.parse_args(argumentos)
@@ -228,7 +232,7 @@ def main(argumentos: list[str] | None = None) -> int:
     diretorio_saida = Path(args.saida)
     diretorio_saida.mkdir(parents=True, exist_ok=True)
 
-    raiz_projeto = Path(args.raiz_projeto) if args.raiz_projeto else None
+    raiz_projeto = Path(args.raiz_projeto) if args.raiz_projeto else raiz_padrao
 
     caminho_logo = Path(args.logo) if args.logo else None
     caminho_logo_topo = (

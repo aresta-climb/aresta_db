@@ -61,3 +61,14 @@ O ambiente global de testes (`conftest.py`) e os Fakes em memória SHALL isolar 
 #### Scenario: Execução paralela e sequencial sem vazamento de estilo Qt ou conexões SQLite
 - **WHEN** a suíte completa de testes for executada com `-n 4` ou `-n 0`
 - **THEN** todos os testes SHALL passar de forma determinística sem vazamento de `styleSheet`/`palette` global da `QApplication` e sem `ResourceWarning: unclosed database`
+
+### Requirement: Funil Centralizado e Guarda AST para Diálogos Modais do Sistema Qt
+O sistema SHALL centralizar as chamadas de produção a `QFileDialog`, `QColorDialog`, `QInputDialog` e `QDesktopServices.openUrl` em `editor/views/dialogos_sistema.py` (integrado a `dialogos_mensagem.py`), com `ProvedorDialogosSistema` substituível e fake determinístico `editor/views/dialogos_sistema_fake.py`. A guarda AST em `editor/arquitetura_mvc_test.py` MUST bloquear referências diretas a esses diálogos em produção fora de `dialogos_sistema.py`.
+
+#### Scenario: Chamada direta a QFileDialog em módulo de produção do Editor
+- **WHEN** um módulo de produção em `editor/` fora de `dialogos_sistema.py` referenciar `QFileDialog`, `QColorDialog`, `QInputDialog` ou `QDesktopServices` diretamente
+- **THEN** o teste de arquitetura AST em `editor/arquitetura_mvc_test.py` SHALL falhar indicando o arquivo, a linha e orientando o uso de `editor.views.dialogos_sistema`
+
+#### Scenario: Testes de interface exercitam fluxos com diálogos modais sem patch nem monkeypatch
+- **WHEN** um teste de interface instala `ProvedorDialogosSistemaFake` via gerenciador de contexto e enfileira seleções de arquivo, cor, entrada ou confirmações
+- **THEN** a view ou controller real SHALL executar todo o fluxo sem abrir janelas nativas bloqueantes e registrar cada interação (avisos, erros, URLs abertas e diálogos acionados) de forma determinística

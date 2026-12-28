@@ -225,7 +225,7 @@ class ClienteAuthSupabase:
         self,
         url_supabase: str | None = None,
         chave_publica: str | None = None,
-        tempo_limite: int = 15,
+        tempo_limite: float = 15,
         url_midia_perfil: str | None = None,
     ) -> None:
         url = (url_supabase or os.getenv("ARESTA_SUPABASE_URL") or "").strip()
@@ -236,7 +236,7 @@ class ClienteAuthSupabase:
             chave_publica or os.getenv("ARESTA_SUPABASE_PUBLISHABLE_KEY") or ""
         ).strip() or _CHAVE_PUBLICA_PADRAO
         self.chave_publica: str = chave
-        self.tempo_limite: int = tempo_limite
+        self.tempo_limite: float = tempo_limite
         url_midia = (url_midia_perfil or os.getenv("ARESTA_MIDIA_PERFIL_URL") or "").strip()
         if url_midia.startswith("http://") or url_midia.startswith("https://"):
             self.url_midia_perfil: str = url_midia.rstrip("/")

@@ -8,6 +8,7 @@ Utilitário de linha de comando para publicação imediata dos artefatos macOS
 
 import argparse
 import sys
+from collections.abc import Callable
 from pathlib import Path
 
 # Garante que a raiz do repositório esteja no sys.path
@@ -18,7 +19,11 @@ if str(_RAIZ_REPOSITORIO) not in sys.path:
 from editor.release_tools.publicador_r2_macos import PublicadorR2MacOS
 
 
-def main(argv: list[str] | None = None) -> int:
+def main(
+    argv: list[str] | None = None,
+    *,
+    fabrica_publicador: Callable[[], PublicadorR2MacOS] = PublicadorR2MacOS,
+) -> int:
     parser = argparse.ArgumentParser(
         description="Publica os artefatos macOS no Cloudflare R2 e purga o cache da CDN."
     )
@@ -68,7 +73,7 @@ def main(argv: list[str] | None = None) -> int:
     caminho_appcast = Path(args.appcast) if args.appcast else diretorio_dist / "appcast.xml"
 
     print(f"Publicando canal macOS para a versão {args.versao}...")
-    publicador = PublicadorR2MacOS()
+    publicador = fabrica_publicador()
     publicador.publicar_e_purgar(
         versao=args.versao,
         caminho_dmg=caminho_dmg,

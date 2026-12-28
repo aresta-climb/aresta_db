@@ -20,7 +20,7 @@
     "missing_lines": 0
   },
   "coleta_de_betas/extratores/coordenador_coleta.py": {
-    "missing_branches": 5,
+    "missing_branches": 6,
     "missing_lines": 0
   },
   "coleta_de_betas/extratores/deduplicador.py": {
@@ -95,20 +95,12 @@
     "missing_branches": 1,
     "missing_lines": 0
   },
-  "editor/core/cliente_auth_supabase.py": {
-    "missing_branches": 1,
-    "missing_lines": 0
-  },
   "editor/core/cliente_auth_supabase_fake.py": {
     "missing_branches": 2,
     "missing_lines": 0
   },
   "editor/core/cliente_commits_github.py": {
     "missing_branches": 2,
-    "missing_lines": 0
-  },
-  "editor/core/configuracao_canal.py": {
-    "missing_branches": 1,
     "missing_lines": 0
   },
   "editor/core/coordenadas.py": {
@@ -168,7 +160,7 @@
     "missing_lines": 0
   },
   "editor/core/servico_submissao.py": {
-    "missing_branches": 6,
+    "missing_branches": 1,
     "missing_lines": 0
   },
   "editor/core/servidor_celular.py": {
@@ -208,7 +200,7 @@
     "missing_lines": 0
   },
   "editor/core/tunel_retransmissor.py": {
-    "missing_branches": 10,
+    "missing_branches": 9,
     "missing_lines": 2
   },
   "editor/core/worker.py": {
@@ -223,17 +215,9 @@
     "missing_branches": 7,
     "missing_lines": 0
   },
-  "editor/ia/cliente_acp.py": {
-    "missing_branches": 61,
-    "missing_lines": 191
-  },
   "editor/ia/gerenciador_agente_ia.py": {
     "missing_branches": 0,
     "missing_lines": 8
-  },
-  "editor/ia/servidor_acp_fake.py": {
-    "missing_branches": 6,
-    "missing_lines": 15
   },
   "editor/legacy_views/area_principal.py": {
     "missing_branches": 115,
@@ -303,10 +287,6 @@
     "missing_branches": 19,
     "missing_lines": 6
   },
-  "editor/plataforma/macos/sparkle.py": {
-    "missing_branches": 1,
-    "missing_lines": 0
-  },
   "editor/plataforma/windows/integracao.py": {
     "missing_branches": 19,
     "missing_lines": 68
@@ -316,27 +296,11 @@
     "missing_lines": 9
   },
   "editor/release_tools/bump_version.py": {
-    "missing_branches": 41,
-    "missing_lines": 36
+    "missing_branches": 39,
+    "missing_lines": 35
   },
   "editor/release_tools/empacotar_macos_dmg.py": {
     "missing_branches": 13,
-    "missing_lines": 0
-  },
-  "editor/release_tools/publicador_r2_macos.py": {
-    "missing_branches": 1,
-    "missing_lines": 0
-  },
-  "editor/release_tools/publicar_beta_cli.py": {
-    "missing_branches": 1,
-    "missing_lines": 0
-  },
-  "editor/release_tools/publicar_flatpak_cli.py": {
-    "missing_branches": 2,
-    "missing_lines": 0
-  },
-  "editor/release_tools/publicar_flatpak_r2.py": {
-    "missing_branches": 1,
     "missing_lines": 0
   },
   "editor/release_tools/smoke_test_pacote.py": {
@@ -401,7 +365,7 @@
   },
   "editor/views/dialogos/dialogo_inserir_imagem_markdown.py": {
     "missing_branches": 13,
-    "missing_lines": 1
+    "missing_lines": 0
   },
   "editor/views/dialogos/dialogo_nova_rota_mapa.py": {
     "missing_branches": 2,
@@ -457,7 +421,7 @@
   },
   "editor/views/widget_editor_dados.py": {
     "missing_branches": 600,
-    "missing_lines": 635
+    "missing_lines": 636
   },
   "editor/views/widget_editor_mapas.py": {
     "missing_branches": 475,
@@ -481,7 +445,7 @@
   },
   "editor/views/widget_painel_referencias.py": {
     "missing_branches": 41,
-    "missing_lines": 26
+    "missing_lines": 25
   },
   "geoespacial/cliente_terrarium_fake.py": {
     "missing_branches": 2,
@@ -508,8 +472,8 @@
     "missing_lines": 2
   },
   "migracoes/0002_centralizar_map_references.py": {
-    "missing_branches": 24,
-    "missing_lines": 12
+    "missing_branches": 5,
+    "missing_lines": 0
   },
   "migracoes/0003_migrar_mapas_gerais.py": {
     "missing_branches": 6,
@@ -576,8 +540,8 @@
     "missing_lines": 0
   },
   "scripts/gerar_placas_qrcodes_lib.py": {
-    "missing_branches": 17,
-    "missing_lines": 8
+    "missing_branches": 18,
+    "missing_lines": 9
   },
   "scripts/gerenciar_uids_lib.py": {
     "missing_branches": 26,
@@ -604,8 +568,8 @@
     "missing_lines": 0
   },
   "scripts/repartir_pdf.py": {
-    "missing_branches": 25,
-    "missing_lines": 53
+    "missing_branches": 16,
+    "missing_lines": 15
   },
   "scripts/validador_cabecalhos.py": {
     "missing_branches": 5,
@@ -617,11 +581,11 @@
   },
   "scripts/visualizar_uso_protobuf.py": {
     "missing_branches": 19,
-    "missing_lines": 61
+    "missing_lines": 59
   },
   "scripts/visualizar_uso_protobuf_lib.py": {
-    "missing_branches": 10,
-    "missing_lines": 12
+    "missing_branches": 8,
+    "missing_lines": 11
   },
   "serving/agente_feedback/avaliador_impacto_feedback.py": {
     "missing_branches": 1,
@@ -660,7 +624,7 @@
     "missing_lines": 0
   },
   "serving/update_serving.py": {
-    "missing_branches": 3,
+    "missing_branches": 1,
     "missing_lines": 0
   }
 }

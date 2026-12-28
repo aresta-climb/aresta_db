@@ -67,12 +67,12 @@ class TestPublishController(unittest.TestCase):
 
     def test_dialogo_sucesso_pr_abrir_link(self):
         """Testa abertura de link no DialogoSucessoPR."""
+        from editor.views.dialogos_sistema_fake import usar_dialogos_sistema_fake
+
         dialogo = DialogoSucessoPR(pr_url="https://github.com/fake/pr/1")
-        with patch("editor.controllers.publish_controller.QDesktopServices.openUrl") as mock_open:
+        with usar_dialogos_sistema_fake() as provedor:
             dialogo.abrir_link()
-            mock_open.assert_called_once()
-            args, _ = mock_open.call_args
-            self.assertEqual(args[0].toString(), "https://github.com/fake/pr/1")
+            self.assertEqual(provedor.urls_abertas, ["https://github.com/fake/pr/1"])
 
     def test_ler_salvar_meta_experimental_sem_caminho_raiz(self):
         """Testa _ler e _salvar_meta_experimental quando workspace não tem caminho_raiz."""
@@ -228,20 +228,21 @@ class TestPublishController(unittest.TestCase):
 
     def test_prosseguir_publicacao_erro_api_github_continua_aberto(self):
         """Quando _verificar_pr_aberta_no_github sofre erro de rede, mantém PR como aberta e sincroniza."""
-        import requests as req_lib
-        import responses as resp_lib
+        import socket
 
         from editor.controllers.publish_controller import _verificar_pr_aberta_no_github
 
-        with resp_lib.RequestsMock() as rsps:
-            rsps.add(
-                resp_lib.GET,
-                "https://api.github.com/repos/aresta-climb/aresta_db/pulls/1",
-                body=req_lib.ConnectionError("API rate limit ou network error"),
+        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
+            sock.bind(("127.0.0.1", 0))
+            porta_fechada = sock.getsockname()[1]
+
+        self.assertTrue(
+            _verificar_pr_aberta_no_github(
+                "https://github.com/aresta-climb/aresta_db/pull/1",
+                url_api_github=f"http://127.0.0.1:{porta_fechada}",
+                timeout=1.0,
             )
-            self.assertTrue(
-                _verificar_pr_aberta_no_github("https://github.com/aresta-climb/aresta_db/pull/1")
-            )
+        )
 
     def test_deve_abrir_dialogo_se_pr_fechado_ou_merged(self):
         """Se a PR foi fechada/merged, limpa o meta antigo e abre PublishDialog real para nova PR."""
@@ -758,20 +759,39 @@ class TestPublishController(unittest.TestCase):
 
     def test_deve_abrir_dialogo_se_pr_retornar_404(self):
         """Se o status do PR retornar 404 na API pública, _verificar_pr_aberta_no_github retorna False."""
-        import responses as resp_lib
+        import json
+        import threading
+        from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
         from editor.controllers.publish_controller import _verificar_pr_aberta_no_github
 
-        with resp_lib.RequestsMock() as rsps:
-            rsps.add(
-                resp_lib.GET,
-                "https://api.github.com/repos/aresta-climb/aresta_db/pulls/999",
-                json={"message": "Not Found"},
-                status=404,
-            )
+        class _Handler404(BaseHTTPRequestHandler):
+            def do_GET(self) -> None:
+                corpo = json.dumps({"message": "Not Found"}).encode("utf-8")
+                self.send_response(404)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(corpo)))
+                self.end_headers()
+                self.wfile.write(corpo)
+
+            def log_message(self, format: str, *args: object) -> None:
+                _ = (format, args)
+
+        servidor = ThreadingHTTPServer(("127.0.0.1", 0), _Handler404)
+        porta = servidor.server_address[1]
+        thread = threading.Thread(target=servidor.serve_forever, daemon=True)
+        thread.start()
+        try:
             self.assertFalse(
-                _verificar_pr_aberta_no_github("https://github.com/aresta-climb/aresta_db/pull/999")
+                _verificar_pr_aberta_no_github(
+                    "https://github.com/aresta-climb/aresta_db/pull/999",
+                    url_api_github=f"http://127.0.0.1:{porta}",
+                )
             )
+        finally:
+            servidor.shutdown()
+            servidor.server_close()
+            thread.join(timeout=2.0)
 
     def test_init_com_auth_none_instancia_gerenciador_sessao(self):
         """PublishController(workspace, auth=None) deve instanciar GerenciadorSessao padrão."""
@@ -1847,34 +1867,52 @@ def test_publicacao_mcp_pausa_retoma_disco_em_todos_sinais_e_aborta_schema_incom
     assert parent_quebra.pausas_disco == parent_quebra.retomadas_disco
 
     # 6. _verificar_pr_aberta_no_github (200 open/closed e URL sem /pull/)
-    import responses as resp_lib
+    import json
+    import threading
+    from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
     from editor.controllers.publish_controller import _verificar_pr_aberta_no_github
 
     assert (
         _verificar_pr_aberta_no_github("https://github.com/aresta-climb/aresta_db/issues/1") is True
     )
-    with resp_lib.RequestsMock() as rsps:
-        rsps.add(
-            resp_lib.GET,
-            "https://api.github.com/repos/aresta-climb/aresta_db/pulls/42",
-            json={"state": "open"},
-            status=200,
-        )
-        rsps.add(
-            resp_lib.GET,
-            "https://api.github.com/repos/aresta-climb/aresta_db/pulls/43",
-            json={"state": "closed"},
-            status=200,
-        )
+
+    class _HandlerPrStatus(BaseHTTPRequestHandler):
+        def do_GET(self) -> None:
+            estado = "open" if self.path.endswith("/pulls/42") else "closed"
+            corpo = json.dumps({"state": estado}).encode("utf-8")
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(corpo)))
+            self.end_headers()
+            self.wfile.write(corpo)
+
+        def log_message(self, format: str, *args: object) -> None:
+            _ = (format, args)
+
+    servidor_gh = ThreadingHTTPServer(("127.0.0.1", 0), _HandlerPrStatus)
+    porta_gh = servidor_gh.server_address[1]
+    thread_gh = threading.Thread(target=servidor_gh.serve_forever, daemon=True)
+    thread_gh.start()
+    try:
         assert (
-            _verificar_pr_aberta_no_github("https://github.com/aresta-climb/aresta_db/pull/42")
+            _verificar_pr_aberta_no_github(
+                "https://github.com/aresta-climb/aresta_db/pull/42",
+                url_api_github=f"http://127.0.0.1:{porta_gh}",
+            )
             is True
         )
         assert (
-            _verificar_pr_aberta_no_github("https://github.com/aresta-climb/aresta_db/pull/43")
+            _verificar_pr_aberta_no_github(
+                "https://github.com/aresta-climb/aresta_db/pull/43",
+                url_api_github=f"http://127.0.0.1:{porta_gh}",
+            )
             is False
         )
+    finally:
+        servidor_gh.shutdown()
+        servidor_gh.server_close()
+        thread_gh.join(timeout=2.0)
 
     # 7. _on_aviso dispara recarga quando _recarregar_apos_publicacao=True
     ctrl._recarregar_apos_publicacao = True

@@ -1,13 +1,14 @@
 # SPDX-License-Identifier: MPL-2.0
 # Copyright (C) 2026 Aresta Climb Contributors
 
-import sys
 from pathlib import Path
-from unittest.mock import MagicMock, patch
 
 import pytest
 
+from editor.release_tools.publicador_r2_beta import PublicadorR2Beta
 from editor.release_tools.publicar_beta_cli import main as cli_main
+from editor.release_tools.servidor_http_release_fake import ServidorHttpReleaseFake
+from serving.cliente_r2_fake import ClienteR2Fake
 
 
 def test_publicar_beta_cli_sucesso(tmp_path: Path) -> None:
@@ -18,12 +19,8 @@ def test_publicar_beta_cli_sucesso(tmp_path: Path) -> None:
     cer = tmp_path / "teste.cer"
     cer.write_bytes(b"DADOS_CERT_DER_FALSOS")
 
-    mock_publicador = MagicMock()
-    mock_publicador.publicar_e_purgar.return_value = True
-
-    with patch(
-        "editor.release_tools.publicar_beta_cli.PublicadorR2Beta", return_value=mock_publicador
-    ):
+    cliente_r2 = ClienteR2Fake()
+    with ServidorHttpReleaseFake(status_resposta=200) as servidor_cf:
         codigo_saida = cli_main(
             [
                 "--versao",
@@ -34,13 +31,24 @@ def test_publicar_beta_cli_sucesso(tmp_path: Path) -> None:
                 str(cer),
                 "--diretorio-saida",
                 str(tmp_path),
-            ]
+            ],
+            fabrica_publicador=lambda: PublicadorR2Beta(
+                cliente_s3=cliente_r2,
+                zone_id="zona_cli",
+                api_token="token_cli",
+                url_api_cloudflare=servidor_cf.url_base,
+            ),
         )
 
         assert codigo_saida == 0
         assert (tmp_path / "EditorArestaBeta.appinstaller").exists()
         assert (tmp_path / "InstalarCertificadoEditorArestaBeta.bat").exists()
-        mock_publicador.publicar_e_purgar.assert_called_once()
+        assert sorted(cliente_r2.listar_chaves("aresta-serving")) == [
+            "editor-beta/EditorArestaBeta.appinstaller",
+            "editor-beta/EditorArestaBeta.msix",
+            "editor-beta/InstalarCertificadoEditorArestaBeta.bat",
+        ]
+        assert len(servidor_cf.requisicoes) == 1
 
 
 def test_publicar_beta_cli_com_cer_pem_existente(tmp_path: Path) -> None:
@@ -53,12 +61,8 @@ def test_publicar_beta_cli_com_cer_pem_existente(tmp_path: Path) -> None:
         "-----BEGIN CERTIFICATE-----\nMIIB_DADOS\n-----END CERTIFICATE-----", encoding="utf-8"
     )
 
-    mock_publicador = MagicMock()
-    mock_publicador.publicar_e_purgar.return_value = True
-
-    with patch(
-        "editor.release_tools.publicar_beta_cli.PublicadorR2Beta", return_value=mock_publicador
-    ):
+    cliente_r2 = ClienteR2Fake()
+    with ServidorHttpReleaseFake(status_resposta=200) as servidor_cf:
         codigo = cli_main(
             [
                 "--versao",
@@ -69,7 +73,13 @@ def test_publicar_beta_cli_com_cer_pem_existente(tmp_path: Path) -> None:
                 str(cer),
                 "--diretorio-saida",
                 str(tmp_path),
-            ]
+            ],
+            fabrica_publicador=lambda: PublicadorR2Beta(
+                cliente_s3=cliente_r2,
+                zone_id="zona_cli",
+                api_token="token_cli",
+                url_api_cloudflare=servidor_cf.url_base,
+            ),
         )
         assert codigo == 0
         conteudo_bat = (tmp_path / "InstalarCertificadoEditorArestaBeta.bat").read_text(
@@ -86,12 +96,8 @@ def test_publicar_beta_cli_com_bytes_der_nao_utf8(tmp_path: Path) -> None:
     cer = tmp_path / "teste_bin.cer"
     cer.write_bytes(b"\xff\xfe\x00\x12\x34\x56\x78\x90")
 
-    mock_publicador = MagicMock()
-    mock_publicador.publicar_e_purgar.return_value = True
-
-    with patch(
-        "editor.release_tools.publicar_beta_cli.PublicadorR2Beta", return_value=mock_publicador
-    ):
+    cliente_r2 = ClienteR2Fake()
+    with ServidorHttpReleaseFake(status_resposta=200) as servidor_cf:
         codigo = cli_main(
             [
                 "--versao",
@@ -102,22 +108,58 @@ def test_publicar_beta_cli_com_bytes_der_nao_utf8(tmp_path: Path) -> None:
                 str(cer),
                 "--diretorio-saida",
                 str(tmp_path),
-            ]
+            ],
+            fabrica_publicador=lambda: PublicadorR2Beta(
+                cliente_s3=cliente_r2,
+                zone_id="zona_cli",
+                api_token="token_cli",
+                url_api_cloudflare=servidor_cf.url_base,
+            ),
         )
         assert codigo == 0
+        assert (tmp_path / "InstalarCertificadoEditorArestaBeta.bat").exists()
 
 
-def test_publicar_beta_cli_falha_publicacao_retorna_um(tmp_path: Path) -> None:
-    """Valida se retorno falso do publicador resulta em código de saída 1."""
+def test_publicar_beta_cli_com_cer_inexistente_ignora_bat(tmp_path: Path) -> None:
+    """Quando --cer aponta para arquivo inexistente, publica apenas appinstaller e msix."""
     msix = tmp_path / "EditorArestaBeta.msix"
     msix.write_bytes(b"MSIX_TESTE")
 
-    mock_publicador = MagicMock()
-    mock_publicador.publicar_e_purgar.return_value = False
+    cliente_r2 = ClienteR2Fake()
+    with ServidorHttpReleaseFake(status_resposta=200) as servidor_cf:
+        codigo = cli_main(
+            [
+                "--versao",
+                "0.2.1",
+                "--msix",
+                str(msix),
+                "--cer",
+                str(tmp_path / "ausente.cer"),
+                "--diretorio-saida",
+                str(tmp_path),
+            ],
+            fabrica_publicador=lambda: PublicadorR2Beta(
+                cliente_s3=cliente_r2,
+                zone_id="zona_cli",
+                api_token="token_cli",
+                url_api_cloudflare=servidor_cf.url_base,
+            ),
+        )
+        assert codigo == 0
+        assert not (tmp_path / "InstalarCertificadoEditorArestaBeta.bat").exists()
+        assert sorted(cliente_r2.listar_chaves("aresta-serving")) == [
+            "editor-beta/EditorArestaBeta.appinstaller",
+            "editor-beta/EditorArestaBeta.msix",
+        ]
 
-    with patch(
-        "editor.release_tools.publicar_beta_cli.PublicadorR2Beta", return_value=mock_publicador
-    ):
+
+def test_publicar_beta_cli_falha_publicacao_retorna_um(tmp_path: Path) -> None:
+    """Valida se retorno falso do publicador (ex.: HTTP 204 na purga) resulta em código de saída 1."""
+    msix = tmp_path / "EditorArestaBeta.msix"
+    msix.write_bytes(b"MSIX_TESTE")
+
+    cliente_r2 = ClienteR2Fake()
+    with ServidorHttpReleaseFake(status_resposta=204) as servidor_cf:
         codigo = cli_main(
             [
                 "--versao",
@@ -126,13 +168,19 @@ def test_publicar_beta_cli_falha_publicacao_retorna_um(tmp_path: Path) -> None:
                 str(msix),
                 "--diretorio-saida",
                 str(tmp_path),
-            ]
+            ],
+            fabrica_publicador=lambda: PublicadorR2Beta(
+                cliente_s3=cliente_r2,
+                zone_id="zona_cli",
+                api_token="token_cli",
+                url_api_cloudflare=servidor_cf.url_base,
+            ),
         )
         assert codigo == 1
 
 
 def test_publicar_beta_cli_falha_sem_msix(tmp_path: Path) -> None:
-    """Garante que a ausência do arquivo MSIX resulte em código de erro diferente de zero."""
+    """Garante que a ausência do arquivo MSIX resulte em FileNotFoundError."""
     with pytest.raises(FileNotFoundError):
         cli_main(
             [
@@ -142,16 +190,3 @@ def test_publicar_beta_cli_falha_sem_msix(tmp_path: Path) -> None:
                 str(tmp_path / "inexistente.msix"),
             ]
         )
-
-
-def test_publicar_beta_cli_execucao_modulo() -> None:
-    """Valida a invocação do bloco __main__ chamando sys.exit(main())."""
-    from editor.release_tools import publicar_beta_cli
-
-    with patch.object(publicar_beta_cli, "main", return_value=0) as mock_main:
-        with patch.object(sys, "exit") as mock_exit:
-            with patch.dict(publicar_beta_cli.__dict__, {"__name__": "__main__"}):
-                if publicar_beta_cli.__name__ == "__main__":
-                    publicar_beta_cli.sys.exit(publicar_beta_cli.main())
-            mock_main.assert_called_once()
-            mock_exit.assert_called_once_with(0)

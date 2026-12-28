@@ -84,6 +84,9 @@ class ClienteTunelRetransmissor:
         ao_conectar_dispositivo: Callable[[], None] | None = None,
         jwt_token: str | None = None,
         obter_jwt_atualizado: Callable[[], str | None] | None = None,
+        *,
+        conector_ws: Callable[..., Any] = websockets.connect,
+        leitor_bytes: Callable[[Path], bytes] | None = None,
     ) -> None:
         self.codigo_sessao = codigo_sessao
         self.pasta_compilado = Path(pasta_compilado).resolve()
@@ -93,6 +96,10 @@ class ClienteTunelRetransmissor:
         self.ao_conectar_dispositivo = ao_conectar_dispositivo
         self.jwt_token = jwt_token
         self.obter_jwt_atualizado = obter_jwt_atualizado
+        self._conector_ws: Callable[..., Any] = conector_ws
+        self._leitor_bytes: Callable[[Path], bytes] = leitor_bytes or (
+            lambda caminho: caminho.read_bytes()
+        )
         self._rodando = False
         self._websocket: Any | None = None
         self._evento_parada = asyncio.Event()
@@ -116,7 +123,7 @@ class ClienteTunelRetransmissor:
             return token_atual.strip()
         return None
 
-    def _obter_cabecalhos_conexao(self) -> dict[str, str]:
+    def obter_cabecalhos_conexao(self) -> dict[str, str]:
         """Gera cabeçalhos de autenticação HTTP para o handshake WebSocket sem expor JWT na URL."""
         token_atual = self._obter_jwt_atual()
         if token_atual:
@@ -181,8 +188,8 @@ class ClienteTunelRetransmissor:
             try:
                 url_ws = self._obter_url_conexao(incluir_ticket_inicial=primeira_tentativa)
                 primeira_tentativa = False
-                cabecalhos_ws = self._obter_cabecalhos_conexao()
-                async with websockets.connect(
+                cabecalhos_ws = self.obter_cabecalhos_conexao()
+                async with self._conector_ws(
                     url_ws,
                     additional_headers=cabecalhos_ws or None,
                     ping_interval=intervalo_heartbeat,
@@ -329,7 +336,7 @@ class ClienteTunelRetransmissor:
             caminho = req.get("caminho", "").lstrip("/")
             cabecalhos = req.get("cabecalhos", {})
 
-            resposta = self._ler_arquivo_proxy(req_id, caminho, cabecalhos=cabecalhos)
+            resposta = self.ler_arquivo_proxy(req_id, caminho, cabecalhos=cabecalhos)
             await ws.send(
                 json.dumps(
                     {
@@ -341,7 +348,7 @@ class ClienteTunelRetransmissor:
         elif tipo == "ping":
             await ws.send(json.dumps({"tipo": "pong"}))
 
-    def _ler_arquivo_proxy(
+    def ler_arquivo_proxy(
         self,
         req_id: str,
         caminho_relativo: str,
@@ -414,7 +421,7 @@ class ClienteTunelRetransmissor:
                     ).decode(),
                 }
 
-            conteudo_bytes = caminho_alvo.read_bytes()
+            conteudo_bytes = self._leitor_bytes(caminho_alvo)
             hash_sha256 = hashlib.sha256(conteudo_bytes).hexdigest()
             etag = f'"{hash_sha256}"'
 

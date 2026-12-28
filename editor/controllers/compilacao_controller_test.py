@@ -1,73 +1,78 @@
 # SPDX-License-Identifier: MPL-2.0
 # Copyright (C) 2026 Aresta Climb Contributors
 
-from unittest.mock import MagicMock
-
 from editor.controllers.compilacao_controller import CompilacaoController
+from editor.models.compilacao_log import CompilacaoLog
 
 
-def test_controller_com_sucesso():
-    model = MagicMock()
-    model.tem_avisos_ou_erros.return_value = False
+class _PainelCompilacaoRegistrador:
+    """View em memória que observa visibilidade e HTML renderizado pelo controlador."""
 
-    view = MagicMock()
+    def __init__(self) -> None:
+        self.visivel: bool = False
+        self.exibicoes: int = 0
+        self.ocultacoes: int = 0
+        self.html_atual: str = ""
+
+    def exibir_painel(self) -> None:
+        self.visivel = True
+        self.exibicoes += 1
+
+    def ocultar_painel(self) -> None:
+        self.visivel = False
+        self.ocultacoes += 1
+
+    def atualizar_texto(self, html: str) -> None:
+        self.html_atual = html
+
+
+def test_controller_com_sucesso_oculta_painel_e_atualiza_modelo() -> None:
+    model = CompilacaoLog()
+    view = _PainelCompilacaoRegistrador()
+    view.visivel = True
 
     controller = CompilacaoController(model, view)
     controller.processar_resultado(["Compilado."])
 
-    model.atualizar.assert_called_once_with(["Compilado."])
-    view.ocultar_painel.assert_called_once()
-    view.exibir_painel.assert_not_called()
+    assert model.obter_logs() == ["Compilado."]
+    assert model.tem_avisos_ou_erros() is False
+    assert view.visivel is False
+    assert view.ocultacoes == 1
+    assert view.exibicoes == 0
 
 
-def test_controller_com_erros():
-    model = MagicMock()
-    model.tem_avisos_ou_erros.return_value = True
-
-    view = MagicMock()
+def test_controller_com_erros_e_avisos_exibe_painel_e_aplica_cores_html() -> None:
+    model = CompilacaoLog()
+    view = _PainelCompilacaoRegistrador()
 
     controller = CompilacaoController(model, view)
-    mensagens = ["Aviso: X", "Erro: Y"]
+    mensagens = ["Erro: <X> & Y", "aviso: Z", "  normal"]
     controller.processar_resultado(mensagens)
 
-    model.atualizar.assert_called_once_with(mensagens)
-    view.exibir_painel.assert_called_once()
-    view.atualizar_texto.assert_called_once()
+    assert model.obter_logs() == mensagens
+    assert model.tem_avisos_ou_erros() is True
+    assert view.visivel is True
+    assert view.exibicoes == 1
+    assert '<span style="color: #D32F2F;">Erro: &lt;X&gt; &amp; Y</span>' in view.html_atual
+    assert '<span style="color: #F57C00;">aviso: Z</span>' in view.html_atual
+    assert '<span style="color: #333333;">&nbsp;&nbsp;normal</span>' in view.html_atual
+    assert "<br>" in view.html_atual
+    assert "white-space: pre-wrap" in view.html_atual
 
-    html_gerado = view.atualizar_texto.call_args[0][0]
-    assert "#F57C00" in html_gerado  # Cor de aviso
-    assert "#D32F2F" in html_gerado  # Cor de erro
 
+def test_controller_nao_marca_ferros_como_erro() -> None:
+    model = CompilacaoLog()
+    view = _PainelCompilacaoRegistrador()
 
-def test_formatacao_html():
-    model = MagicMock()
-    view = MagicMock()
     controller = CompilacaoController(model, view)
-
-    html = controller._formatar_para_html(["Erro: X", "aviso: Y", "normal"])
-
-    # Erro vermelho
-    assert '<span style="color: #D32F2F;">Erro: X</span>' in html
-    # Aviso laranja
-    assert '<span style="color: #F57C00;">aviso: Y</span>' in html
-    # Normal cinza/padrao
-    assert '<span style="color: #333333;">normal</span>' in html
-    assert "<br>" in html
-    assert "white-space: pre-wrap" in html
-
-
-def test_formatacao_html_com_ferros_sem_erro():
-    model = MagicMock()
-    view = MagicMock()
-    controller = CompilacaoController(model, view)
-
-    html = controller._formatar_para_html(
+    controller.processar_resultado(
         [
             "[br_mg_ferros_ferros] (1/1)",
             "  Gerando thumbnail: imagens/capa_p0_i0.webp -> thumbnails\\br_mg_ferros_ferros.webp",
+            "Aviso: apenas para exercitar a renderizacao HTML",
         ]
     )
 
-    assert "#D32F2F" not in html
-    assert "#F57C00" not in html
-    assert '<span style="color: #333333;">[br_mg_ferros_ferros] (1/1)</span>' in html
+    assert view.visivel is True
+    assert "#D32F2F" not in view.html_atual
+    assert '<span style="color: #333333;">[br_mg_ferros_ferros] (1/1)</span>' in view.html_atual

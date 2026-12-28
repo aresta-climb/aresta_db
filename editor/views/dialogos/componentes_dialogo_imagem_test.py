@@ -34,28 +34,29 @@ def _limpar_cache():
     limpar_cache_miniaturas_imagem()
 
 
-def test_obter_icone_miniatura_disco_com_hit_de_cache_sem_releitura(qtbot, tmp_path, monkeypatch):
+def test_obter_icone_miniatura_disco_com_hit_de_cache_sem_releitura(qtbot, tmp_path):
     pasta_imagens = tmp_path / "imagens"
     pasta_imagens.mkdir()
     arq = pasta_imagens / "mapa_grande.webp"
     arq.write_bytes(_gerar_webp(800, 600, (20, 120, 220)))
 
-    leituras = []
-    orig_read_bytes = Path.read_bytes
+    leituras: list[str] = []
 
-    def monitorar_read_bytes(self: Path) -> bytes:
-        leituras.append(self.name)
-        return orig_read_bytes(self)
+    def monitorar_read_bytes(caminho: Path) -> bytes:
+        leituras.append(caminho.name)
+        return caminho.read_bytes()
 
-    monkeypatch.setattr(Path, "read_bytes", monitorar_read_bytes)
-
-    icone_1 = obter_icone_miniatura_imagem("mapa_grande.webp", pasta_imagens=pasta_imagens)
+    icone_1 = obter_icone_miniatura_imagem(
+        "mapa_grande.webp", pasta_imagens=pasta_imagens, leitor_bytes=monitorar_read_bytes
+    )
     assert icone_1 is not None
     assert not icone_1.isNull()
     assert len(leituras) == 1
 
     # Segunda chamada deve atingir o cache sem ler os bytes do disco novamente
-    icone_2 = obter_icone_miniatura_imagem("mapa_grande.webp", pasta_imagens=pasta_imagens)
+    icone_2 = obter_icone_miniatura_imagem(
+        "mapa_grande.webp", pasta_imagens=pasta_imagens, leitor_bytes=monitorar_read_bytes
+    )
     assert icone_2 is icone_1
     assert len(leituras) == 1
 
@@ -91,7 +92,7 @@ def test_invalidacao_cache_ao_substituir_imagem_em_ram(qtbot, tmp_path):
     assert icone_ram_2 is icone_ram_1
 
 
-def test_obter_icone_miniatura_casos_borda_inexistente_ou_corrompido(qtbot, tmp_path, monkeypatch):
+def test_obter_icone_miniatura_casos_borda_inexistente_ou_corrompido(qtbot, tmp_path):
     pasta_imagens = tmp_path / "imagens"
     pasta_imagens.mkdir()
 
@@ -117,11 +118,19 @@ def test_obter_icone_miniatura_casos_borda_inexistente_ou_corrompido(qtbot, tmp_
 
     # Erro de leitura de disco após stat
     (pasta_imagens / "erro_io.webp").write_bytes(_gerar_webp(100, 100, (10, 10, 10)))
-    monkeypatch.setattr(Path, "read_bytes", lambda self: (_ for _ in ()).throw(OSError("Erro IO")))
-    assert obter_icone_miniatura_imagem("erro_io.webp", pasta_imagens=pasta_imagens) is None
+
+    def _falhar_io(_caminho: Path) -> bytes:
+        raise OSError("Erro IO")
+
+    assert (
+        obter_icone_miniatura_imagem(
+            "erro_io.webp", pasta_imagens=pasta_imagens, leitor_bytes=_falhar_io
+        )
+        is None
+    )
 
 
-def test_obter_bytes_imagem_croqui_prioriza_ram_e_fallback_disco(qtbot, tmp_path, monkeypatch):
+def test_obter_bytes_imagem_croqui_prioriza_ram_e_fallback_disco(qtbot, tmp_path):
     pasta_imagens = tmp_path / "imagens"
     pasta_imagens.mkdir()
     bytes_disco = _gerar_webp(200, 150, (10, 20, 30))
@@ -148,5 +157,10 @@ def test_obter_bytes_imagem_croqui_prioriza_ram_e_fallback_disco(qtbot, tmp_path
     assert obter_bytes_imagem_croqui("inexistente.webp") is None
 
     # 4. Erro de I/O ao ler do disco
-    monkeypatch.setattr(Path, "read_bytes", lambda self: (_ for _ in ()).throw(OSError("Erro IO")))
-    assert obter_bytes_imagem_croqui("item.webp", pasta_imagens=pasta_imagens) is None
+    def _falhar_io(_caminho: Path) -> bytes:
+        raise OSError("Erro IO")
+
+    assert (
+        obter_bytes_imagem_croqui("item.webp", pasta_imagens=pasta_imagens, leitor_bytes=_falhar_io)
+        is None
+    )

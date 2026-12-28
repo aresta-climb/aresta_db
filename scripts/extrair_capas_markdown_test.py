@@ -237,15 +237,14 @@ def test_processar_diretorio(tmp_path: Path):
     assert stats["ignorados"] == 1
 
 
-def test_main_cli(tmp_path: Path, monkeypatch, capsys):
+def test_main_cli(tmp_path: Path, capsys):
     pico_dir = tmp_path / "meu_pico"
     pico_dir.mkdir()
     (pico_dir / "croqui.yaml").write_text("nome: Meu Pico\n", encoding="utf-8")
     md = pico_dir / "setor_cli.md"
     md.write_text("---\nnome: Setor CLI\n---\n\n![CLI](imagens/cli.webp)\n", encoding="utf-8")
 
-    monkeypatch.setattr("sys.argv", ["extrair_capas_markdown.py", str(pico_dir)])
-    main()
+    main([str(pico_dir)])
 
     captured = capsys.readouterr()
     assert "Concluído" in captured.out
@@ -265,29 +264,21 @@ def test_promover_capa_arquivo_md_erro_leitura(tmp_path: Path):
     assert promover_capa_arquivo_md(md_file) is False
 
 
-def test_main_cli_arquivo_individual(tmp_path: Path, monkeypatch, capsys):
+def test_main_cli_arquivo_individual(tmp_path: Path, capsys):
     md_file = tmp_path / "setor_sozinho.md"
     md_file.write_text("---\nnome: Sozinho\n---\n\n![Img](imagens/img.webp)\n", encoding="utf-8")
 
-    monkeypatch.setattr("sys.argv", ["extrair_capas_markdown.py", str(md_file)])
-    main()
+    main([str(md_file)])
 
     captured = capsys.readouterr()
     assert "Arquivo processado. Promovido: True" in captured.out
 
 
-def test_main_cli_padrao_database(monkeypatch, capsys):
-    from unittest.mock import MagicMock
+def test_main_cli_padrao_database(tmp_path: Path, capsys):
+    db_vazio = tmp_path / "database_vazio"
+    db_vazio.mkdir()
 
-    import scripts.extrair_capas_markdown as mod
-
-    mock_processar = MagicMock(
-        return_value={"total_verificados": 0, "promovidos": 0, "ignorados": 0}
-    )
-    monkeypatch.setattr(mod, "processar_diretorio", mock_processar)
-    monkeypatch.setattr("sys.argv", ["extrair_capas_markdown.py"])
-
-    main()
+    main([], diretorio_padrao=db_vazio)
     captured = capsys.readouterr()
     assert "Iniciando extração de capas em:" in captured.out
-    assert mock_processar.called
+    assert "Total verificados: 0" in captured.out

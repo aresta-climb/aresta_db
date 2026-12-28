@@ -16,7 +16,6 @@ from PySide6.QtCore import (
     Slot,
 )
 from PySide6.QtGui import (
-    QDesktopServices,
     QIcon,
     QPixmap,
     QRegularExpressionValidator,
@@ -90,16 +89,26 @@ class TelaDeAbertura(QWidget):
         self,
         cliente_auth: ClienteAuthSupabase | None = None,
         gerenciador_sessao: Any | None = None,
+        *,
+        relogio: Callable[[], float] = time.time,
+        ao_fechar_aplicacao: Callable[[], None] = QApplication.quit,
+        configurador_barra_tarefas: Callable[[int], Any] = configurar_presenca_barra_de_tarefas,
+        fabrica_gerenciador_sessao: Callable[[], Any] | None = None,
     ) -> None:
         super().__init__()
+        self._relogio = relogio
+        self._ao_fechar_aplicacao = ao_fechar_aplicacao
         self.cliente_auth: ClienteAuthSupabase = cliente_auth or ClienteAuthSupabase()
         if gerenciador_sessao is not None:
             self.gerenciador_sessao: Any | None = gerenciador_sessao
         else:
             try:
-                from editor.core.gerenciador_sessao import GerenciadorSessao
+                if fabrica_gerenciador_sessao is not None:
+                    self.gerenciador_sessao = fabrica_gerenciador_sessao()
+                else:
+                    from editor.core.gerenciador_sessao import GerenciadorSessao
 
-                self.gerenciador_sessao = GerenciadorSessao()
+                    self.gerenciador_sessao = GerenciadorSessao()
             except Exception as exc:
                 logger.warning("Falha ao instanciar GerenciadorSessao na abertura: %s", exc)
                 self.gerenciador_sessao = None
@@ -125,7 +134,7 @@ class TelaDeAbertura(QWidget):
 
         caminho_logo_janela = self.config_canal.obter_caminho_icone_aplicacao()
         self._caminho_icone_janela = caminho_logo_janela
-        configurar_presenca_barra_de_tarefas(int(self.winId()))
+        configurador_barra_tarefas(int(self.winId()))
         self.setWindowIcon(QIcon(str(caminho_logo_janela)))
         self.init_ui()
 
@@ -548,7 +557,7 @@ class TelaDeAbertura(QWidget):
 
     def _ao_clicar_fechar(self) -> None:
         self.login_cancelado.emit()
-        QApplication.quit()
+        self._ao_fechar_aplicacao()
 
     def _ao_clicar_atualizar(self) -> None:
         if callable(self._callback_atualizar):
@@ -698,7 +707,7 @@ class TelaDeAbertura(QWidget):
         )
 
     def _iniciar_temporizador_reenvio(self) -> None:
-        agora = time.time()
+        agora = self._relogio()
         self._historico_envios_otp = [
             t for t in self._historico_envios_otp if agora - t < self.DURACAO_JANELA_OTP_SEGUNDOS
         ]
@@ -979,7 +988,9 @@ class TelaDeAbertura(QWidget):
         url_auth = self.cliente_auth.obter_url_autorizacao_github(url_callback)
         logger.info("Servidor de callback OAuth GitHub escutando em: %s", url_callback)
         logger.info("Abrindo navegador para OAuth GitHub")
-        QDesktopServices.openUrl(QUrl(url_auth))
+        from editor.views.dialogos_sistema import abrir_url
+
+        abrir_url(QUrl(url_auth))
 
     @Slot(object)
     def _ao_receber_tokens_github(self, tokens: Any) -> None:

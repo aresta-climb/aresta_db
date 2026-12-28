@@ -2445,7 +2445,7 @@ def test_dialogo_edicao_poi_com_espessura(qtbot):
 
 def test_item_trajeto_linha_solicitar_espessura_personalizada(qtbot, monkeypatch):
     """Testa diálogo de espessura personalizada com QInputDialog."""
-    from PySide6.QtWidgets import QGraphicsScene, QInputDialog
+    from PySide6.QtWidgets import QGraphicsScene
 
     from editor.views.widget_editor_mapas import ItemTrajetoLinha
 
@@ -2461,14 +2461,18 @@ def test_item_trajeto_linha_solicitar_espessura_personalizada(qtbot, monkeypatch
     item = ItemTrajetoLinha(pt_dict, lambda i: None)
     cena.addItem(item)
 
-    monkeypatch.setattr(QInputDialog, "getInt", lambda *args, **kwargs: (8, True))
-    item._solicitar_espessura_personalizada()
+    from editor.views.dialogos_sistema_fake import usar_dialogos_sistema_fake
+
+    with usar_dialogos_sistema_fake() as provedor:
+        provedor.enfileirar_inteiro(8, True)
+        item._solicitar_espessura_personalizada()
     assert item.pt_dict["linha"]["espessura"] == 8
     assert item.pen().width() == 8
 
     # Se cancelar, mantém
-    monkeypatch.setattr(QInputDialog, "getInt", lambda *args, **kwargs: (12, False))
-    item._solicitar_espessura_personalizada()
+    with usar_dialogos_sistema_fake() as provedor:
+        provedor.enfileirar_inteiro(12, False)
+        item._solicitar_espessura_personalizada()
     assert item.pt_dict["linha"]["espessura"] == 8
 
 
@@ -5096,16 +5100,16 @@ def test_menu_contexto_mudar_cor_forma_undo_redo_integracao(qtbot, monkeypatch):
     assert mapa_redo.pontos_de_interesse[0].cor == "#FFD600"
 
 
-def test_obter_cor_dialogo_chama_qcolordialog(qtbot, mocker):
+def test_obter_cor_dialogo_chama_qcolordialog(qtbot):
     from PySide6.QtGui import QColor
 
+    from editor.views.dialogos_sistema_fake import usar_dialogos_sistema_fake
     from editor.views.widget_editor_mapas import ItemBoundingCirculo
 
     circ = ItemBoundingCirculo({"circulo": {"x": 0, "y": 0, "raio": 10}}, lambda item: None)
-    mocker.patch(
-        "editor.views.widget_editor_mapas.QColorDialog.getColor", return_value=QColor("#112233")
-    )
-    res = circ._obter_cor_dialogo(QColor("#FFFFFF"))
+    with usar_dialogos_sistema_fake() as provedor:
+        provedor.enfileirar_cor(QColor("#112233"))
+        res = circ._obter_cor_dialogo(QColor("#FFFFFF"))
     assert res == QColor("#112233")
 
 

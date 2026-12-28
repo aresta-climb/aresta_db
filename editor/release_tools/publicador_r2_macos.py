@@ -7,6 +7,7 @@ e purgação imediata de cache na CDN Cloudflare.
 """
 
 import os
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
@@ -15,6 +16,7 @@ import requests
 BUCKET_PADRAO: str = "aresta-serving"
 PREFIXO_PADRAO: str = "editor-macos"
 URI_BASE_PADRAO: str = "https://serving.arestaclimb.com/editor-macos"
+URL_API_CLOUDFLARE_PADRAO: str = "https://api.cloudflare.com/client/v4"
 
 
 class PublicadorR2MacOS:
@@ -28,6 +30,9 @@ class PublicadorR2MacOS:
         zone_id: str | None = None,
         api_token: str | None = None,
         uri_base: str = URI_BASE_PADRAO,
+        *,
+        url_api_cloudflare: str = URL_API_CLOUDFLARE_PADRAO,
+        fabrica_cliente_s3: Callable[..., Any] | None = None,
     ) -> None:
         self.bucket = bucket
         self.prefixo = prefixo
@@ -38,6 +43,8 @@ class PublicadorR2MacOS:
             or os.environ.get("CLOUDFLARE_API_TOKEN")
         )
         self.uri_base = uri_base.rstrip("/")
+        self._url_api_cloudflare = url_api_cloudflare.rstrip("/")
+        self._fabrica_cliente_s3 = fabrica_cliente_s3
         self._cliente_s3 = cliente_s3
 
     @property
@@ -61,7 +68,8 @@ class PublicadorR2MacOS:
                 "CLOUDFLARE_S3_SECRET_ACCESS_KEY"
             )
 
-            self._cliente_s3 = boto3.client(
+            fabrica = self._fabrica_cliente_s3 or boto3.client
+            self._cliente_s3 = fabrica(
                 "s3",
                 endpoint_url=endpoint,
                 aws_access_key_id=access_key,
@@ -192,7 +200,7 @@ class PublicadorR2MacOS:
             f"{self.uri_base}/appcast.xml",
         ]
 
-        endpoint = f"https://api.cloudflare.com/client/v4/zones/{self.zone_id}/purge_cache"
+        endpoint = f"{self._url_api_cloudflare}/zones/{self.zone_id}/purge_cache"
         try:
             resp = requests.post(
                 endpoint,

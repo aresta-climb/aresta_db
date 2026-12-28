@@ -786,3 +786,191 @@ escaladas:
     assert falhas[0]["escalada"] == "Via Falha"
     assert falhas[0]["setor_contexto"] == "Setor A"
     assert falhas[0]["grupo_contexto"] == "O Grande Grupo"
+
+
+def test_migrar_cobre_guardas_id_inline_setor_multi_barra_e_frontmatter_vazio(tmp_path):
+    assert migracao_modulo.parse_reference_groups([]) == []
+
+    # Sem croqui.yaml -> retorna sem criar arquivos
+    dir_vazio = tmp_path / "sem_croqui"
+    dir_vazio.mkdir()
+    migrar(dir_vazio)
+    assert list(dir_vazio.iterdir()) == []
+
+    # Já migrado (>= 2) -> não altera arquivo
+    dir_migrado = tmp_path / "ja_migrado"
+    dir_migrado.mkdir()
+    (dir_migrado / "croqui.yaml").write_text("id: ok\nultima_migracao: 2\n", encoding="utf-8")
+    migrar(dir_migrado)
+    assert (dir_migrado / "croqui.yaml").read_text(encoding="utf-8") == "id: ok\nultima_migracao: 2\n"
+
+    # Inline setor/grupo com id_no_mapa, múltiplos grupos além dos mapas e .md com YAML vazio
+    db_path = tmp_path / "completo"
+    db_path.mkdir()
+    (db_path / "croqui.yaml").write_text(
+        """id: teste
+ultima_migracao: 1
+mapas:
+  - pontos_de_interesse:
+      - id: "S1"
+      - id: "S2"
+      - id: "1"
+      - id: "B"
+setores_ou_grupos:
+  - setor:
+      conteudo:
+        nome: Setor Inline Com Id
+        id_no_mapa: "S1"
+setores:
+  - conteudo:
+      nome: Setor Lista Com Id
+      id_no_mapa: "S2"
+escaladas:
+  - via_esportiva:
+      nome: Via Excedente
+      id_no_mapa: "1B/99"
+""",
+        encoding="utf-8",
+    )
+    (db_path / "vazio.md").write_text("---\n---\nCorpo vazio\n", encoding="utf-8")
+    (db_path / "sem_frontmatter.md").write_text("Apenas markdown\n", encoding="utf-8")
+    (db_path / "frontmatter_incompleto.md").write_text("---\nnome: Incompleto\n", encoding="utf-8")
+
+    migrar(db_path)
+
+    croqui = carregar_yaml((db_path / "croqui.yaml").read_text(encoding="utf-8"))
+    refs = croqui["mapas"][0]["referencias"]
+    assert any(r.get("setor") == "Setor Inline Com Id" and r["ids"] == ["S1"] for r in refs)
+    assert any(r.get("setor") == "Setor Lista Com Id" and r["ids"] == ["S2"] for r in refs)
+    assert any(r.get("escalada") == "Via Excedente" and r["ids"] == ["1", "B"] for r in refs)
+
+    falhas = carregar_yaml((db_path / "ids_no_mapa_nao_encontrados.yaml").read_text(encoding="utf-8"))
+    assert any(f["escalada"] == "Via Excedente" and f["ids_procurados"] == "99" for f in falhas)
+
+    # Propaga contexto via `grupo` -> `arquivo_setor` com falha multi-barra e mescla com YAML de falhas existente
+    db_grupo = tmp_path / "grupo_falhas"
+    db_grupo.mkdir()
+    (db_grupo / "croqui.yaml").write_text(
+        """id: teste_grupo
+ultima_migracao: 1
+setores_ou_grupos:
+  - setor:
+      nome: Setor Pai
+      caminho: bloco_filho.md
+  - grupo:
+      nome: Grupo Externo
+      caminho: grupo_externo.md
+  - setor:
+      nome: Setor Pai Dois
+      caminho: bloco_filho_2.md
+""",
+        encoding="utf-8",
+    )
+    (db_grupo / "bloco_filho_2.md").write_text(
+        """---
+nome: Bloco Auxiliar Dois
+mapas:
+  - pontos_de_interesse:
+      - id: "1"
+setores:
+  - arquivo_setor:
+      caminho: folha_falha_2.md
+---
+""",
+        encoding="utf-8",
+    )
+    (db_grupo / "folha_falha_2.md").write_text(
+        """---
+nome: Folha Dois
+escaladas:
+  - via_esportiva:
+      nome: Via Folha Dois
+      id_no_mapa: "78"
+---
+""",
+        encoding="utf-8",
+    )
+    (db_grupo / "bloco_filho.md").write_text(
+        """---
+nome: Bloco Auxiliar
+mapas:
+  - pontos_de_interesse:
+      - id: "1"
+setores:
+  - arquivo_setor:
+      caminho: folha_falha.md
+---
+""",
+        encoding="utf-8",
+    )
+    (db_grupo / "folha_falha.md").write_text(
+        """---
+nome: Folha
+escaladas:
+  - via_esportiva:
+      nome: Via Folha Sem Contexto
+      id_no_mapa: "77"
+---
+""",
+        encoding="utf-8",
+    )
+    (db_grupo / "grupo_externo.md").write_text(
+        """---
+nome: Grupo Externo
+mapas:
+  - pontos_de_interesse:
+      - id: "1"
+setores:
+  - arquivo_setor:
+      caminho: setor_filho_falha.md
+  - arquivo_setor:
+      caminho: extra_sem_contexto.md
+  - arquivo_setor:
+      caminho: bloco_filho.md
+  - arquivo_setor:
+      caminho: bloco_filho_2.md
+  - outro_bloco:
+      escaladas:
+        - boulder:
+            nome: Boulder Direto
+            id_no_mapa: "1"
+---
+""",
+        encoding="utf-8",
+    )
+    (db_grupo / "setor_filho_falha.md").write_text(
+        """---
+nome: Setor Filho
+escaladas:
+  - via_esportiva:
+      nome: Via Multi Falha
+      id_no_mapa: "98/99"
+---
+""",
+        encoding="utf-8",
+    )
+    (db_grupo / "extra_sem_contexto.md").write_text(
+        """---
+nome: Extra
+escaladas:
+  - via_esportiva:
+      nome: Via Extra
+      id_no_mapa: "1"
+---
+""",
+        encoding="utf-8",
+    )
+    (db_grupo / "ids_no_mapa_nao_encontrados.yaml").write_text(
+        "- escalada: Previa\n  ids_procurados: '0'\n",
+        encoding="utf-8",
+    )
+    migrar(db_grupo)
+    falhas_grupo = carregar_yaml(
+        (db_grupo / "ids_no_mapa_nao_encontrados.yaml").read_text(encoding="utf-8")
+    )
+    assert any(f["escalada"] == "Previa" for f in falhas_grupo)
+    assert any(
+        f["escalada"] == "Via Multi Falha" and f.get("grupo_contexto") == "Grupo Externo"
+        for f in falhas_grupo
+    )
+

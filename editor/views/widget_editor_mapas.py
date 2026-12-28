@@ -27,7 +27,6 @@ from PySide6.QtGui import (
 )
 from PySide6.QtWidgets import (
     QCheckBox,
-    QColorDialog,
     QDialog,
     QDialogButtonBox,
     QFormLayout,
@@ -315,10 +314,10 @@ class DialogoEdicaoPOI(QDialog):
         self._atualizar_preview_cor()
 
     def _abrir_dialogo_cor(self) -> None:
-        from PySide6.QtWidgets import QColorDialog
+        from editor.views.dialogos_sistema import selecionar_cor
 
         cor_inicial = QColor(self.cor_selecionada) if self.cor_selecionada else QColor("#FFD600")
-        cor = QColorDialog.getColor(cor_inicial, self, "Selecionar Cor do Ponto de Interesse")
+        cor = selecionar_cor(cor_inicial, self, "Selecionar Cor do Ponto de Interesse")
         if cor.isValid():
             self._definir_cor(cor.name().upper())
 
@@ -498,7 +497,9 @@ class BaseItemPOI:
             self._definir_cor(nova_cor.name().upper())
 
     def _obter_cor_dialogo(self, cor_inicial: QColor) -> QColor:
-        return QColorDialog.getColor(cor_inicial, None, "Escolher Cor Customizada")
+        from editor.views.dialogos_sistema import selecionar_cor
+
+        return selecionar_cor(cor_inicial, None, "Escolher Cor Customizada")
 
     def _executar_menu(self, menu: QMenu, pos: Any) -> Any:
         return menu.exec(pos) if pos is not None else menu.exec()
@@ -515,16 +516,16 @@ class BaseItemPOI:
         registrar_movimento_final(self, estado_inicial)
 
     def _editar_tamanho_fonte(self) -> None:
-        from PySide6.QtWidgets import QInputDialog
+        from editor.views.dialogos_sistema import solicitar_inteiro
 
         tam_manual = int(self.pt_dict.get("tamanho_fonte", 0) or 0)
-        novo_tam, ok = QInputDialog.getInt(
+        novo_tam, ok = solicitar_inteiro(
             None,
             "Tamanho da Fonte",
             "Tamanho da fonte em pontos (0 = Automático pela caixa):",
-            value=tam_manual if tam_manual > 0 else self.obter_tamanho_fonte(),
-            minValue=0,
-            maxValue=100,
+            valor=tam_manual if tam_manual > 0 else self.obter_tamanho_fonte(),
+            minimo=0,
+            maximo=100,
         )
         if ok:
             self.definir_tamanho_fonte(novo_tam)
@@ -1914,44 +1915,44 @@ class AlcaNoTrajeto(QGraphicsEllipseItem):
         self.item_pai.alterar_tipo_no(self.indice, novo_tipo)
 
     def _editar_rotulo(self) -> None:
-        from PySide6.QtWidgets import QInputDialog
+        from editor.views.dialogos_sistema import solicitar_texto
 
         rotulo_atual = str(self.no_dict.get("rotulo", "") or "")
-        novo_rotulo, ok = QInputDialog.getText(
+        novo_rotulo, ok = solicitar_texto(
             None,
             "Rótulo do Nó",
             "Número ou identificador do nó (ex: 1, 2, 3A, P1):",
-            text=rotulo_atual,
+            texto=rotulo_atual,
         )
         if ok:
             self.item_pai.definir_rotulo_no(self.indice, novo_rotulo.strip())
 
     def _editar_raio(self) -> None:
-        from PySide6.QtWidgets import QInputDialog
+        from editor.views.dialogos_sistema import solicitar_inteiro
 
         raio_atual = self.obter_raio()
-        novo_raio, ok = QInputDialog.getInt(
+        novo_raio, ok = solicitar_inteiro(
             None,
             "Tamanho do Círculo Identificador",
             "Raio do círculo em pixels (3 a 100):",
-            value=raio_atual,
-            minValue=3,
-            maxValue=100,
+            valor=raio_atual,
+            minimo=3,
+            maximo=100,
         )
         if ok:
             self.item_pai.definir_raio_no(self.indice, novo_raio)
 
     def _editar_tamanho_fonte(self) -> None:
-        from PySide6.QtWidgets import QInputDialog
+        from editor.views.dialogos_sistema import solicitar_inteiro
 
         fonte_atual = self.obter_tamanho_fonte()
-        nova_fonte, ok = QInputDialog.getInt(
+        nova_fonte, ok = solicitar_inteiro(
             None,
             "Tamanho da Fonte do Rótulo",
             "Tamanho da fonte em pontos (4 a 50):",
-            value=fonte_atual,
-            minValue=4,
-            maxValue=50,
+            valor=fonte_atual,
+            minimo=4,
+            maximo=50,
         )
         if ok:
             self.item_pai.definir_tamanho_fonte_no(self.indice, nova_fonte)
@@ -1976,7 +1977,9 @@ class AlcaNoTrajeto(QGraphicsEllipseItem):
             self._definir_cor(nova_cor.name().upper())
 
     def _obter_cor_dialogo(self, cor_inicial: QColor) -> QColor:
-        return QColorDialog.getColor(cor_inicial, None, "Escolher Cor do Nó")
+        from editor.views.dialogos_sistema import selecionar_cor
+
+        return selecionar_cor(cor_inicial, None, "Escolher Cor do Nó")
 
     def itemChange(self, mudanca: Any, valor: Any) -> Any:
         if mudanca == QGraphicsEllipseItem.GraphicsItemChange.ItemPositionChange:
@@ -2475,10 +2478,10 @@ class ItemTrajetoLinha(QGraphicsPathItem, BaseItemPOI):
         registrar_movimento_final(self, estado_inicial)
 
     def _solicitar_espessura_personalizada(self) -> None:
-        from PySide6.QtWidgets import QInputDialog
+        from editor.views.dialogos_sistema import solicitar_inteiro
 
         espessura_atual = int(self.pt_dict.get("linha", {}).get("espessura", 3))
-        val, ok = QInputDialog.getInt(
+        val, ok = solicitar_inteiro(
             None,
             "Espessura do Traço",
             "Informe a espessura em pixels (1 a 20):",
@@ -2496,7 +2499,9 @@ class ItemTrajetoLinha(QGraphicsPathItem, BaseItemPOI):
             self._definir_cor(nova_cor.name().upper())
 
     def _obter_cor_dialogo(self, cor_inicial: QColor) -> QColor:
-        return QColorDialog.getColor(cor_inicial, None, "Escolher Cor Customizada")
+        from editor.views.dialogos_sistema import selecionar_cor
+
+        return selecionar_cor(cor_inicial, None, "Escolher Cor Customizada")
 
     def _executar_menu(self, menu: QMenu, pos: Any) -> Any:
         return menu.exec(pos)

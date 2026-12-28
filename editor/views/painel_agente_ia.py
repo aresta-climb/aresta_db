@@ -15,7 +15,6 @@ from PySide6.QtGui import QCloseEvent, QDragEnterEvent, QDropEvent, QKeyEvent
 from PySide6.QtWidgets import (
     QComboBox,
     QDockWidget,
-    QFileDialog,
     QFrame,
     QHBoxLayout,
     QLabel,
@@ -55,14 +54,15 @@ from editor.ia.cliente_acp import (
 from editor.ia.gerenciador_agente_ia import GerenciadorAgenteIa, SessaoChatJanela
 from editor.views.dialogos.dialogo_conexao_mcp import WidgetConexaoMcp
 from editor.views.dialogos_mensagem import BotaoPadrao, confirmar_acao
+from editor.views.dialogos_sistema import selecionar_arquivo_abrir
 
 _EXTENSOES_ANEXO_ACEITAS: frozenset[str] = frozenset(
     {".pdf", ".png", ".jpg", ".jpeg", ".webp", ".gif", ".gpx"}
 )
 
 
-def _selecionar_arquivo_anexo_padrao(parent: QWidget | None) -> str:  # pragma: no cover
-    caminho, _ = QFileDialog.getOpenFileName(
+def _selecionar_arquivo_anexo_padrao(parent: QWidget | None) -> str:
+    caminho, _ = selecionar_arquivo_abrir(
         parent,
         "Anexar arquivo para o Agente de IA",
         "",
@@ -71,9 +71,7 @@ def _selecionar_arquivo_anexo_padrao(parent: QWidget | None) -> str:  # pragma: 
     return str(caminho or "")
 
 
-def _confirmar_undo_intercalado_padrao(
-    parent: QWidget | None, mensagem: str
-) -> bool:  # pragma: no cover
+def _confirmar_undo_intercalado_padrao(parent: QWidget | None, mensagem: str) -> bool:
     resp = confirmar_acao(
         parent,
         "Confirmar Reversão com Edições Manuais",

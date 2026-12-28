@@ -2,196 +2,226 @@
 # Copyright (C) 2026 Aresta Climb Contributors
 
 """
-Testes unitários para a ponte Sparkle Framework em editor.plataforma.macos.sparkle.
+Testes comportamentais para a ponte Sparkle Framework em `editor.plataforma.macos.sparkle`,
+utilizando `sparkle_fake` sem `unittest.mock`.
 """
 
+from __future__ import annotations
+
+import sys
 from pathlib import Path
-from unittest.mock import MagicMock, patch
+
+import pytest
 
 from editor.plataforma.macos.sparkle import (
-    _obter_runtime_objc,
+    _ProvedorRuntimeSparkleSistema,
     carregar_biblioteca_sparkle,
     localizar_caminho_sparkle_framework,
     obter_controlador_sparkle,
     solicitar_verificacao_sparkle,
 )
+from editor.plataforma.macos.sparkle_fake import (
+    ProvedorRuntimeSparkleFake,
+    RuntimeObjcFake,
+)
 
 
-def test_obter_runtime_objc() -> None:
-    """Valida o carregamento da biblioteca libobjc do sistema."""
-    mock_lib = MagicMock()
-    with patch("ctypes.cdll.LoadLibrary", return_value=mock_lib) as mock_load:
-        res = _obter_runtime_objc()
-        assert res == mock_lib
-        mock_load.assert_called_once_with("/usr/lib/libobjc.A.dylib")
-
-
-def test_localizar_caminho_sparkle_framework_em_bundle(tmp_path: Path) -> None:
-    """Valida a resolução do Sparkle.framework dentro de Contents/Frameworks de um bundle .app."""
-    app_dir = tmp_path / "EditorAresta.app"
+def _criar_bundle_sparkle(base: Path, *, usar_versions_current: bool = False) -> tuple[Path, Path]:
+    """Cria estrutura realista de bundle `.app` contendo `Sparkle.framework` em `tmp_path`."""
+    app_dir = base / "EditorAresta.app"
     macos_dir = app_dir / "Contents" / "MacOS"
     fw_dir = app_dir / "Contents" / "Frameworks" / "Sparkle.framework"
     macos_dir.mkdir(parents=True)
-    fw_dir.mkdir(parents=True)
+    if usar_versions_current:
+        binario_dir = fw_dir / "Versions" / "Current"
+        binario_dir.mkdir(parents=True)
+        (binario_dir / "Sparkle").write_bytes(b"dylib_versioned")
+    else:
+        fw_dir.mkdir(parents=True)
+        (fw_dir / "Sparkle").write_bytes(b"dylib_flat")
 
     executavel = macos_dir / "EditorAresta"
     executavel.write_bytes(b"binario")
-
-    with patch("sys.executable", str(executavel)):
-        caminho = localizar_caminho_sparkle_framework()
-        assert caminho is not None
-        assert caminho.resolve() == fw_dir.resolve()
+    return executavel, fw_dir
 
 
-def test_localizar_caminho_sparkle_framework_fallback_sistema(tmp_path: Path) -> None:
-    """Valida a resolução do Sparkle.framework a partir de /Library/Frameworks."""
-    executavel = tmp_path / "editor" / "main.py"
-    executavel.parent.mkdir(parents=True)
-    executavel.write_bytes(b"")
+def test_localizar_caminho_sparkle_framework_bundle_sistema_e_inexistente(tmp_path: Path) -> None:
+    """Valida a resolução do Sparkle.framework no bundle `.app`, no fallback do sistema e quando ausente."""
+    # 1. Presente no bundle .app
+    executavel, fw_bundle = _criar_bundle_sparkle(tmp_path / "bundle")
+    prov_bundle = ProvedorRuntimeSparkleFake(
+        executavel=executavel,
+        framework_sistema=tmp_path / "sistema_ausente" / "Sparkle.framework",
+    )
+    encontrado_bundle = localizar_caminho_sparkle_framework(provedor=prov_bundle)
+    assert encontrado_bundle is not None
+    assert encontrado_bundle.resolve() == fw_bundle.resolve()
 
-    caminho_sistema = Path("/Library/Frameworks/Sparkle.framework")
+    # 2. Ausente no bundle -> fallback para diretório de sistema
+    exe_solto = tmp_path / "solto" / "main.py"
+    exe_solto.parent.mkdir(parents=True)
+    exe_solto.write_bytes(b"")
+    fw_sistema = tmp_path / "Library" / "Frameworks" / "Sparkle.framework"
+    fw_sistema.mkdir(parents=True)
 
-    def mock_exists(self: Path) -> bool:
-        return self == caminho_sistema
+    prov_sistema = ProvedorRuntimeSparkleFake(
+        executavel=exe_solto,
+        framework_sistema=fw_sistema,
+    )
+    assert localizar_caminho_sparkle_framework(provedor=prov_sistema) == fw_sistema
 
-    with patch("sys.executable", str(executavel)):
-        with patch.object(Path, "exists", side_effect=mock_exists, autospec=True):
-            caminho = localizar_caminho_sparkle_framework()
-            assert caminho == caminho_sistema
-
-
-def test_localizar_caminho_sparkle_framework_inexistente(tmp_path: Path) -> None:
-    """Retorna None quando o Sparkle.framework não existe na árvore do bundle nem no sistema."""
-    executavel = tmp_path / "editor" / "main.py"
-    executavel.parent.mkdir(parents=True)
-    executavel.write_bytes(b"")
-
-    with patch("sys.executable", str(executavel)):
-        with patch.object(Path, "exists", return_value=False):
-            assert localizar_caminho_sparkle_framework() is None
+    # 3. Inexistente no bundle e no sistema -> None
+    prov_ausente = ProvedorRuntimeSparkleFake(
+        executavel=exe_solto,
+        framework_sistema=tmp_path / "nao_existe" / "Sparkle.framework",
+    )
+    assert localizar_caminho_sparkle_framework(provedor=prov_ausente) is None
 
 
-def test_carregar_biblioteca_sparkle_nao_darwin() -> None:
-    """Em sistemas diferentes de darwin (Linux/Windows), retorna None sem carregar bibliotecas C."""
-    with patch("sys.platform", "linux"):
+def test_carregar_biblioteca_sparkle_plataformas_layouts_e_erros(tmp_path: Path) -> None:
+    """Valida guarda de plataforma, layouts plano e Versions/Current, ausência e OSError."""
+    # 1. Sistemas não-darwin retornam None sem carregar CDLL
+    for plat in ("linux", "win32"):
+        prov_nao_mac = ProvedorRuntimeSparkleFake(plataforma=plat)
+        assert carregar_biblioteca_sparkle(provedor=prov_nao_mac) is None
+        assert prov_nao_mac.binarios_carregados == []
+
+    # 2. Darwin com layout plano (`Sparkle.framework/Sparkle`)
+    _, fw_plano = _criar_bundle_sparkle(tmp_path / "plano", usar_versions_current=False)
+    handle_plano = object()
+    prov_plano = ProvedorRuntimeSparkleFake(plataforma="darwin", handle_cdll=handle_plano)
+    assert carregar_biblioteca_sparkle(caminho_framework=fw_plano, provedor=prov_plano) is (
+        handle_plano
+    )
+    assert prov_plano.binarios_carregados == [str(fw_plano / "Sparkle")]
+
+    # 3. Darwin com layout canônico versionado (`Versions/Current/Sparkle`)
+    _, fw_versionado = _criar_bundle_sparkle(tmp_path / "versionado", usar_versions_current=True)
+    handle_vers = object()
+    prov_vers = ProvedorRuntimeSparkleFake(plataforma="darwin", handle_cdll=handle_vers)
+    assert carregar_biblioteca_sparkle(caminho_framework=fw_versionado, provedor=prov_vers) is (
+        handle_vers
+    )
+    assert prov_vers.binarios_carregados == [
+        str(fw_versionado / "Versions" / "Current" / "Sparkle")
+    ]
+
+    # 4. Darwin sem framework localizado -> None
+    exe_sem_fw = tmp_path / "sem_fw" / "main.py"
+    exe_sem_fw.parent.mkdir(parents=True)
+    exe_sem_fw.write_bytes(b"")
+    prov_sem_fw = ProvedorRuntimeSparkleFake(
+        plataforma="darwin",
+        executavel=exe_sem_fw,
+        framework_sistema=tmp_path / "inexistente" / "Sparkle.framework",
+    )
+    assert carregar_biblioteca_sparkle(caminho_framework=None, provedor=prov_sem_fw) is None
+
+    # 5. Darwin com OSError ao carregar binário corrompido -> None
+    prov_erro = ProvedorRuntimeSparkleFake(
+        plataforma="darwin",
+        erro_cdll=OSError("Biblioteca corrompida"),
+    )
+    assert carregar_biblioteca_sparkle(caminho_framework=fw_plano, provedor=prov_erro) is None
+
+
+def test_obter_controlador_sparkle_sucesso_ausencias_e_erro(tmp_path: Path) -> None:
+    """Valida resolução de SPUStandardUpdaterController e tratamento de ausências/erros Objective-C."""
+    executavel, _ = _criar_bundle_sparkle(tmp_path / "ctrl")
+
+    # 1. Sucesso completo
+    runtime_ok = RuntimeObjcFake(
+        classe_retornada=12345,
+        seletor_retornado=67890,
+        controlador_retornado=77777,
+    )
+    prov_ok = ProvedorRuntimeSparkleFake(
+        plataforma="darwin",
+        executavel=executavel,
+        runtime_objc=runtime_ok,
+    )
+    assert obter_controlador_sparkle(provedor=prov_ok) == 77777
+    assert runtime_ok.objc_getClass.chamadas == [(b"SPUStandardUpdaterController",)]
+    assert runtime_ok.sel_registerName.chamadas == [(b"sharedUpdaterController",)]
+    assert runtime_ok.objc_msgSend.chamadas == [(12345, 67890)]
+
+    # 2. Sem framework disponível -> None
+    prov_sem_fw = ProvedorRuntimeSparkleFake(plataforma="linux")
+    assert obter_controlador_sparkle(provedor=prov_sem_fw) is None
+
+    # 3. Classe SPUStandardUpdaterController inexistente -> None
+    prov_sem_cls = ProvedorRuntimeSparkleFake(
+        plataforma="darwin",
+        executavel=executavel,
+        runtime_objc=RuntimeObjcFake(classe_retornada=None),
+    )
+    assert obter_controlador_sparkle(provedor=prov_sem_cls) is None
+
+    # 4. Erro de despacho no runtime Objective-C -> None
+    prov_erro_dispatch = ProvedorRuntimeSparkleFake(
+        plataforma="darwin",
+        executavel=executavel,
+        runtime_objc=RuntimeObjcFake(erro_msg_send=RuntimeError("Falha de runtime Cocoa")),
+    )
+    assert obter_controlador_sparkle(provedor=prov_erro_dispatch) is None
+
+
+def test_solicitar_verificacao_sparkle_sucesso_sem_controlador_e_erro(tmp_path: Path) -> None:
+    """Valida invocação de `checkForUpdates:`, resolução automática de controlador e falhas."""
+    # 1. Controlador explicitamente informado -> sucesso
+    runtime_ok = RuntimeObjcFake(seletor_retornado=55555)
+    prov_ok = ProvedorRuntimeSparkleFake(runtime_objc=runtime_ok)
+    assert solicitar_verificacao_sparkle(controlador=99999, provedor=prov_ok) is True
+    assert runtime_ok.sel_registerName.chamadas == [(b"checkForUpdates:",)]
+    assert runtime_ok.objc_msgSend.chamadas == [(99999, 55555, None)]
+
+    # 2. Controlador omitido e resolvido automaticamente pelo bundle
+    executavel, _ = _criar_bundle_sparkle(tmp_path / "auto")
+    runtime_auto = RuntimeObjcFake(
+        classe_retornada=100,
+        seletor_retornado=200,
+        controlador_retornado=300,
+    )
+    prov_auto = ProvedorRuntimeSparkleFake(
+        plataforma="darwin",
+        executavel=executavel,
+        runtime_objc=runtime_auto,
+    )
+    assert solicitar_verificacao_sparkle(controlador=None, provedor=prov_auto) is True
+    assert runtime_auto.objc_msgSend.chamadas == [(100, 200), (300, 200, None)]
+
+    # 3. Controlador indisponível -> False
+    prov_sem_ctrl = ProvedorRuntimeSparkleFake(plataforma="linux")
+    assert solicitar_verificacao_sparkle(controlador=None, provedor=prov_sem_ctrl) is False
+
+    # 4. Erro ao enviar checkForUpdates: -> False
+    prov_erro = ProvedorRuntimeSparkleFake(
+        runtime_objc=RuntimeObjcFake(erro_msg_send=RuntimeError("Erro de envio de mensagem"))
+    )
+    assert solicitar_verificacao_sparkle(controlador=12345, provedor=prov_erro) is False
+
+
+def test_provedor_runtime_sparkle_sistema_real(tmp_path: Path) -> None:
+    """Exercita a implementação real `_ProvedorRuntimeSparkleSistema` de forma segura em qualquer SO."""
+    prov = _ProvedorRuntimeSparkleSistema()
+    assert prov.plataforma_atual() == sys.platform
+    assert prov.caminho_executavel() == Path(sys.executable)
+    assert prov.caminho_framework_sistema() == Path("/Library/Frameworks/Sparkle.framework")
+
+    # Localização padrão no ambiente de teste não deve falhar
+    resultado_loc = localizar_caminho_sparkle_framework()
+    assert resultado_loc is None or isinstance(resultado_loc, Path)
+
+    # Carregamento de arquivo inválido via ctypes.CDLL levanta OSError em qualquer SO
+    binario_invalido = tmp_path / "invalido.dylib"
+    binario_invalido.write_bytes(b"nao-eh-mach-o")
+    with pytest.raises(OSError):
+        prov.carregar_cdll(str(binario_invalido))
+
+    if sys.platform == "darwin":
+        assert prov.carregar_runtime_objc() is not None
+    else:
+        with pytest.raises(OSError):
+            prov.carregar_runtime_objc()
         assert carregar_biblioteca_sparkle() is None
-
-    with patch("sys.platform", "win32"):
-        assert carregar_biblioteca_sparkle() is None
-
-
-def test_carregar_biblioteca_sparkle_darwin_sucesso(tmp_path: Path) -> None:
-    """No darwin, carrega o framework via CDLL e retorna o handle."""
-    caminho_fw = tmp_path / "Sparkle.framework"
-    caminho_fw.mkdir()
-    binario_fw = caminho_fw / "Sparkle"
-    binario_fw.write_bytes(b"dylib")
-
-    mock_cdll = MagicMock()
-    with patch("sys.platform", "darwin"):
-        with patch("ctypes.CDLL", return_value=mock_cdll) as mock_load:
-            handle = carregar_biblioteca_sparkle(caminho_framework=caminho_fw)
-            assert handle == mock_cdll
-            mock_load.assert_called_once_with(str(binario_fw))
-
-
-def test_carregar_biblioteca_sparkle_darwin_erro_oserror(tmp_path: Path) -> None:
-    """Trata defensivamente erros de carregamento (OSError) retornando None."""
-    caminho_fw = tmp_path / "Sparkle.framework"
-    caminho_fw.mkdir()
-    (caminho_fw / "Sparkle").write_bytes(b"dylib")
-
-    with patch("sys.platform", "darwin"):
-        with patch("ctypes.CDLL", side_effect=OSError("Biblioteca corrompida")):
-            assert carregar_biblioteca_sparkle(caminho_framework=caminho_fw) is None
-
-
-def test_carregar_biblioteca_sparkle_darwin_sem_caminho() -> None:
-    """No darwin, se o caminho do framework não for localizado, retorna None."""
-    with patch("sys.platform", "darwin"):
-        with patch(
-            "editor.plataforma.macos.sparkle.localizar_caminho_sparkle_framework", return_value=None
-        ):
-            assert carregar_biblioteca_sparkle(caminho_framework=None) is None
-
-
-def test_obter_controlador_sparkle_sucesso() -> None:
-    """Instancia ou obtém o SPUStandardUpdaterController via runtime Objective-C."""
-    mock_lib_objc = MagicMock()
-    mock_classe = MagicMock()
-    mock_controlador = MagicMock()
-
-    # Simula [SPUStandardUpdaterController sharedUpdaterController]
-    mock_lib_objc.objc_getClass.return_value = 12345
-    mock_lib_objc.sel_registerName.return_value = 67890
-    mock_lib_objc.objc_msgSend.return_value = mock_controlador
-
-    with patch(
-        "editor.plataforma.macos.sparkle.carregar_biblioteca_sparkle", return_value=MagicMock()
-    ):
-        with patch(
-            "editor.plataforma.macos.sparkle._obter_runtime_objc", return_value=mock_lib_objc
-        ):
-            controlador = obter_controlador_sparkle()
-            assert controlador == mock_controlador
-
-
-def test_obter_controlador_sparkle_sem_framework() -> None:
-    """Retorna None quando o framework não pode ser carregado."""
-    with patch("editor.plataforma.macos.sparkle.carregar_biblioteca_sparkle", return_value=None):
-        assert obter_controlador_sparkle() is None
-
-
-def test_obter_controlador_sparkle_classe_inexistente() -> None:
-    """Retorna None quando a classe SPUStandardUpdaterController não for encontrada."""
-    mock_lib_objc = MagicMock()
-    mock_lib_objc.objc_getClass.return_value = None
-
-    with patch(
-        "editor.plataforma.macos.sparkle.carregar_biblioteca_sparkle", return_value=MagicMock()
-    ):
-        with patch(
-            "editor.plataforma.macos.sparkle._obter_runtime_objc", return_value=mock_lib_objc
-        ):
-            assert obter_controlador_sparkle() is None
-
-
-def test_obter_controlador_sparkle_erro_despacho() -> None:
-    """Trata exceções durante a chamada Objective-C retornando None."""
-    mock_lib_objc = MagicMock()
-    mock_lib_objc.objc_getClass.return_value = 12345
-    mock_lib_objc.objc_msgSend.side_effect = RuntimeError("Falha de runtime Cocoa")
-
-    with patch(
-        "editor.plataforma.macos.sparkle.carregar_biblioteca_sparkle", return_value=MagicMock()
-    ):
-        with patch(
-            "editor.plataforma.macos.sparkle._obter_runtime_objc", return_value=mock_lib_objc
-        ):
-            assert obter_controlador_sparkle() is None
-
-
-def test_solicitar_verificacao_sparkle_sucesso() -> None:
-    """Chama checkForUpdates: com sucesso no controlador ativo."""
-    mock_lib_objc = MagicMock()
-    mock_controlador = 99999
-
-    with patch("editor.plataforma.macos.sparkle._obter_runtime_objc", return_value=mock_lib_objc):
-        resultado = solicitar_verificacao_sparkle(controlador=mock_controlador)
-        assert resultado is True
-        mock_lib_objc.objc_msgSend.assert_called_once()
-
-
-def test_solicitar_verificacao_sparkle_sem_controlador() -> None:
-    """Retorna False se o controlador informado for None e não puder ser obtido."""
-    with patch("editor.plataforma.macos.sparkle.obter_controlador_sparkle", return_value=None):
-        assert solicitar_verificacao_sparkle(controlador=None) is False
-
-
-def test_solicitar_verificacao_sparkle_erro_despacho() -> None:
-    """Trata exceção durante a chamada checkForUpdates: retornando False."""
-    mock_lib_objc = MagicMock()
-    mock_lib_objc.objc_msgSend.side_effect = RuntimeError("Erro de envio de mensagem")
-
-    with patch("editor.plataforma.macos.sparkle._obter_runtime_objc", return_value=mock_lib_objc):
-        assert solicitar_verificacao_sparkle(controlador=12345) is False
+        assert solicitar_verificacao_sparkle() is False

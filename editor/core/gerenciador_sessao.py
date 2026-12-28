@@ -4,6 +4,7 @@
 import base64
 import json
 import os
+from collections.abc import Callable
 from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any
@@ -107,10 +108,19 @@ class GerenciadorSessao:
         nome_servico: str = "editor_aresta",
         identificador_usuario: str = "sessao_atual",
         caminho_arquivo_sessao: Path | None = None,
+        *,
+        configurador_cofre: Callable[[], bool] = configurar_cofre_credenciais,
+        fabrica_cliente_auth: Callable[[], Any] | None = None,
+        removedor_arquivo: Callable[[Path], None] | None = None,
     ) -> None:
         self.usar_memoria: bool = usar_memoria
         self.nome_servico: str = nome_servico
         self.identificador_usuario: str = identificador_usuario
+        self._configurador_cofre: Callable[[], bool] = configurador_cofre
+        self._fabrica_cliente_auth: Callable[[], Any] | None = fabrica_cliente_auth
+        self._removedor_arquivo: Callable[[Path], None] = removedor_arquivo or (
+            lambda caminho: caminho.unlink()
+        )
         self._sessao_memoria: str | None = None
         self._cofre_disponivel: bool | None = None
         if caminho_arquivo_sessao:
@@ -128,7 +138,7 @@ class GerenciadorSessao:
         if self.usar_memoria:
             self._cofre_disponivel = True
             return True
-        self._cofre_disponivel = bool(configurar_cofre_credenciais())
+        self._cofre_disponivel = bool(self._configurador_cofre())
         return self._cofre_disponivel
 
     def cofre_disponivel(self) -> bool:
@@ -259,9 +269,13 @@ class GerenciadorSessao:
         if auto_renovar and token_jwt_expirado(sessao.jwt_supabase):
             if sessao.token_atualizacao:
                 try:
-                    from editor.core.cliente_auth_supabase import ClienteAuthSupabase
+                    if self._fabrica_cliente_auth is not None:
+                        cliente_auth = self._fabrica_cliente_auth()
+                    else:
+                        from editor.core.cliente_auth_supabase import ClienteAuthSupabase
 
-                    novos_dados = ClienteAuthSupabase().renovar_sessao(sessao.token_atualizacao)
+                        cliente_auth = ClienteAuthSupabase()
+                    novos_dados = cliente_auth.renovar_sessao(sessao.token_atualizacao)
                     if "access_token" in novos_dados:
                         novo_jwt = str(novos_dados["access_token"])
                         sessao.jwt_supabase = novo_jwt
@@ -303,7 +317,7 @@ class GerenciadorSessao:
 
             if self._caminho_arquivo.exists():
                 try:
-                    self._caminho_arquivo.unlink()
+                    self._removedor_arquivo(self._caminho_arquivo)
                 except OSError as exc_arq:
                     obter_logger("sessao").warning(
                         "Falha ao remover arquivo de sessão: %s", exc_arq

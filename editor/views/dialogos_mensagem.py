@@ -19,6 +19,7 @@ from editor.core.telemetria import (
     reportar_erro,
     sanitizar_texto_caminhos,
 )
+from editor.views.dialogos_sistema import obter_provedor_dialogos_sistema_customizado
 
 BotaoPadrao = QMessageBox.StandardButton
 
@@ -96,6 +97,9 @@ def exibir_erro(
         )
     if executor is not None:
         return executor(pai, titulo, mensagem)
+    provedor = obter_provedor_dialogos_sistema_customizado()
+    if provedor is not None:
+        return provedor.exibir_erro(pai, titulo, mensagem)
     return QMessageBox.critical(pai, titulo, mensagem)
 
 
@@ -129,6 +133,11 @@ def exibir_aviso(
 
     if executor is not None:
         return executor(pai, titulo, mensagem)
+    provedor = obter_provedor_dialogos_sistema_customizado()
+    if provedor is not None:
+        return provedor.exibir_aviso(
+            pai, titulo, mensagem, botoes=botoes, botao_padrao=botao_padrao
+        )
     if botoes is not None and botao_padrao is not None:
         return QMessageBox.warning(pai, titulo, mensagem, botoes, botao_padrao)
     if botoes is not None:
@@ -148,6 +157,9 @@ def exibir_informacao(
     obter_logger(etapa or "ui").info("[%s] %s", titulo, mensagem)
     if executor is not None:
         return executor(pai, titulo, mensagem)
+    provedor = obter_provedor_dialogos_sistema_customizado()
+    if provedor is not None:
+        return provedor.exibir_informacao(pai, titulo, mensagem)
     return QMessageBox.information(pai, titulo, mensagem)
 
 
@@ -165,4 +177,9 @@ def confirmar_acao(
     """Exibe diálogo de confirmação interativa (`QMessageBox.question`)."""
     if executor is not None:
         return executor(pai, titulo, mensagem, botoes, botao_padrao)
+    provedor = obter_provedor_dialogos_sistema_customizado()
+    if provedor is not None:
+        return provedor.confirmar_acao(
+            pai, titulo, mensagem, botoes=botoes, botao_padrao=botao_padrao
+        )
     return QMessageBox.question(pai, titulo, mensagem, botoes, botao_padrao)

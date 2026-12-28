@@ -433,6 +433,60 @@ def test_proibicao_qmessagebox_fora_de_dialogos_mensagem():
     )
 
 
+def test_proibicao_dialogos_sistema_fora_de_dialogos_sistema():
+    """
+    Guarda AST estrita:
+    Proíbe uso direto de `QFileDialog`, `QColorDialog`, `QInputDialog` e `QDesktopServices`
+    em módulos de produção de `editor/` e `coleta_de_betas/curadoria/` fora de
+    `editor/views/dialogos_sistema.py` (com exceção explícita de `servico_loja.py`, que
+    injeta `abridor_url` por construtor).
+    """
+    raiz_repo = Path(__file__).parent.parent
+    diretorios = [raiz_repo / "editor", raiz_repo / "coleta_de_betas" / "curadoria"]
+    simbolos_proibidos = {"QFileDialog", "QColorDialog", "QInputDialog", "QDesktopServices"}
+    violacoes: list[str] = []
+
+    for path_obj in _iterar_arquivos_producao(
+        diretorios,
+        ignorar_partes={"caos", "release_tools"},
+        ignorar_nomes={"dialogos_sistema.py", "servico_loja.py"},
+    ):
+        with open(path_obj, encoding="utf-8") as f:
+            tree = ast.parse(f.read(), filename=str(path_obj))
+
+        rel_path = path_obj.relative_to(raiz_repo)
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Call):
+                if isinstance(node.func, ast.Name) and node.func.id in simbolos_proibidos:
+                    violacoes.append(
+                        f"{rel_path}:{node.lineno} - Uso direto de '{node.func.id}'. "
+                        f"Use 'editor.views.dialogos_sistema'."
+                    )
+                elif (
+                    isinstance(node.func, ast.Attribute)
+                    and isinstance(node.func.value, ast.Name)
+                    and node.func.value.id in simbolos_proibidos
+                ):
+                    violacoes.append(
+                        f"{rel_path}:{node.lineno} - Chamada direta a '{node.func.value.id}.{node.func.attr}'. "
+                        f"Use 'editor.views.dialogos_sistema'."
+                    )
+            elif (
+                isinstance(node, ast.Attribute)
+                and isinstance(node.value, ast.Name)
+                and node.value.id in simbolos_proibidos
+            ):
+                violacoes.append(
+                    f"{rel_path}:{node.lineno} - Referência direta a '{node.value.id}.{node.attr}'. "
+                    f"Use 'editor.views.dialogos_sistema'."
+                )
+
+    assert not violacoes, (
+        "Violações de uso direto de diálogos nativos fora de dialogos_sistema.py:\n"
+        + "\n".join(violacoes)
+    )
+
+
 def _handler_eh_except_amplo(handler: ast.ExceptHandler) -> bool:
     if handler.type is None:
         return True

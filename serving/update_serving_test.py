@@ -2,66 +2,142 @@
 # Copyright (C) 2026 Aresta Climb Contributors
 
 import json
-import os
+import subprocess
+import sys
+import threading
 import urllib.error
+from collections.abc import Iterator
+from contextlib import contextmanager
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from unittest.mock import MagicMock, patch
+from typing import Any
 
-import boto3
 import pytest
 from botocore.exceptions import ClientError
-from moto import mock_aws
 
+from serving.cliente_r2_fake import ClienteR2Fake
 from serving.update_serving import (
     CloudflarePurger,
     Deployer,
-    _migracao_afeta_serving,
     get_db_version,
     load_arquivos_serving,
 )
 
 
-def test_migracao_afeta_serving_falha_rapido_em_sintaxe_invalida(tmp_path: Path) -> None:
-    arq_invalido = tmp_path / "invalido.py"
-    arq_invalido.write_text("def quebrado(:\n", encoding="utf-8")
+@contextmanager
+def _servidor_http_local(
+    status_resposta: int = 200,
+) -> Iterator[tuple[str, list[dict[str, Any]]]]:
+    """Sobe um servidor HTTP loopback real em porta efêmera para testar requisições urllib."""
+    requisicoes: list[dict[str, Any]] = []
+
+    class _Manipulador(BaseHTTPRequestHandler):
+        def do_POST(self) -> None:
+            tamanho = int(self.headers.get("Content-Length", "0"))
+            corpo_bruto = self.rfile.read(tamanho) if tamanho > 0 else b""
+            requisicoes.append(
+                {
+                    "path": self.path,
+                    "headers": {k.lower(): v for k, v in self.headers.items()},
+                    "body": json.loads(corpo_bruto.decode("utf-8")) if corpo_bruto else None,
+                }
+            )
+            self.send_response(status_resposta)
+            self.send_header("Content-Type", "application/json")
+            self.end_headers()
+            self.wfile.write(b'{"success": true}')
+
+        def log_message(self, format: str, *args: Any) -> None:
+            del format, args
+
+    servidor = ThreadingHTTPServer(("127.0.0.1", 0), _Manipulador)
+    porta = servidor.server_address[1]
+    thread = threading.Thread(target=servidor.serve_forever, daemon=True)
+    thread.start()
+    try:
+        yield f"http://127.0.0.1:{porta}", requisicoes
+    finally:
+        servidor.shutdown()
+        servidor.server_close()
+        thread.join(timeout=2)
+
+
+class _PurgerRegistrador(CloudflarePurger):
+    """Subclasse leve em memória para observar purgas sem rede nos testes de Deployer."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.versoes_purgadas: list[str] = []
+        self.tags_vitrine_purgadas: list[list[str]] = []
+
+    def purge_manifests(self, db_version: str) -> None:
+        self.versoes_purgadas.append(db_version)
+
+    def purgar_vitrine_tags(self, slugs_croquis: list[str]) -> None:
+        self.tags_vitrine_purgadas.append(list(slugs_croquis))
+
+
+def criar_manifesto(arquivos_dict: dict[str, str]) -> str:
+    lines = ["arquivos:"]
+    for k, v in arquivos_dict.items():
+        lines.append(f"- caminho_relativo: {k}")
+        lines.append(f"  checksum_sha256: {v}")
+    return "\n".join(lines)
+
+
+def test_get_db_version_falha_rapido_em_sintaxe_invalida(tmp_path: Path) -> None:
+    migracoes_dir = tmp_path / "migracoes"
+    migracoes_dir.mkdir()
+    (migracoes_dir / "0001_invalido.py").write_text("def quebrado(:\n", encoding="utf-8")
+
     with pytest.raises(SyntaxError):
-        _migracao_afeta_serving(arq_invalido)
+        get_db_version(diretorio_migracoes=migracoes_dir)
 
 
 def test_update_serving_importa_sem_google_protobuf_e_sem_gerar_malha_estrada_lib(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path,
 ) -> None:
-    """Garante que o fluxo de deploy (update_serving -> sincronizar_d1_lib -> gerar_catalogo_sqlite_lib)
-    não depende de google.protobuf nem importa scripts.gerar_malha_estrada_lib."""
-    import importlib
-    import sys
-
-    import scripts.gerar_catalogo_sqlite_lib as mod_catalogo
-    import scripts.gerar_deltas_catalogo as mod_deltas
-    import serving.sincronizar_d1_lib as mod_d1
-    import serving.update_serving as mod_update
-
-    monkeypatch.setitem(sys.modules, "google", None)
-    monkeypatch.setitem(sys.modules, "google.protobuf", None)
-    monkeypatch.setitem(sys.modules, "aresta_api.proto.generated.croqui_pb2", None)
-    monkeypatch.setitem(sys.modules, "scripts.gerar_malha_estrada_lib", None)
-
-    importlib.reload(mod_catalogo)
-    importlib.reload(mod_deltas)
-    importlib.reload(mod_d1)
-    importlib.reload(mod_update)
-
+    """Garante em processo isolado que o fluxo de deploy não depende de google.protobuf
+    nem importa scripts.gerar_malha_estrada_lib."""
     caminho_db = tmp_path / "catalogo.db"
-    con = mod_catalogo.inicializar_banco_catalogo(caminho_db)
-    con.close()
-    versao = mod_catalogo.obter_versao_catalogo(caminho_db)
-    assert len(versao) == 16
+    codigo = (
+        "import sys\n"
+        "from pathlib import Path\n"
+        "BLOQUEADOS = {\n"
+        "    'google',\n"
+        "    'google.protobuf',\n"
+        "    'aresta_api.proto.generated.croqui_pb2',\n"
+        "    'scripts.gerar_malha_estrada_lib',\n"
+        "}\n"
+        "class _Bloqueador:\n"
+        "    def find_spec(self, fullname, path=None, target=None):\n"
+        "        if fullname in BLOQUEADOS or any(fullname.startswith(b + '.') for b in BLOQUEADOS):\n"
+        "            raise ModuleNotFoundError(f'Bloqueado no teste: {fullname}')\n"
+        "        return None\n"
+        "sys.meta_path.insert(0, _Bloqueador())\n"
+        "import scripts.gerar_catalogo_sqlite_lib as mod_catalogo\n"
+        "import scripts.gerar_deltas_catalogo\n"
+        "import serving.sincronizar_d1_lib\n"
+        "import serving.update_serving\n"
+        f"caminho = Path({str(caminho_db)!r})\n"
+        "con = mod_catalogo.inicializar_banco_catalogo(caminho)\n"
+        "con.close()\n"
+        "versao = mod_catalogo.obter_versao_catalogo(caminho)\n"
+        "assert len(versao) == 16, f'Versão inesperada: {versao}'\n"
+    )
+    resultado = subprocess.run(
+        [sys.executable, "-c", codigo],
+        cwd=Path(__file__).resolve().parent.parent,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert resultado.returncode == 0, f"stderr: {resultado.stderr}\nstdout: {resultado.stdout}"
 
 
-def test_get_db_version(tmp_path: Path) -> None:
-    if "DB_VERSION" in os.environ:
-        del os.environ["DB_VERSION"]
-
+def test_get_db_version_escolhe_maior_migracao_e_ignora_testes_e_arquivos_sem_numero(
+    tmp_path: Path,
+) -> None:
     migracoes_dir = tmp_path / "migracoes"
     migracoes_dir.mkdir()
     (migracoes_dir / "0001_initial.py").write_text("# Migração inicial\nx = 1\n", encoding="utf-8")
@@ -72,11 +148,7 @@ def test_get_db_version(tmp_path: Path) -> None:
     (migracoes_dir / "ignore.py").write_text("# Sem dígito\n", encoding="utf-8")
     (migracoes_dir / "0010_latest.py").write_text("# Última migração\n", encoding="utf-8")
 
-    with patch("serving.update_serving.Path") as mock_path:
-        mock_path.return_value.resolve.return_value.parent.parent.__truediv__.return_value = (
-            migracoes_dir
-        )
-        assert get_db_version() == "v10"
+    assert get_db_version(diretorio_migracoes=migracoes_dir) == "v10"
 
 
 def test_get_db_version_ignora_migracao_database_only(tmp_path: Path) -> None:
@@ -84,39 +156,37 @@ def test_get_db_version_ignora_migracao_database_only(tmp_path: Path) -> None:
     migracoes_dir = tmp_path / "migracoes"
     migracoes_dir.mkdir()
 
-    # Migração 4 normal (afeta serving)
     (migracoes_dir / "0004_adicionar_campos.py").write_text(
         "# Migração normal\nAFETA_VERSAO_SERVING = True\n", encoding="utf-8"
     )
-
-    # Migração 5 database-only com type annotation (não afeta serving)
     (migracoes_dir / "0005_migrar_uids_e_rotulos.py").write_text(
         "# Migração restrita ao banco de dados interno\nAFETA_VERSAO_SERVING: bool = False\n",
         encoding="utf-8",
     )
-
-    # Migração 6 database-only com atribuição simples (não afeta serving)
     (migracoes_dir / "0006_outra_migracao_interna.py").write_text(
         "AFETA_VERSAO_SERVING = False\n",
         encoding="utf-8",
     )
-
-    # Teste de migração (ignorado por convenção _test.py)
+    (migracoes_dir / "0002_constante_dinamica.py").write_text(
+        "OUTRO: int = 1\nFLAG_DINAMICA = True\nAFETA_VERSAO_SERVING = FLAG_DINAMICA\n",
+        encoding="utf-8",
+    )
+    (migracoes_dir / "0003_anotacao_sem_constante.py").write_text(
+        "AFETA_VERSAO_SERVING: bool\n",
+        encoding="utf-8",
+    )
+    (migracoes_dir / "0001_anotacao_dinamica.py").write_text(
+        "VALOR = True\nAFETA_VERSAO_SERVING: bool = VALOR\n",
+        encoding="utf-8",
+    )
     (migracoes_dir / "0005_migrar_uids_e_rotulos_test.py").write_text("", encoding="utf-8")
 
-    with patch("serving.update_serving.Path") as mock_path:
-        mock_path.return_value.resolve.return_value.parent.parent.__truediv__.return_value = (
-            migracoes_dir
-        )
-        assert get_db_version() == "v4"
+    assert get_db_version(diretorio_migracoes=migracoes_dir) == "v4"
+    assert get_db_version().startswith("v")
 
 
-def criar_manifesto(arquivos_dict: dict[str, str]) -> str:
-    lines = ["arquivos:"]
-    for k, v in arquivos_dict.items():
-        lines.append(f"- caminho_relativo: {k}")
-        lines.append(f"  checksum_sha256: {v}")
-    return "\n".join(lines)
+def test_get_db_version_retorna_v0_quando_diretorio_inexistente(tmp_path: Path) -> None:
+    assert get_db_version(diretorio_migracoes=tmp_path / "inexistente") == "v0"
 
 
 def test_load_arquivos_serving() -> None:
@@ -128,171 +198,174 @@ def test_load_arquivos_serving() -> None:
     assert parsed["arquivos"][1]["checksum_sha256"] == "hashB"
 
 
-@pytest.fixture
-def aws_credentials() -> None:
-    os.environ["AWS_ACCESS_KEY_ID"] = "testing"
-    os.environ["AWS_SECRET_ACCESS_KEY"] = "testing"
-    os.environ["AWS_SECURITY_TOKEN"] = "testing"
-    os.environ["AWS_SESSION_TOKEN"] = "testing"
-    os.environ["AWS_DEFAULT_REGION"] = "us-east-1"
-    os.environ["R2_BUCKET"] = "aresta"
-    if "R2_ENDPOINT_URL" in os.environ:
-        del os.environ["R2_ENDPOINT_URL"]
-
-
-@pytest.fixture
-def mock_s3(aws_credentials: None):
-    with mock_aws():
-        s3 = boto3.client("s3", region_name="us-east-1")
-        s3.create_bucket(Bucket="aresta")
-        yield s3
-
-
-@pytest.fixture
-def deployer(tmp_path: Path, aws_credentials: None, mock_s3) -> Deployer:
-    gen_dir = tmp_path / "generated"
-    gen_dir.mkdir()
-
-    with patch("serving.update_serving.get_db_version", return_value="v1"):
-        d = Deployer(generated_dir=gen_dir)
-        d.s3 = mock_s3
-        return d
-
-
-def test_deployer_init_with_endpoint(
-    tmp_path: Path, aws_credentials: None, monkeypatch: pytest.MonkeyPatch
+def test_deployer_init_repassa_endpoint_r2_para_fabrica_s3(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    chamadas: list[tuple[tuple[Any, ...], dict[str, Any]]] = []
+
+    def _fabrica_fake(*args: Any, **kwargs: Any) -> ClienteR2Fake:
+        chamadas.append((args, kwargs))
+        return ClienteR2Fake()
+
     monkeypatch.setenv("R2_ENDPOINT_URL", "https://fake-r2.cloudflarestorage.com")
-    with (
-        patch("serving.update_serving.get_db_version", return_value="v1"),
-        patch("serving.update_serving.boto3.client") as mock_boto,
-    ):
-        Deployer(generated_dir=tmp_path)
-        assert mock_boto.call_args[1]["endpoint_url"] == "https://fake-r2.cloudflarestorage.com"
+    Deployer(generated_dir=tmp_path, db_version="v1", fabrica_cliente_s3=_fabrica_fake)
+    assert chamadas[0][1]["endpoint_url"] == "https://fake-r2.cloudflarestorage.com"
+
+    chamadas.clear()
+    monkeypatch.delenv("R2_ENDPOINT_URL", raising=False)
+    Deployer(generated_dir=tmp_path, db_version="v1", fabrica_cliente_s3=_fabrica_fake)
+    assert "endpoint_url" not in chamadas[0][1]
 
 
-def test_cloudflare_purger_success() -> None:
-    purger = CloudflarePurger()
-    os.environ["CLOUDFLARE_ZONE_ID"] = "fake-zone"
-    os.environ["CLOUDFLARE_CACHE_PURGE_API_TOKEN"] = "fake-token"
+def test_cloudflare_purger_sucesso_via_http_real(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("CLOUDFLARE_ZONE_ID", "fake-zone")
+    monkeypatch.setenv("CLOUDFLARE_CACHE_PURGE_API_TOKEN", "fake-token")
 
-    with patch("urllib.request.urlopen") as mock_urlopen:
-        mock_response = MagicMock()
-        mock_response.status = 200
-        mock_urlopen.return_value.__enter__.return_value = mock_response
-
+    with _servidor_http_local(status_resposta=200) as (url_base, requisicoes):
+        purger = CloudflarePurger(url_api_cloudflare=url_base)
         purger.purge_manifests("v1")
 
-        mock_urlopen.assert_called_once()
-        req = mock_urlopen.call_args[0][0]
-        assert req.headers["Authorization"] == "Bearer fake-token"
-        assert req.headers["Content-type"] == "application/json"
+    assert len(requisicoes) == 1
+    req = requisicoes[0]
+    assert req["path"] == "/zones/fake-zone/purge_cache"
+    assert req["headers"]["authorization"] == "Bearer fake-token"
+    assert req["headers"]["content-type"] == "application/json"
+    assert req["body"] == {
+        "files": [
+            "https://serving.arestaclimb.com/v1/indice.binarypb",
+            "https://serving.arestaclimb.com/v1/indice.yaml",
+            "https://serving.arestaclimb.com/v1/arquivos_serving.yaml",
+            "https://serving.arestaclimb.com/v1/catalogo.db",
+        ]
+    }
 
-        payload = json.loads(req.data.decode("utf-8"))
-        assert payload == {
-            "files": [
-                "https://serving.arestaclimb.com/v1/indice.binarypb",
-                "https://serving.arestaclimb.com/v1/indice.yaml",
-                "https://serving.arestaclimb.com/v1/arquivos_serving.yaml",
-                "https://serving.arestaclimb.com/v1/catalogo.db",
-            ]
-        }
 
-
-def test_cloudflare_purger_missing_credentials() -> None:
+def test_cloudflare_purger_credenciais_ausentes(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv("CLOUDFLARE_ZONE_ID", raising=False)
+    monkeypatch.delenv("CLOUDFLARE_CACHE_PURGE_API_TOKEN", raising=False)
     purger = CloudflarePurger()
-    if "CLOUDFLARE_ZONE_ID" in os.environ:
-        del os.environ["CLOUDFLARE_ZONE_ID"]
-    if "CLOUDFLARE_CACHE_PURGE_API_TOKEN" in os.environ:
-        del os.environ["CLOUDFLARE_CACHE_PURGE_API_TOKEN"]
 
     with pytest.raises(ValueError, match="Credenciais do Cloudflare ausentes"):
         purger.purge_manifests("v1")
 
 
-def test_cloudflare_purger_http_error() -> None:
-    purger = CloudflarePurger()
-    os.environ["CLOUDFLARE_ZONE_ID"] = "fake-zone"
-    os.environ["CLOUDFLARE_CACHE_PURGE_API_TOKEN"] = "fake-token"
+def test_cloudflare_purger_erro_http_propaga_excecao(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("CLOUDFLARE_ZONE_ID", "fake-zone")
+    monkeypatch.setenv("CLOUDFLARE_CACHE_PURGE_API_TOKEN", "fake-token")
 
-    with patch("urllib.request.urlopen") as mock_urlopen:
-        mock_urlopen.side_effect = urllib.error.HTTPError("url", 403, "Forbidden", {}, None)  # type: ignore[arg-type]
-        with pytest.raises(urllib.error.HTTPError):
+    with _servidor_http_local(status_resposta=403) as (url_base, _requisicoes):
+        purger = CloudflarePurger(url_api_cloudflare=url_base)
+        with pytest.raises(urllib.error.HTTPError) as exc:
             purger.purge_manifests("v1")
+        assert exc.value.code == 403
 
 
-def test_get_remote_manifest_other_client_error(deployer: Deployer) -> None:
-    deployer.s3 = MagicMock()
-    deployer.s3.get_object.side_effect = ClientError(
-        {"Error": {"Code": "AccessDenied", "Message": "Denied"}}, "GetObject"
+def test_execute_propaga_client_error_inesperado_ao_ler_manifesto_remoto(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("R2_BUCKET", "aresta")
+    fake_r2 = ClienteR2Fake()
+    fake_r2.configurar_falha("get_object", "Denied", codigo="AccessDenied")
+    deployer = Deployer(
+        generated_dir=tmp_path,
+        db_version="v1",
+        cliente_s3=fake_r2,
+        purger=_PurgerRegistrador(),
+        executor_git=lambda _cmd: None,
+        sincronizador_d1=lambda **_kw: None,
     )
-    with pytest.raises(ClientError):
-        deployer._get_remote_manifest()
+
+    with pytest.raises(ClientError) as exc:
+        deployer.execute()
+    assert exc.value.response["Error"]["Code"] == "AccessDenied"
 
 
-def test_get_local_manifest_not_found(deployer: Deployer) -> None:
+def test_execute_falha_quando_manifesto_local_inexistente(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("R2_BUCKET", "aresta")
+    deployer = Deployer(
+        generated_dir=tmp_path,
+        db_version="v1",
+        cliente_s3=ClienteR2Fake(),
+        purger=_PurgerRegistrador(),
+        executor_git=lambda _cmd: None,
+        sincronizador_d1=lambda **_kw: None,
+    )
+
     with pytest.raises(FileNotFoundError, match="Manifesto local não encontrado"):
-        deployer._get_local_manifest()
+        deployer.execute()
 
 
-def test_full_deploy_fallback(deployer: Deployer, tmp_path: Path, mock_s3) -> None:
+def test_full_deploy_fallback(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("R2_BUCKET", "aresta")
+    gen_dir = tmp_path / "generated"
+    gen_dir.mkdir()
+    fake_r2 = ClienteR2Fake()
+    purger = _PurgerRegistrador()
+    comandos_git: list[list[str]] = []
+    chamadas_d1: list[tuple[Path, Path | None]] = []
+
     local_arquivos = {
         "indice.binarypb": "hash1",
         "catalogo.db": "hash_cat",
         "pico/compilado.binarypb": "hash2",
     }
+    (gen_dir / "arquivos_serving.yaml").write_bytes(criar_manifesto(local_arquivos).encode("utf-8"))
+    (gen_dir / "indice.binarypb").write_bytes(b"content1")
+    (gen_dir / "catalogo.db").write_bytes(b"sqlite-new")
+    (gen_dir / "pico").mkdir()
+    (gen_dir / "pico/compilado.binarypb").write_bytes(b"content2")
 
-    manifest_bytes = criar_manifesto(local_arquivos).encode("utf-8")
-    (deployer.generated_dir / "arquivos_serving.yaml").write_bytes(manifest_bytes)
+    deployer = Deployer(
+        generated_dir=gen_dir,
+        db_version="v1",
+        cliente_s3=fake_r2,
+        purger=purger,
+        executor_git=comandos_git.append,
+        sincronizador_d1=lambda *, caminho_catalogo_novo, caminho_catalogo_anterior_r2: (
+            chamadas_d1.append((caminho_catalogo_novo, caminho_catalogo_anterior_r2))
+        ),
+    )
+    deployer.execute()
 
-    (deployer.generated_dir / "indice.binarypb").write_bytes(b"content1")
-    (deployer.generated_dir / "catalogo.db").write_bytes(b"sqlite-new")
-    (deployer.generated_dir / "pico").mkdir()
-    (deployer.generated_dir / "pico/compilado.binarypb").write_bytes(b"content2")
-
-    with (
-        patch("subprocess.run") as mock_run,
-        patch("serving.update_serving.sincronizar_catalogo_d1") as mock_sync_d1,
-        patch.object(deployer.purger, "purge_manifests"),
-    ):
-        deployer.execute()
-
-        mock_run.assert_any_call(
-            ["git", "checkout", "HEAD", "--ignore-skip-worktree-bits", "--", "generated/"],
-            check=True,
-        )
-        mock_sync_d1.assert_called_once_with(
-            caminho_catalogo_novo=deployer.generated_dir / "catalogo.db",
-            caminho_catalogo_anterior_r2=None,
-        )
-
-        objs = mock_s3.list_objects_v2(Bucket="aresta").get("Contents", [])
-        keys = {o["Key"] for o in objs}
-        assert "v1/arquivos_serving.yaml" in keys
-        assert "v1/indice.binarypb" in keys
-        assert "v1/catalogo.db" in keys
-        assert "v1/pico/compilado.binarypb" in keys
+    assert comandos_git == [
+        ["git", "checkout", "HEAD", "--ignore-skip-worktree-bits", "--", "generated/"]
+    ]
+    assert chamadas_d1 == [(gen_dir / "catalogo.db", None)]
+    assert set(fake_r2.listar_chaves("aresta")) == {
+        "v1/arquivos_serving.yaml",
+        "v1/indice.binarypb",
+        "v1/catalogo.db",
+        "v1/pico/compilado.binarypb",
+    }
+    assert purger.versoes_purgadas == ["v1"]
+    assert purger.tags_vitrine_purgadas == [["pico"]]
 
 
 def test_delta_deploy_sincroniza_d1_antes_do_upload_r2(
-    deployer: Deployer, tmp_path: Path, mock_s3
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    monkeypatch.setenv("R2_BUCKET", "aresta")
+    gen_dir = tmp_path / "generated"
+    gen_dir.mkdir()
+    fake_r2 = ClienteR2Fake()
+    purger = _PurgerRegistrador()
+    comandos_git: list[list[str]] = []
+
     remoto_arquivos = {
         "indice.binarypb": "hash_old",
         "catalogo.db": "hash_cat_old",
         "mantido.png": "hash_same",
         "deletado.txt": "hash_del",
     }
-    mock_s3.put_object(
+    fake_r2.put_object(
         Bucket="aresta",
         Key="v1/arquivos_serving.yaml",
         Body=criar_manifesto(remoto_arquivos).encode("utf-8"),
     )
-    mock_s3.put_object(
-        Bucket="aresta",
-        Key="v1/catalogo.db",
-        Body=b"sqlite-old-from-r2",
-    )
+    fake_r2.put_object(Bucket="aresta", Key="v1/catalogo.db", Body=b"sqlite-old-from-r2")
+    fake_r2.put_object(Bucket="aresta", Key="v1/deletado.txt", Body=b"apagar")
 
     local_arquivos = {
         "indice.binarypb": "hash_new",
@@ -300,13 +373,11 @@ def test_delta_deploy_sincroniza_d1_antes_do_upload_r2(
         "mantido.png": "hash_same",
         "novo_pico/compilado.binarypb": "hash_add",
     }
-    manifest_bytes = criar_manifesto(local_arquivos).encode("utf-8")
-    (deployer.generated_dir / "arquivos_serving.yaml").write_bytes(manifest_bytes)
-
-    (deployer.generated_dir / "indice.binarypb").write_bytes(b"new1")
-    (deployer.generated_dir / "catalogo.db").write_bytes(b"sqlite-new-local")
-    (deployer.generated_dir / "novo_pico").mkdir()
-    (deployer.generated_dir / "novo_pico/compilado.binarypb").write_bytes(b"new2")
+    (gen_dir / "arquivos_serving.yaml").write_bytes(criar_manifesto(local_arquivos).encode("utf-8"))
+    (gen_dir / "indice.binarypb").write_bytes(b"new1")
+    (gen_dir / "catalogo.db").write_bytes(b"sqlite-new-local")
+    (gen_dir / "novo_pico").mkdir()
+    (gen_dir / "novo_pico/compilado.binarypb").write_bytes(b"new2")
 
     bytes_anterior_recebido: list[bytes] = []
 
@@ -315,138 +386,183 @@ def test_delta_deploy_sincroniza_d1_antes_do_upload_r2(
     ) -> str:
         assert caminho_catalogo_anterior_r2 is not None
         bytes_anterior_recebido.append(caminho_catalogo_anterior_r2.read_bytes())
-        # Garante que no momento do sync D1 o R2 ainda contém o catalogo.db antigo!
-        obj_atual_r2 = mock_s3.get_object(Bucket="aresta", Key="v1/catalogo.db")
-        assert obj_atual_r2["Body"].read() == b"sqlite-old-from-r2"
+        assert fake_r2.obter_conteudo("aresta", "v1/catalogo.db") == b"sqlite-old-from-r2"
         return "delta"
 
-    with (
-        patch("subprocess.run") as mock_run,
-        patch(
-            "serving.update_serving.sincronizar_catalogo_d1",
-            side_effect=_verificar_sync_d1,
-        ) as mock_sync_d1,
-        patch.object(deployer.purger, "purge_manifests"),
-    ):
-        deployer.execute()
+    deployer = Deployer(
+        generated_dir=gen_dir,
+        db_version="v1",
+        cliente_s3=fake_r2,
+        purger=purger,
+        executor_git=comandos_git.append,
+        sincronizador_d1=_verificar_sync_d1,
+    )
+    deployer.execute()
 
-        assert mock_sync_d1.call_count == 1
-        assert bytes_anterior_recebido == [b"sqlite-old-from-r2"]
-
-        mock_run.assert_any_call(
-            [
-                "git",
-                "checkout",
-                "HEAD",
-                "--ignore-skip-worktree-bits",
-                "--",
-                "generated/arquivos_serving.yaml",
-                "generated/catalogo.db",
-                "generated/indice.binarypb",
-                "generated/novo_pico/compilado.binarypb",
-            ],
-            check=True,
-        )
-
-        # Após o sync D1, o R2 foi atualizado com o novo catalogo.db
-        obj_final_r2 = mock_s3.get_object(Bucket="aresta", Key="v1/catalogo.db")
-        assert obj_final_r2["Body"].read() == b"sqlite-new-local"
+    assert bytes_anterior_recebido == [b"sqlite-old-from-r2"]
+    assert comandos_git == [
+        [
+            "git",
+            "checkout",
+            "HEAD",
+            "--ignore-skip-worktree-bits",
+            "--",
+            "generated/arquivos_serving.yaml",
+            "generated/catalogo.db",
+            "generated/indice.binarypb",
+            "generated/novo_pico/compilado.binarypb",
+        ]
+    ]
+    assert fake_r2.obter_conteudo("aresta", "v1/catalogo.db") == b"sqlite-new-local"
+    assert fake_r2.obter_conteudo("aresta", "v1/deletado.txt") is None
 
 
-def test_delta_deploy_falha_d1_aborta_antes_de_alterar_r2(deployer: Deployer, mock_s3) -> None:
-    remoto_arquivos = {"indice.binarypb": "hash_old", "catalogo.db": "hash_cat_old"}
-    mock_s3.put_object(
+def test_delta_deploy_falha_d1_aborta_antes_de_alterar_r2(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("R2_BUCKET", "aresta")
+    gen_dir = tmp_path / "generated"
+    gen_dir.mkdir()
+    fake_r2 = ClienteR2Fake()
+
+    fake_r2.put_object(
         Bucket="aresta",
         Key="v1/arquivos_serving.yaml",
-        Body=criar_manifesto(remoto_arquivos).encode("utf-8"),
+        Body=criar_manifesto({"indice.binarypb": "old", "catalogo.db": "old"}).encode("utf-8"),
     )
-    mock_s3.put_object(
-        Bucket="aresta",
-        Key="v1/catalogo.db",
-        Body=b"sqlite-old-from-r2",
+    fake_r2.put_object(Bucket="aresta", Key="v1/catalogo.db", Body=b"sqlite-old-from-r2")
+
+    (gen_dir / "arquivos_serving.yaml").write_bytes(
+        criar_manifesto({"indice.binarypb": "new", "catalogo.db": "new"}).encode("utf-8")
+    )
+    (gen_dir / "indice.binarypb").write_bytes(b"new1")
+    (gen_dir / "catalogo.db").write_bytes(b"sqlite-new-local")
+
+    def _falhar_d1(**_kw: Any) -> None:
+        raise RuntimeError("Falha no D1")
+
+    deployer = Deployer(
+        generated_dir=gen_dir,
+        db_version="v1",
+        cliente_s3=fake_r2,
+        purger=_PurgerRegistrador(),
+        executor_git=lambda _cmd: None,
+        sincronizador_d1=_falhar_d1,
+    )
+    with pytest.raises(RuntimeError, match="Falha no D1"):
+        deployer.execute()
+
+    assert fake_r2.obter_conteudo("aresta", "v1/catalogo.db") == b"sqlite-old-from-r2"
+
+
+def test_execute_propaga_client_error_inesperado_ao_baixar_catalogo_anterior_d1(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("R2_BUCKET", "aresta")
+    gen_dir = tmp_path / "generated"
+    gen_dir.mkdir()
+    fake_r2 = ClienteR2Fake()
+    fake_r2.configurar_falha(
+        "get_object", "S3 error", codigo="InternalError", chave="v1/catalogo.db"
     )
 
-    local_arquivos = {"indice.binarypb": "hash_new", "catalogo.db": "hash_cat_new"}
-    (deployer.generated_dir / "arquivos_serving.yaml").write_bytes(
-        criar_manifesto(local_arquivos).encode("utf-8")
+    (gen_dir / "arquivos_serving.yaml").write_bytes(
+        criar_manifesto({"catalogo.db": "h1"}).encode("utf-8")
     )
-    (deployer.generated_dir / "indice.binarypb").write_bytes(b"new1")
-    (deployer.generated_dir / "catalogo.db").write_bytes(b"sqlite-new-local")
+    (gen_dir / "catalogo.db").write_bytes(b"sqlite-local")
 
-    with (
-        patch("subprocess.run"),
-        patch(
-            "serving.update_serving.sincronizar_catalogo_d1",
-            side_effect=RuntimeError("Falha no D1"),
-        ),
-    ):
-        with pytest.raises(RuntimeError, match="Falha no D1"):
-            deployer.execute()
-
-    # R2 permanece intacto com o catalogo.db antigo
-    obj_r2 = mock_s3.get_object(Bucket="aresta", Key="v1/catalogo.db")
-    assert obj_r2["Body"].read() == b"sqlite-old-from-r2"
-
-
-def test_sincronizar_catalogo_d1_erro_s3_inesperado(deployer: Deployer) -> None:
-    (deployer.generated_dir / "catalogo.db").write_bytes(b"sqlite-local")
-    deployer.s3 = MagicMock()
-    deployer.s3.get_object.side_effect = ClientError(
-        {"Error": {"Code": "InternalError", "Message": "S3 error"}}, "GetObject"
+    deployer = Deployer(
+        generated_dir=gen_dir,
+        db_version="v1",
+        cliente_s3=fake_r2,
+        purger=_PurgerRegistrador(),
+        executor_git=lambda _cmd: None,
+        sincronizador_d1=lambda **_kw: None,
     )
-    with pytest.raises(ClientError):
-        deployer._sincronizar_catalogo_d1()
+    with pytest.raises(ClientError) as exc:
+        deployer.execute()
+    assert exc.value.response["Error"]["Code"] == "InternalError"
 
 
-def test_delta_deploy_no_changes(deployer: Deployer, capsys, mock_s3) -> None:
+def test_delta_deploy_sem_alteracoes_pula_deploy(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("R2_BUCKET", "aresta")
+    gen_dir = tmp_path / "generated"
+    gen_dir.mkdir()
+    fake_r2 = ClienteR2Fake()
     arquivos = {"indice.binarypb": "same", "compilado.binarypb": "same"}
     data = criar_manifesto(arquivos).encode("utf-8")
-    mock_s3.put_object(Bucket="aresta", Key="v1/arquivos_serving.yaml", Body=data)
-    (deployer.generated_dir / "arquivos_serving.yaml").write_bytes(data)
+    fake_r2.put_object(Bucket="aresta", Key="v1/arquivos_serving.yaml", Body=data)
+    (gen_dir / "arquivos_serving.yaml").write_bytes(data)
 
-    with patch("subprocess.run"):
-        deployer.execute()
+    deployer = Deployer(
+        generated_dir=gen_dir,
+        db_version="v1",
+        cliente_s3=fake_r2,
+        purger=_PurgerRegistrador(),
+        executor_git=lambda _cmd: None,
+        sincronizador_d1=lambda **_kw: None,
+    )
+    deployer.execute()
 
     out, _ = capsys.readouterr()
     assert "Nenhum arquivo modificado. Deploy pulado." in out
 
 
-def test_delta_deploy_with_compilado_only(deployer: Deployer, mock_s3) -> None:
+def test_delta_deploy_apenas_compilado_inclui_indice_e_catalogo_no_checkout(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("R2_BUCKET", "aresta")
+    gen_dir = tmp_path / "generated"
+    gen_dir.mkdir()
+    fake_r2 = ClienteR2Fake()
+    comandos_git: list[list[str]] = []
+
     remoto = {"indice.binarypb": "same", "catalogo.db": "same", "compilado.binarypb": "old"}
-    mock_s3.put_object(
+    fake_r2.put_object(
         Bucket="aresta",
         Key="v1/arquivos_serving.yaml",
         Body=criar_manifesto(remoto).encode("utf-8"),
     )
 
     local = {"indice.binarypb": "same", "catalogo.db": "same", "compilado.binarypb": "new"}
-    (deployer.generated_dir / "arquivos_serving.yaml").write_text(
-        criar_manifesto(local), encoding="utf-8"
+    (gen_dir / "arquivos_serving.yaml").write_text(criar_manifesto(local), encoding="utf-8")
+    (gen_dir / "compilado.binarypb").write_bytes(b"content")
+
+    deployer = Deployer(
+        generated_dir=gen_dir,
+        db_version="v1",
+        cliente_s3=fake_r2,
+        purger=_PurgerRegistrador(),
+        executor_git=comandos_git.append,
+        sincronizador_d1=lambda **_kw: None,
     )
-    (deployer.generated_dir / "compilado.binarypb").write_bytes(b"content")
+    deployer.execute()
 
-    with (
-        patch("subprocess.run") as mock_run,
-        patch.object(deployer.purger, "purge_manifests"),
-    ):
-        deployer.execute()
-        mock_run.assert_any_call(
-            [
-                "git",
-                "checkout",
-                "HEAD",
-                "--ignore-skip-worktree-bits",
-                "--",
-                "generated/arquivos_serving.yaml",
-                "generated/catalogo.db",
-                "generated/compilado.binarypb",
-                "generated/indice.binarypb",
-            ],
-            check=True,
-        )
+    assert comandos_git == [
+        [
+            "git",
+            "checkout",
+            "HEAD",
+            "--ignore-skip-worktree-bits",
+            "--",
+            "generated/arquivos_serving.yaml",
+            "generated/catalogo.db",
+            "generated/compilado.binarypb",
+            "generated/indice.binarypb",
+        ]
+    ]
 
 
-def test_upload_file_content_types_e_operacoes_vazias(deployer: Deployer, mock_s3) -> None:
+def test_upload_define_content_types_por_extensao(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("R2_BUCKET", "aresta")
+    gen_dir = tmp_path / "generated"
+    gen_dir.mkdir()
+    fake_r2 = ClienteR2Fake()
+
     arquivos_teste = {
         "doc.pdf": "application/pdf",
         "imagem.webp": "image/webp",
@@ -456,23 +572,36 @@ def test_upload_file_content_types_e_operacoes_vazias(deployer: Deployer, mock_s
         "config.yaml": "text/yaml; charset=utf-8",
         "binario.bin": "application/octet-stream",
     }
+    manifesto: dict[str, str] = {}
     for nome in arquivos_teste:
-        (deployer.generated_dir / nome).write_bytes(b"dados")
-        deployer._upload_file(nome)
+        (gen_dir / nome).write_bytes(b"dados")
+        manifesto[nome] = f"hash_{nome}"
+    (gen_dir / "arquivos_serving.yaml").write_bytes(criar_manifesto(manifesto).encode("utf-8"))
+
+    deployer = Deployer(
+        generated_dir=gen_dir,
+        db_version="v1",
+        cliente_s3=fake_r2,
+        purger=_PurgerRegistrador(),
+        executor_git=lambda _cmd: None,
+        sincronizador_d1=lambda **_kw: None,
+    )
+    deployer.execute()
 
     for nome, content_type in arquivos_teste.items():
-        obj = mock_s3.get_object(Bucket="aresta", Key=f"v1/{nome}")
-        assert obj["ContentType"] == content_type
-
-    # Listas vazias não devem falhar
-    deployer._upload_files_parallel([])
-    deployer._delete_files_bulk([])
+        assert fake_r2.obter_tipo_conteudo("aresta", f"v1/{nome}") == content_type
 
 
 def test_deploy_envia_arquivos_em_tres_estagios_sequenciais_midias_compilados_manifestos(
-    deployer: Deployer, mock_s3
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """Garante que mídias cheguem ao R2 antes de compilado.binarypb, e compilado.binarypb antes dos manifestos."""
+    monkeypatch.setenv("R2_BUCKET", "aresta")
+    gen_dir = tmp_path / "generated"
+    gen_dir.mkdir()
+    fake_r2 = ClienteR2Fake()
+    purger = _PurgerRegistrador()
+
     local_arquivos = {
         "arquivos_serving.yaml": "hash_manifest",
         "catalogo.db": "hash_cat",
@@ -485,38 +614,24 @@ def test_deploy_envia_arquivos_em_tres_estagios_sequenciais_midias_compilados_ma
     }
 
     for rel_path in local_arquivos:
-        caminho = deployer.generated_dir / rel_path
+        caminho = gen_dir / rel_path
         caminho.parent.mkdir(parents=True, exist_ok=True)
         caminho.write_bytes(f"conteudo:{rel_path}".encode())
+    (gen_dir / "arquivos_serving.yaml").write_bytes(criar_manifesto(local_arquivos).encode("utf-8"))
 
-    (deployer.generated_dir / "arquivos_serving.yaml").write_bytes(
-        criar_manifesto(local_arquivos).encode("utf-8")
+    deployer = Deployer(
+        generated_dir=gen_dir,
+        db_version="v1",
+        cliente_s3=fake_r2,
+        purger=purger,
+        executor_git=lambda _cmd: None,
+        sincronizador_d1=lambda **_kw: None,
     )
+    deployer.execute()
+    assert purger.versoes_purgadas == ["v1"]
 
-    upload_original = mock_s3.upload_file
-    ordem_chaves_enviadas: list[str] = []
-
-    def _rastrear_upload(Filename: str, Bucket: str, Key: str, ExtraArgs=None) -> None:
-        ordem_chaves_enviadas.append(Key)
-        upload_original(Filename, Bucket, Key, ExtraArgs=ExtraArgs)
-
-    with (
-        patch("subprocess.run"),
-        patch("serving.update_serving.sincronizar_catalogo_d1"),
-        patch.object(mock_s3, "upload_file", side_effect=_rastrear_upload),
-        patch.object(deployer.purger, "purge_manifests") as mock_purge,
-    ):
-        deployer.execute()
-        mock_purge.assert_called_once_with("v1")
-
-    chaves_midia = {
-        "v1/zed_pico/imagens/topo.webp",
-        "v1/thumbnails/zed_pico.webp",
-    }
-    chaves_compilados = {
-        "v1/alfa_pico/compilado.binarypb",
-        "v1/zed_pico/compilado.binarypb",
-    }
+    chaves_midia = {"v1/zed_pico/imagens/topo.webp", "v1/thumbnails/zed_pico.webp"}
+    chaves_compilados = {"v1/alfa_pico/compilado.binarypb", "v1/zed_pico/compilado.binarypb"}
     chaves_manifestos = {
         "v1/arquivos_serving.yaml",
         "v1/catalogo.db",
@@ -524,39 +639,28 @@ def test_deploy_envia_arquivos_em_tres_estagios_sequenciais_midias_compilados_ma
         "v1/indice.yaml",
     }
 
-    indices_midia = [ordem_chaves_enviadas.index(k) for k in chaves_midia]
-    indices_compilados = [ordem_chaves_enviadas.index(k) for k in chaves_compilados]
-    indices_manifestos = [ordem_chaves_enviadas.index(k) for k in chaves_manifestos]
-
-    assert max(indices_midia) < min(indices_compilados), (
-        f"Todas as mídias devem terminar antes do 1º compilado.binarypb. Ordem: {ordem_chaves_enviadas}"
+    ordem = fake_r2.historico_uploads
+    assert max(ordem.index(k) for k in chaves_midia) < min(
+        ordem.index(k) for k in chaves_compilados
     )
-    assert max(indices_compilados) < min(indices_manifestos), (
-        f"Todos os compilado.binarypb devem terminar antes do 1º manifesto raiz. Ordem: {ordem_chaves_enviadas}"
+    assert max(ordem.index(k) for k in chaves_compilados) < min(
+        ordem.index(k) for k in chaves_manifestos
     )
 
     # Verifica também o caminho de Delta Deploy quando todos os arquivos sofrem atualização
-    ordem_chaves_enviadas.clear()
+    fake_r2.historico_uploads.clear()
     delta_arquivos = {k: f"{v}_v2" for k, v in local_arquivos.items()}
-    (deployer.generated_dir / "arquivos_serving.yaml").write_bytes(
-        criar_manifesto(delta_arquivos).encode("utf-8")
+    (gen_dir / "arquivos_serving.yaml").write_bytes(criar_manifesto(delta_arquivos).encode("utf-8"))
+    deployer.execute()
+    assert purger.versoes_purgadas == ["v1", "v1"]
+
+    ordem_delta = fake_r2.historico_uploads
+    assert max(ordem_delta.index(k) for k in chaves_midia) < min(
+        ordem_delta.index(k) for k in chaves_compilados
     )
-
-    with (
-        patch("subprocess.run"),
-        patch("serving.update_serving.sincronizar_catalogo_d1"),
-        patch.object(mock_s3, "upload_file", side_effect=_rastrear_upload),
-        patch.object(deployer.purger, "purge_manifests") as mock_purge_delta,
-    ):
-        deployer.execute()
-        mock_purge_delta.assert_called_once_with("v1")
-
-    indices_midia_delta = [ordem_chaves_enviadas.index(k) for k in chaves_midia]
-    indices_compilados_delta = [ordem_chaves_enviadas.index(k) for k in chaves_compilados]
-    indices_manifestos_delta = [ordem_chaves_enviadas.index(k) for k in chaves_manifestos]
-
-    assert max(indices_midia_delta) < min(indices_compilados_delta)
-    assert max(indices_compilados_delta) < min(indices_manifestos_delta)
+    assert max(ordem_delta.index(k) for k in chaves_compilados) < min(
+        ordem_delta.index(k) for k in chaves_manifestos
+    )
 
 
 def test_purgar_vitrine_tags_sucesso_em_lotes_skip_sem_token_e_erro_http(
@@ -564,74 +668,76 @@ def test_purgar_vitrine_tags_sucesso_em_lotes_skip_sem_token_e_erro_http(
 ) -> None:
     purger = CloudflarePurger()
 
-    # Sem token: pula silenciosamente sem chamar urlopen
+    # Sem token: pula sem efetuar nenhuma chamada HTTP
     monkeypatch.delenv("VITRINE_CACHE_PURGE_TOKEN", raising=False)
-    with patch("urllib.request.urlopen") as mock_sem_token:
+    with _servidor_http_local(status_resposta=200) as (url_base, reqs_sem_token):
+        monkeypatch.setenv("VITRINE_CACHE_PURGE_URL", f"{url_base}/croquis/purgar-cache")
         purger.purgar_vitrine_tags(["br_mg_cipo"])
-        mock_sem_token.assert_not_called()
+    assert reqs_sem_token == []
 
     # Com token e 35 slugs: envia em lotes de até 30 tags com Bearer e User-Agent explícito
     monkeypatch.setenv("VITRINE_CACHE_PURGE_TOKEN", "segredo-vitrine")
-    monkeypatch.setenv("VITRINE_CACHE_PURGE_URL", "https://arestaclimb.com/croquis/purgar-cache")
     slugs = [f"pico_{i:02d}" for i in range(35)]
 
-    with patch("urllib.request.urlopen") as mock_urlopen:
-        mock_resp = MagicMock()
-        mock_resp.status = 200
-        mock_urlopen.return_value.__enter__.return_value = mock_resp
-
+    with _servidor_http_local(status_resposta=200) as (url_base, requisicoes):
+        monkeypatch.setenv("VITRINE_CACHE_PURGE_URL", f"{url_base}/croquis/purgar-cache")
         purger.purgar_vitrine_tags(slugs)
 
-        assert mock_urlopen.call_count == 2
-        primeira_req = mock_urlopen.call_args_list[0][0][0]
-        segunda_req = mock_urlopen.call_args_list[1][0][0]
-        assert primeira_req.full_url == "https://arestaclimb.com/croquis/purgar-cache"
-        assert primeira_req.headers["Authorization"] == "Bearer segredo-vitrine"
-        assert primeira_req.headers["User-agent"] == "ArestaServingDeployer/1.0"
-
-        tags_lote_1 = json.loads(primeira_req.data.decode("utf-8"))["tags"]
-        tags_lote_2 = json.loads(segunda_req.data.decode("utf-8"))["tags"]
-        assert len(tags_lote_1) == 30
-        assert tags_lote_1[0] == "vitrine-indice"
-        assert len(tags_lote_2) == 6
-        assert [*tags_lote_1, *tags_lote_2] == [
-            "vitrine-indice",
-            *[f"croqui-pico_{i:02d}" for i in range(35)],
-        ]
+    assert len(requisicoes) == 2
+    assert requisicoes[0]["path"] == "/croquis/purgar-cache"
+    assert requisicoes[0]["headers"]["authorization"] == "Bearer segredo-vitrine"
+    assert requisicoes[0]["headers"]["user-agent"] == "ArestaServingDeployer/1.0"
+    tags_lote_1 = requisicoes[0]["body"]["tags"]
+    tags_lote_2 = requisicoes[1]["body"]["tags"]
+    assert len(tags_lote_1) == 30
+    assert tags_lote_1[0] == "vitrine-indice"
+    assert len(tags_lote_2) == 6
+    assert [*tags_lote_1, *tags_lote_2] == [
+        "vitrine-indice",
+        *[f"croqui-pico_{i:02d}" for i in range(35)],
+    ]
 
     # Erro HTTP propaga exceção
-    with patch("urllib.request.urlopen") as mock_erro:
-        mock_erro.side_effect = urllib.error.HTTPError("url", 401, "Unauthorized", {}, None)  # type: ignore[arg-type]
-        with pytest.raises(urllib.error.HTTPError):
+    with _servidor_http_local(status_resposta=401) as (url_base, _reqs_erro):
+        monkeypatch.setenv("VITRINE_CACHE_PURGE_URL", f"{url_base}/croquis/purgar-cache")
+        with pytest.raises(urllib.error.HTTPError) as exc:
             purger.purgar_vitrine_tags(["br_mg_cipo"])
+        assert exc.value.code == 401
 
 
 def test_execute_aciona_purgar_vitrine_tags_com_slugs_afetados_no_full_e_delta(
-    deployer: Deployer, mock_s3
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    monkeypatch.setenv("R2_BUCKET", "aresta")
+    gen_dir = tmp_path / "generated"
+    gen_dir.mkdir()
+    fake_r2 = ClienteR2Fake()
+    purger = _PurgerRegistrador()
+
     local_arquivos = {
         "indice.binarypb": "h1",
         "alfa_pico/compilado.binarypb": "h_alfa_1",
         "beta_pico/compilado.binarypb": "h_beta_1",
     }
     for rel_path in local_arquivos:
-        caminho = deployer.generated_dir / rel_path
+        caminho = gen_dir / rel_path
         caminho.parent.mkdir(parents=True, exist_ok=True)
         caminho.write_bytes(b"bin")
-    (deployer.generated_dir / "arquivos_serving.yaml").write_bytes(
-        criar_manifesto(local_arquivos).encode("utf-8")
-    )
+    (gen_dir / "arquivos_serving.yaml").write_bytes(criar_manifesto(local_arquivos).encode("utf-8"))
 
-    with (
-        patch("subprocess.run"),
-        patch.object(deployer.purger, "purge_manifests"),
-        patch.object(deployer.purger, "purgar_vitrine_tags") as mock_purgar_vitrine,
-    ):
-        deployer.execute()
-        mock_purgar_vitrine.assert_called_once_with(["alfa_pico", "beta_pico"])
+    deployer = Deployer(
+        generated_dir=gen_dir,
+        db_version="v1",
+        cliente_s3=fake_r2,
+        purger=purger,
+        executor_git=lambda _cmd: None,
+        sincronizador_d1=lambda **_kw: None,
+    )
+    deployer.execute()
+    assert purger.tags_vitrine_purgadas == [["alfa_pico", "beta_pico"]]
 
     # Delta deploy: altera alfa_pico e remove beta_pico, mantém gama_pico intacto
-    mock_s3.put_object(
+    fake_r2.put_object(
         Bucket="aresta",
         Key="v1/arquivos_serving.yaml",
         Body=criar_manifesto(
@@ -646,14 +752,10 @@ def test_execute_aciona_purgar_vitrine_tags_com_slugs_afetados_no_full_e_delta(
         "alfa_pico/compilado.binarypb": "h_alfa_2",
         "gama_pico/compilado.binarypb": "h_gama_fixo",
     }
-    (deployer.generated_dir / "arquivos_serving.yaml").write_bytes(
-        criar_manifesto(delta_local).encode("utf-8")
-    )
+    (gen_dir / "arquivos_serving.yaml").write_bytes(criar_manifesto(delta_local).encode("utf-8"))
 
-    with (
-        patch("subprocess.run"),
-        patch.object(deployer.purger, "purge_manifests"),
-        patch.object(deployer.purger, "purgar_vitrine_tags") as mock_purgar_delta,
-    ):
-        deployer.execute()
-        mock_purgar_delta.assert_called_once_with(["alfa_pico", "beta_pico"])
+    deployer.execute()
+    assert purger.tags_vitrine_purgadas == [
+        ["alfa_pico", "beta_pico"],
+        ["alfa_pico", "beta_pico"],
+    ]

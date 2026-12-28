@@ -11,14 +11,60 @@ import json
 import os
 import re
 import shutil
-import subprocess
 import sys
+from collections.abc import Callable
 from pathlib import Path
+from typing import Protocol, runtime_checkable
+
+from editor.release_tools.executor_comando import (
+    EXECUTOR_COMANDO_PADRAO,
+    ExecutorComandoProtocolo,
+)
 
 FEED_SPARKLE_PADRAO: str = "https://serving.arestaclimb.com/editor-macos/appcast.xml"
 IDENTIFICADOR_BUNDLE_PADRAO: str = "com.arestaclimb.Editor"
 NOME_EXECUTAVEL_PADRAO: str = "EditorAresta"
 CHAVE_PUBLICA_SPARKLE_PADRAO: str = "BZ+UB+PvZmLAVAKiAoUtFUrrJSBECPFIc2dzvvlVruY="
+
+
+@runtime_checkable
+class OperacoesFsBundleProtocolo(Protocol):
+    """Contrato da fronteira de operações de sistema de arquivos na montagem e sanitização do bundle."""
+
+    def criar_symlink(self, origem: Path, alvo: str, *, eh_diretorio: bool = False) -> None:
+        """Cria um link simbólico de `origem` apontando para `alvo`."""
+        ...
+
+    def mover(self, origem: Path, destino: Path) -> None:
+        """Move arquivo ou diretório de `origem` para `destino`."""
+        ...
+
+    def obter_modo(self, caminho: Path) -> int:
+        """Retorna os bits de permissão POSIX (`st_mode`) do caminho informado."""
+        ...
+
+    def definir_modo(self, caminho: Path, modo: int) -> None:
+        """Altera os bits de permissão POSIX do caminho informado."""
+        ...
+
+
+class OperacoesFsBundlePadrao:
+    """Implementação real de produção para operações de sistema de arquivos do bundle macOS."""
+
+    def criar_symlink(self, origem: Path, alvo: str, *, eh_diretorio: bool = False) -> None:
+        origem.symlink_to(alvo, target_is_directory=eh_diretorio)
+
+    def mover(self, origem: Path, destino: Path) -> None:
+        shutil.move(str(origem), str(destino))
+
+    def obter_modo(self, caminho: Path) -> int:
+        return caminho.stat().st_mode
+
+    def definir_modo(self, caminho: Path, modo: int) -> None:
+        caminho.chmod(modo)
+
+
+OPERACOES_FS_BUNDLE_PADRAO = OperacoesFsBundlePadrao()
 
 ENTITLEMENTS_PADRAO_MACOS: str = """<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -102,6 +148,10 @@ def criar_estrutura_bundle_macos(
     identificador_bundle: str = IDENTIFICADOR_BUNDLE_PADRAO,
     chave_publica_sparkle: str | None = CHAVE_PUBLICA_SPARKLE_PADRAO,
     caminho_sparkle_framework: Path | None = None,
+    *,
+    executor: ExecutorComandoProtocolo = EXECUTOR_COMANDO_PADRAO,
+    operacoes_fs: OperacoesFsBundleProtocolo = OPERACOES_FS_BUNDLE_PADRAO,
+    plataforma: str | None = None,
 ) -> Path:
     """
     Monta a árvore de diretórios do bundle EditorAresta.app a partir da saída onedir.
@@ -141,7 +191,7 @@ def criar_estrutura_bundle_macos(
                         if os.name == "nt"
                         else "../Resources/_internal"
                     )
-                    symlink_macos.symlink_to(alvo_symlink, target_is_directory=True)
+                    operacoes_fs.criar_symlink(symlink_macos, alvo_symlink, eh_diretorio=True)
                 except OSError:
                     pass
             else:
@@ -155,7 +205,7 @@ def criar_estrutura_bundle_macos(
         migracoes_em_internal = diretorio_resources / "_internal" / "migracoes"
         migracoes_em_resources = diretorio_resources / "migracoes"
         if migracoes_em_internal.exists():
-            shutil.move(str(migracoes_em_internal), str(migracoes_em_resources))
+            operacoes_fs.mover(migracoes_em_internal, migracoes_em_resources)
 
     migracoes_em_resources = diretorio_resources / "migracoes"
     if migracoes_em_resources.is_dir():
@@ -181,7 +231,12 @@ def criar_estrutura_bundle_macos(
     (diretorio_contents / "Info.plist").write_text(conteudo_plist, encoding="utf-8")
 
     # Sanitiza o bundle expurgando metadados pip (.dist-info, .egg-info) e caches
-    sanitizar_bundle_para_codesign(diretorio_destino_app)
+    sanitizar_bundle_para_codesign(
+        diretorio_destino_app,
+        executor=executor,
+        operacoes_fs=operacoes_fs,
+        plataforma=plataforma,
+    )
 
     return diretorio_destino_app
 
@@ -196,15 +251,23 @@ ASSINATURAS_MAGIC_MACH_O: tuple[bytes, ...] = (
 )
 
 
-def eh_binario_mach_o(caminho: Path) -> bool:
+def _ler_cabecalho_mach_o(caminho: Path) -> bytes:
+    with open(caminho, "rb") as f:
+        return f.read(4)
+
+
+def eh_binario_mach_o(
+    caminho: Path,
+    *,
+    leitor_cabecalho: Callable[[Path], bytes] = _ler_cabecalho_mach_o,
+) -> bool:
     """
     Verifica se um arquivo é um executável ou biblioteca Mach-O através de seus magic bytes iniciais.
     """
     try:
         if not caminho.is_file() or caminho.is_symlink():
             return False
-        with open(caminho, "rb") as f:
-            cabecalho = f.read(4)
+        cabecalho = leitor_cabecalho(caminho)
         return len(cabecalho) == 4 and cabecalho in ASSINATURAS_MAGIC_MACH_O
     except OSError:
         return False
@@ -238,6 +301,10 @@ def precompilar_scripts_para_bytecode(diretorio: Path) -> list[Path]:
 def sanitizar_bundle_para_codesign(
     caminho_app: Path,
     dry_run: bool = False,
+    *,
+    executor: ExecutorComandoProtocolo = EXECUTOR_COMANDO_PADRAO,
+    operacoes_fs: OperacoesFsBundleProtocolo = OPERACOES_FS_BUNDLE_PADRAO,
+    plataforma: str | None = None,
 ) -> list[Path]:
     """
     Remove arquivos e pastas que causam falhas no utilitário codesign da Apple.
@@ -272,14 +339,14 @@ def sanitizar_bundle_para_codesign(
                 if internal_resources.exists():
                     shutil.rmtree(internal_resources, ignore_errors=True)
                 diretorio_resources.mkdir(parents=True, exist_ok=True)
-                shutil.move(str(internal_macos), str(internal_resources))
+                operacoes_fs.mover(internal_macos, internal_resources)
                 try:
                     alvo_symlink = (
                         str(internal_resources.resolve())
                         if os.name == "nt"
                         else "../Resources/_internal"
                     )
-                    internal_macos.symlink_to(alvo_symlink, target_is_directory=True)
+                    operacoes_fs.criar_symlink(internal_macos, alvo_symlink, eh_diretorio=True)
                 except OSError:
                     pass
     except OSError:
@@ -290,7 +357,7 @@ def sanitizar_bundle_para_codesign(
         migracoes_em_internal = internal_resources / "migracoes"
         if migracoes_em_internal.is_dir():
             if not migracoes_resources.is_dir():
-                shutil.move(str(migracoes_em_internal), str(migracoes_resources))
+                operacoes_fs.mover(migracoes_em_internal, migracoes_resources)
             else:
                 shutil.rmtree(migracoes_em_internal, ignore_errors=True)
         if migracoes_resources.is_dir():
@@ -345,9 +412,9 @@ def sanitizar_bundle_para_codesign(
                 # Se for arquivo comum, remove o bit executável POSIX para evitar que o macOS trate como code object
                 if p_arq.parent.name != "MacOS" or p_arq.name != NOME_EXECUTAVEL_PADRAO:
                     try:
-                        modo_atual = p_arq.stat().st_mode
+                        modo_atual = operacoes_fs.obter_modo(p_arq)
                         if modo_atual & 0o111:
-                            p_arq.chmod(modo_atual & ~0o111)
+                            operacoes_fs.definir_modo(p_arq, modo_atual & ~0o111)
                     except OSError:
                         pass
 
@@ -381,9 +448,14 @@ def sanitizar_bundle_para_codesign(
                     item_link.unlink(missing_ok=True)
 
     # 2. Limpa atributos estendidos no macOS (quarantine, FinderInfo, etc.)
-    if not dry_run and sys.platform == "darwin":
+    plataforma_efetiva = plataforma or sys.platform
+    if not dry_run and plataforma_efetiva == "darwin":
         try:
-            subprocess.run(["xattr", "-cr", str(caminho_app)], check=False, capture_output=True)
+            executor.executar_comando(
+                ["xattr", "-cr", str(caminho_app)],
+                capturar_saida=True,
+                verificar=False,
+            )
         except FileNotFoundError:
             pass
 
@@ -447,6 +519,8 @@ def assinar_subcomponentes_de_framework(
     caminho_framework: Path,
     cmd_base: list[str],
     dry_run: bool = False,
+    *,
+    executor: ExecutorComandoProtocolo = EXECUTOR_COMANDO_PADRAO,
 ) -> list[str]:
     """
     Assina subcomponentes internos de um .framework (XPCServices .xpc, aplicativos
@@ -471,12 +545,12 @@ def assinar_subcomponentes_de_framework(
                     comandos_executados.append(" ".join(cmd))
                     itens_ja_assinados.add(item)
                     if not dry_run:
-                        subprocess.run(cmd, check=True)
+                        executor.executar_comando(cmd, verificar=True)
         cmd_bundle_xpc = [*cmd_base, str(xpc)]
         comandos_executados.append(" ".join(cmd_bundle_xpc))
         itens_ja_assinados.add(xpc)
         if not dry_run:
-            subprocess.run(cmd_bundle_xpc, check=True)
+            executor.executar_comando(cmd_bundle_xpc, verificar=True)
 
     # 2. Localiza e assina sub-bundles .app auxiliares (ex: Updater.app)
     pastas_app = sorted(
@@ -493,12 +567,12 @@ def assinar_subcomponentes_de_framework(
                     comandos_executados.append(" ".join(cmd))
                     itens_ja_assinados.add(item)
                     if not dry_run:
-                        subprocess.run(cmd, check=True)
+                        executor.executar_comando(cmd, verificar=True)
         cmd_bundle_app = [*cmd_base, str(app_aux)]
         comandos_executados.append(" ".join(cmd_bundle_app))
         itens_ja_assinados.add(app_aux)
         if not dry_run:
-            subprocess.run(cmd_bundle_app, check=True)
+            executor.executar_comando(cmd_bundle_app, verificar=True)
 
     # 3. Localiza outros binários Mach-O auxiliares soltos (ex: Autoupdate)
     for raiz, _, arquivos in os.walk(caminho_framework):
@@ -521,7 +595,7 @@ def assinar_subcomponentes_de_framework(
                 comandos_executados.append(" ".join(cmd))
                 itens_ja_assinados.add(p_arq)
                 if not dry_run:
-                    subprocess.run(cmd, check=True)
+                    executor.executar_comando(cmd, verificar=True)
 
     return comandos_executados
 
@@ -531,13 +605,23 @@ def assinar_bundle_macos(
     identidade_assinatura: str,
     caminho_entitlements: Path | None = None,
     dry_run: bool = False,
+    *,
+    executor: ExecutorComandoProtocolo = EXECUTOR_COMANDO_PADRAO,
+    operacoes_fs: OperacoesFsBundleProtocolo = OPERACOES_FS_BUNDLE_PADRAO,
+    plataforma: str | None = None,
 ) -> list[str]:
     """
     Assina todos os binários, frameworks e o bundle principal com o Developer ID.
     Retorna a lista de comandos executados.
     """
     # Garante que o bundle esteja limpo de subcomponentes inválidos antes do codesign
-    sanitizar_bundle_para_codesign(caminho_app, dry_run=dry_run)
+    sanitizar_bundle_para_codesign(
+        caminho_app,
+        dry_run=dry_run,
+        executor=executor,
+        operacoes_fs=operacoes_fs,
+        plataforma=plataforma,
+    )
 
     # Imprime no log todos os arquivos na árvore de Contents/MacOS para depuração detalhada
     inspecionar_itens_inesperados_macos(caminho_app)
@@ -579,7 +663,7 @@ def assinar_bundle_macos(
         cmd = [*cmd_base, str(binario)]
         comandos_executados.append(" ".join(cmd))
         if not dry_run:
-            subprocess.run(cmd, check=True)
+            executor.executar_comando(cmd, verificar=True)
 
     # 2. Localiza e assina todos os frameworks (.framework) recursivamente em ordem inside-out
     # Localiza qualquer diretório terminado em .framework (ex: Contents/Frameworks/Sparkle.framework,
@@ -602,12 +686,13 @@ def assinar_bundle_macos(
                 caminho_framework=framework,
                 cmd_base=cmd_base,
                 dry_run=dry_run,
+                executor=executor,
             )
         )
         cmd_fw = [*cmd_base, str(framework)]
         comandos_executados.append(" ".join(cmd_fw))
         if not dry_run:
-            subprocess.run(cmd_fw, check=True)
+            executor.executar_comando(cmd_fw, verificar=True)
 
     # 3. Assina executáveis binários principais em Contents/MacOS antes do bundle
     caminho_entitlements_efetivo = caminho_entitlements
@@ -642,7 +727,7 @@ def assinar_bundle_macos(
                 cmd_bin.append(str(item))
                 comandos_executados.append(" ".join(cmd_bin))
                 if not dry_run:
-                    subprocess.run(cmd_bin, check=True)
+                    executor.executar_comando(cmd_bin, verificar=True)
 
     # 4. Assina o bundle .app raiz
     cmd_app = cmd_base.copy()
@@ -652,7 +737,7 @@ def assinar_bundle_macos(
 
     comandos_executados.append(" ".join(cmd_app))
     if not dry_run:
-        subprocess.run(cmd_app, check=True)
+        executor.executar_comando(cmd_app, verificar=True)
 
     return comandos_executados
 
@@ -662,6 +747,8 @@ def gerar_dmg_macos(
     caminho_saida_dmg: Path,
     nome_volume: str = "Editor Aresta",
     dry_run: bool = False,
+    *,
+    executor: ExecutorComandoProtocolo = EXECUTOR_COMANDO_PADRAO,
 ) -> list[str]:
     """
     Gera a imagem de disco DMG utilizando hdiutil.
@@ -685,7 +772,7 @@ def gerar_dmg_macos(
 
     comandos: list[str] = [" ".join(cmd)]
     if not dry_run:
-        subprocess.run(cmd, check=True)
+        executor.executar_comando(cmd, verificar=True)
 
     return comandos
 
@@ -694,6 +781,8 @@ def assinar_dmg_macos(
     caminho_dmg: Path,
     identidade_assinatura: str,
     dry_run: bool = False,
+    *,
+    executor: ExecutorComandoProtocolo = EXECUTOR_COMANDO_PADRAO,
 ) -> list[str]:
     """
     Assina a imagem de disco DMG com o Developer ID Application e timestamp seguro.
@@ -709,7 +798,7 @@ def assinar_dmg_macos(
     ]
     comandos = [" ".join(cmd)]
     if not dry_run:
-        subprocess.run(cmd, check=True)
+        executor.executar_comando(cmd, verificar=True)
     return comandos
 
 
@@ -720,6 +809,8 @@ def notarizar_dmg_macos(
     team_id: str | None = None,
     profile: str | None = None,
     dry_run: bool = False,
+    *,
+    executor: ExecutorComandoProtocolo = EXECUTOR_COMANDO_PADRAO,
 ) -> list[str]:
     """
     Submete a imagem DMG para notarização Apple e grampeia o ticket (staple).
@@ -755,7 +846,7 @@ def notarizar_dmg_macos(
 
     comandos.append(" ".join(cmd_notary))
     if not dry_run:
-        res = subprocess.run(cmd_notary, capture_output=True, text=True, check=False)
+        res = executor.executar_comando(cmd_notary, capturar_saida=True, verificar=False)
         stdout = res.stdout.strip()
         stderr = res.stderr.strip()
 
@@ -785,7 +876,7 @@ def notarizar_dmg_macos(
                 print(
                     f"[LOG NOTARIZAÇÃO APPLE] Obtendo relatório detalhado da Apple: {' '.join(cmd_log)}"
                 )
-                res_log = subprocess.run(cmd_log, capture_output=True, text=True, check=False)
+                res_log = executor.executar_comando(cmd_log, capturar_saida=True, verificar=False)
                 print("[RELATÓRIO DE AUDITORIA APPLE]:")
                 print(res_log.stdout)
                 if res_log.stderr:
@@ -800,7 +891,7 @@ def notarizar_dmg_macos(
     cmd_staple = ["xcrun", "stapler", "staple", str(caminho_dmg)]
     comandos.append(" ".join(cmd_staple))
     if not dry_run:
-        subprocess.run(cmd_staple, check=True)
+        executor.executar_comando(cmd_staple, verificar=True)
 
     return comandos
 
@@ -819,6 +910,10 @@ def empacotar_distribuicao_macos(
     chave_publica_sparkle: str | None = CHAVE_PUBLICA_SPARKLE_PADRAO,
     caminho_sparkle_framework: Path | None = None,
     dry_run: bool = False,
+    *,
+    executor: ExecutorComandoProtocolo = EXECUTOR_COMANDO_PADRAO,
+    operacoes_fs: OperacoesFsBundleProtocolo = OPERACOES_FS_BUNDLE_PADRAO,
+    plataforma: str | None = None,
 ) -> Path:
     """
     Fluxo orquestrado para gerar o bundle .app, assinar, gerar o DMG e opcionalmente notarizar.
@@ -835,6 +930,9 @@ def empacotar_distribuicao_macos(
         versao=versao,
         chave_publica_sparkle=chave_publica_sparkle,
         caminho_sparkle_framework=caminho_sparkle_framework,
+        executor=executor,
+        operacoes_fs=operacoes_fs,
+        plataforma=plataforma,
     )
 
     # 2. Assinatura com Developer ID (se informada)
@@ -843,6 +941,9 @@ def empacotar_distribuicao_macos(
             caminho_app=caminho_app,
             identidade_assinatura=identidade_assinatura,
             dry_run=dry_run,
+            executor=executor,
+            operacoes_fs=operacoes_fs,
+            plataforma=plataforma,
         )
 
     # 3. Geração do DMG
@@ -856,6 +957,7 @@ def empacotar_distribuicao_macos(
         caminho_app=caminho_app,
         caminho_saida_dmg=caminho_dmg,
         dry_run=dry_run,
+        executor=executor,
     )
 
     # 4. Assinatura do arquivo DMG com Developer ID
@@ -864,6 +966,7 @@ def empacotar_distribuicao_macos(
             caminho_dmg=caminho_dmg,
             identidade_assinatura=identidade_assinatura,
             dry_run=dry_run,
+            executor=executor,
         )
 
     # 5. Notarização Apple (se solicitada)
@@ -875,6 +978,7 @@ def empacotar_distribuicao_macos(
             team_id=team_id,
             profile=profile,
             dry_run=dry_run,
+            executor=executor,
         )
 
     return caminho_dmg

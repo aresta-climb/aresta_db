@@ -2,13 +2,14 @@
 # Copyright (C) 2026 Aresta Climb Contributors
 
 import pytest
-from PySide6.QtCore import QPoint, QPointF, Qt
+from PySide6.QtCore import QPoint, QPointF, Qt, QTimer
 from PySide6.QtGui import QUndoStack, QWheelEvent
 from PySide6.QtWidgets import QApplication, QDialog, QDoubleSpinBox, QLineEdit
 
 from aresta_api.proto.generated.croqui_pb2 import Coordenada
 from editor.controllers.croqui_controller import CroquiController
 from editor.models.croqui_model import CroquiModel
+from editor.views.dialogos_sistema_fake import usar_dialogos_sistema_fake
 from editor.views.widget_campo_coordenada_e7 import DialogoConfirmarCoordenadas
 from editor.views.widget_mensagem_coordenada import (
     DialogoProgressoMalhaEstrada,
@@ -208,7 +209,7 @@ class TestWidgetMensagemCoordenada:
         assert widget.rotulo_cardinal_lon.text() == "Inválido"
         assert widget.obter_longitude_e7() is None
 
-    def test_colar_par_coordenadas(self, qtbot, monkeypatch):
+    def test_colar_par_coordenadas(self, qtbot):
         coord = Coordenada()
         model = CroquiModel(coord)
         undo_stack = QUndoStack()
@@ -217,10 +218,12 @@ class TestWidgetMensagemCoordenada:
         widget = WidgetMensagemCoordenada(coord, controller=controller, model=model)
         qtbot.addWidget(widget)
 
-        monkeypatch.setattr(
-            DialogoConfirmarCoordenadas, "exec", lambda self: QDialog.DialogCode.Accepted
-        )
+        def _aceitar() -> None:
+            modal = QApplication.activeModalWidget()
+            if isinstance(modal, DialogoConfirmarCoordenadas):
+                modal.accept()
 
+        QTimer.singleShot(15, _aceitar)
         sucesso = widget.processar_texto_colado("-19.898028, -43.521234")
         assert sucesso is True
         assert coord.latitude == -198980280
@@ -228,32 +231,37 @@ class TestWidgetMensagemCoordenada:
         assert widget.obter_latitude_graus() == pytest.approx(-19.898028)
         assert widget.obter_longitude_graus() == pytest.approx(-43.521234)
 
-    def test_colar_par_coordenadas_sem_controller(self, qtbot, monkeypatch):
+    def test_colar_par_coordenadas_sem_controller(self, qtbot):
         coord = Coordenada()
         widget = WidgetMensagemCoordenada(coord)
         qtbot.addWidget(widget)
 
-        monkeypatch.setattr(
-            DialogoConfirmarCoordenadas, "exec", lambda self: QDialog.DialogCode.Accepted
-        )
+        def _aceitar() -> None:
+            modal = QApplication.activeModalWidget()
+            if isinstance(modal, DialogoConfirmarCoordenadas):
+                modal.accept()
 
+        QTimer.singleShot(15, _aceitar)
         sucesso = widget.processar_texto_colado("-19.898028, -43.521234")
         assert sucesso is True
         assert coord.latitude == -198980280
         assert coord.longitude == -435212340
 
-    def test_colar_dialogo_rejeitado_e_texto_invalido(self, qtbot, monkeypatch):
+    def test_colar_dialogo_rejeitado_e_texto_invalido(self, qtbot):
         coord = Coordenada()
         widget = WidgetMensagemCoordenada(coord)
         qtbot.addWidget(widget)
 
-        monkeypatch.setattr(
-            DialogoConfirmarCoordenadas, "exec", lambda self: QDialog.DialogCode.Rejected
-        )
+        def _rejeitar() -> None:
+            modal = QApplication.activeModalWidget()
+            if isinstance(modal, DialogoConfirmarCoordenadas):
+                modal.reject()
+
+        QTimer.singleShot(15, _rejeitar)
         assert widget.processar_texto_colado("-19.898028, -43.521234") is False
         assert widget.processar_texto_colado("texto_invalido_total") is False
 
-    def test_clique_botao_colar_clipboard(self, qtbot, monkeypatch):
+    def test_clique_botao_colar_clipboard(self, qtbot):
         coord = Coordenada()
         model = CroquiModel(coord)
         undo_stack = QUndoStack()
@@ -262,12 +270,14 @@ class TestWidgetMensagemCoordenada:
         widget = WidgetMensagemCoordenada(coord, controller=controller, model=model)
         qtbot.addWidget(widget)
 
-        monkeypatch.setattr(
-            DialogoConfirmarCoordenadas, "exec", lambda self: QDialog.DialogCode.Accepted
-        )
+        def _aceitar() -> None:
+            modal = QApplication.activeModalWidget()
+            if isinstance(modal, DialogoConfirmarCoordenadas):
+                modal.accept()
 
         app = QApplication.instance()
         app.clipboard().setText("-19.898028, -43.521234")
+        QTimer.singleShot(15, _aceitar)
         widget.btn_colar.click()
 
         assert coord.latitude == -198980280
@@ -309,34 +319,26 @@ class TestWidgetMensagemCoordenada:
         assert sucesso_so_lon is True
         assert coord.longitude == 1500000000
 
-    def test_abrir_google_maps(self, qtbot, monkeypatch):
+    def test_abrir_google_maps(self, qtbot):
         coord = Coordenada()
         coord.latitude = -198980280
         coord.longitude = -435212340
         widget = WidgetMensagemCoordenada(coord)
         qtbot.addWidget(widget)
 
-        urls = []
-        from PySide6.QtGui import QDesktopServices
+        with usar_dialogos_sistema_fake() as dialogos:
+            widget.abrir_no_google_maps()
+            assert len(dialogos.urls_abertas) == 1
+            assert "-19.8980280,-43.5212340" in dialogos.urls_abertas[0]
 
-        monkeypatch.setattr(QDesktopServices, "openUrl", lambda url: urls.append(url.toString()))
-
-        widget.abrir_no_google_maps()
-        assert len(urls) == 1
-        assert "-19.8980280,-43.5212340" in urls[0]
-
-    def test_abrir_google_maps_vazio_nao_abre(self, qtbot, monkeypatch):
+    def test_abrir_google_maps_vazio_nao_abre(self, qtbot):
         coord = Coordenada()
         widget = WidgetMensagemCoordenada(coord)
         qtbot.addWidget(widget)
 
-        urls = []
-        from PySide6.QtGui import QDesktopServices
-
-        monkeypatch.setattr(QDesktopServices, "openUrl", lambda url: urls.append(url.toString()))
-
-        widget.abrir_no_google_maps()
-        assert len(urls) == 0
+        with usar_dialogos_sistema_fake() as dialogos:
+            widget.abrir_no_google_maps()
+            assert dialogos.urls_abertas == []
 
     def test_scroll_no_line_edit_nao_muda_valor(self, qtbot):
         coord = Coordenada()

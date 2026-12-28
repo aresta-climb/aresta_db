@@ -4,6 +4,7 @@
 #!/usr/bin/env python3
 import argparse
 import sys
+from collections.abc import Callable
 from pathlib import Path
 
 import graphviz
@@ -109,15 +110,25 @@ window.addEventListener('load', function() {
         svg_path.write_text(content, encoding="utf-8")
 
 
-def render_graphviz(dot_content: str, name: str, reports_dir: Path) -> None:
+def _renderizar_svg_graphviz(dot_content: str, name: str, reports_dir: Path) -> Path:
+    src = graphviz.Source(dot_content)
+    # O render salva como {directory}/{filename}.svg e exclui os arquivos temporários criados pela lib (cleanup=True)
+    return Path(src.render(filename=name, directory=str(reports_dir), format="svg", cleanup=True))
+
+
+def render_graphviz(
+    dot_content: str,
+    name: str,
+    reports_dir: Path,
+    *,
+    renderizador_svg: Callable[[str, str, Path], Path] = _renderizar_svg_graphviz,
+) -> None:
     dot_path = reports_dir / f"{name}.dot"
     with open(dot_path, "w", encoding="utf-8") as f:
         f.write(dot_content)
 
     try:
-        src = graphviz.Source(dot_content)
-        # O render salva como {directory}/{filename}.svg e exclui os arquivos temporários criados pela lib (cleanup=True)
-        svg_path = src.render(filename=name, directory=str(reports_dir), format="svg", cleanup=True)
+        svg_path = renderizador_svg(dot_content, name, reports_dir)
 
         # Injeta tooltips interativos instantâneos pós-renderização
         inject_instant_tooltips(Path(svg_path))

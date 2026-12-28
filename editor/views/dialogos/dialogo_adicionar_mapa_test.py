@@ -8,15 +8,12 @@ import pytest
 from PIL import Image
 from PySide6.QtCore import QMimeData, QPoint, QPointF, Qt, QUrl
 from PySide6.QtGui import QDragEnterEvent, QDropEvent, QMouseEvent
-from PySide6.QtWidgets import (
-    QDialog,
-    QFileDialog,
-    QMessageBox,
-)
+from PySide6.QtWidgets import QDialog
 
 from aresta_api.proto.generated.croqui_pb2 import Croqui
 from editor.models.croqui_model import CroquiModel
 from editor.views.dialogos.dialogo_adicionar_mapa import AreaDropImagem, DialogoAdicionarMapa
+from editor.views.dialogos_sistema_fake import usar_dialogos_sistema_fake
 
 
 @pytest.fixture
@@ -229,16 +226,13 @@ class TestDialogoAdicionarMapa:
         assert len(caminhos_recebidos) == 1
         assert Path(caminhos_recebidos[0]) == Path(imagem_png_teste)
 
-    def test_area_drop_mouse_press_e_abrir_seletor(self, qtbot, monkeypatch, imagem_png_teste):
+    def test_area_drop_mouse_press_e_abrir_seletor(self, qtbot, imagem_png_teste):
         area = AreaDropImagem()
         qtbot.addWidget(area)
 
         caminhos = []
         area.imagem_selecionada.connect(lambda p: caminhos.append(p))
 
-        monkeypatch.setattr(
-            QFileDialog, "getOpenFileName", lambda *a, **k: (str(imagem_png_teste), "PNG")
-        )
         mouse_event = QMouseEvent(
             QMouseEvent.Type.MouseButtonPress,
             QPointF(10, 10),
@@ -247,50 +241,51 @@ class TestDialogoAdicionarMapa:
             Qt.MouseButton.LeftButton,
             Qt.KeyboardModifier.NoModifier,
         )
-        area.mousePressEvent(mouse_event)
+        with usar_dialogos_sistema_fake() as dialogos:
+            dialogos.enfileirar_arquivo_abrir(str(imagem_png_teste), "PNG")
+            area.mousePressEvent(mouse_event)
         assert len(caminhos) == 1
         assert Path(caminhos[0]) == Path(imagem_png_teste)
 
-    def test_botao_selecionar_do_dialogo(self, qtbot, monkeypatch, imagem_png_teste):
+    def test_botao_selecionar_do_dialogo(self, qtbot, imagem_png_teste):
         dialogo = DialogoAdicionarMapa("teste.webp")
         qtbot.addWidget(dialogo)
 
-        monkeypatch.setattr(
-            QFileDialog, "getOpenFileName", lambda *a, **k: (str(imagem_png_teste), "PNG")
-        )
-        dialogo._abrir_seletor_arquivos()
+        with usar_dialogos_sistema_fake() as dialogos:
+            dialogos.enfileirar_arquivo_abrir(str(imagem_png_teste), "PNG")
+            dialogo.btn_selecionar.click()
 
         assert dialogo.bytes_processados_webp is not None
 
-    def test_erros_leitura_arquivo_e_bytes_invalidos(self, qtbot, monkeypatch, tmp_path):
-        dialogo = DialogoAdicionarMapa("teste.webp", db_dir=tmp_path)
+    def test_erros_leitura_arquivo_e_bytes_invalidos(self, qtbot, tmp_path):
+        def _falhar_permissao(_caminho: Path) -> bytes:
+            raise PermissionError("sem permissao")
+
+        dialogo = DialogoAdicionarMapa(
+            "teste.webp", db_dir=tmp_path, leitor_bytes=_falhar_permissao
+        )
         qtbot.addWidget(dialogo)
 
-        avisos = []
-        monkeypatch.setattr(QMessageBox, "warning", lambda parent, title, text: avisos.append(text))
+        with usar_dialogos_sistema_fake() as dialogos:
+            # Arquivo não existente
+            dialogo.carregar_imagem_arquivo("inexistente.png")
+            assert len(dialogos.avisos) == 1
 
-        # Arquivo não existente
-        dialogo.carregar_imagem_arquivo("inexistente.png")
-        assert len(avisos) == 1
+            # Erro ao ler arquivo
+            arquivo_travado = tmp_path / "travado.png"
+            arquivo_travado.write_bytes(b"dummy")
+            dialogo.carregar_imagem_arquivo(str(arquivo_travado))
+            assert len(dialogos.avisos) == 2
 
-        # Erro ao ler arquivo
-        arquivo_travado = tmp_path / "travado.png"
-        arquivo_travado.write_bytes(b"dummy")
-        monkeypatch.setattr(
-            Path, "read_bytes", lambda self: (_ for _ in ()).throw(PermissionError("sem permissao"))
-        )
-        dialogo.carregar_imagem_arquivo(str(arquivo_travado))
-        assert len(avisos) == 2
+            # Bytes inválidos
+            dialogo.carregar_imagem_bytes(b"bytes_corrompidos_invalidos")
+            assert len(dialogos.avisos) == 3
+            assert "inválido" in dialogos.avisos[2].mensagem
 
-        # Bytes inválidos
-        dialogo.carregar_imagem_bytes(b"bytes_corrompidos_invalidos")
-        assert len(avisos) == 3
-        assert "inválido" in avisos[2]
-
-        # Tentar accept sem imagem
-        dialogo.accept()
-        assert len(avisos) == 4
-        assert "selecione uma imagem" in avisos[3]
+            # Tentar accept sem imagem
+            dialogo.accept()
+            assert len(dialogos.avisos) == 4
+            assert "selecione uma imagem" in dialogos.avisos[3].mensagem
 
     def test_validacao_conflito_disco_sem_model_e_accept_bloqueado(
         self, qtbot, tmp_path, imagem_png_teste
@@ -378,7 +373,7 @@ class TestDialogoAdicionarMapa:
         area.dragEnterEvent(drag_alta)
         assert drag_alta.isAccepted() is True
 
-    def test_filtro_seletor_inclui_heic_e_constantes(self, qtbot, monkeypatch, tmp_path):
+    def test_filtro_seletor_inclui_heic_e_constantes(self, qtbot, tmp_path):
         from editor.views.dialogos.dialogo_adicionar_mapa import (
             EXTENSOES_IMAGEM_SUPORTADAS,
             FILTRO_ARQUIVOS_IMAGEM,
@@ -389,71 +384,58 @@ class TestDialogoAdicionarMapa:
         assert "*.heic" in FILTRO_ARQUIVOS_IMAGEM
         assert "*.heif" in FILTRO_ARQUIVOS_IMAGEM
 
-        # Valida que o filtro é passado para o QFileDialog
-        filtros_usados = []
+        with usar_dialogos_sistema_fake() as dialogos:
+            dialogo = DialogoAdicionarMapa("teste.webp")
+            qtbot.addWidget(dialogo)
+            dialogo.btn_selecionar.click()
 
-        def mock_get_open_file_name(parent, caption, dir, filter):
-            filtros_usados.append(filter)
-            return ("", "")
+            area = AreaDropImagem()
+            qtbot.addWidget(area)
+            mouse_event = QMouseEvent(
+                QMouseEvent.Type.MouseButtonPress,
+                QPointF(10, 10),
+                QPointF(10, 10),
+                Qt.MouseButton.LeftButton,
+                Qt.MouseButton.LeftButton,
+                Qt.KeyboardModifier.NoModifier,
+            )
+            area.mousePressEvent(mouse_event)
 
-        monkeypatch.setattr(QFileDialog, "getOpenFileName", mock_get_open_file_name)
+            assert len(dialogos.arquivos_solicitados) == 2
+            for reg in dialogos.arquivos_solicitados:
+                assert "*.heic" in reg.filtro
+                assert "*.heif" in reg.filtro
 
-        dialogo = DialogoAdicionarMapa("teste.webp")
-        qtbot.addWidget(dialogo)
-        dialogo._abrir_seletor_arquivos()
-
-        area = AreaDropImagem()
-        qtbot.addWidget(area)
-        mouse_event = QMouseEvent(
-            QMouseEvent.Type.MouseButtonPress,
-            QPointF(10, 10),
-            QPointF(10, 10),
-            Qt.MouseButton.LeftButton,
-            Qt.MouseButton.LeftButton,
-            Qt.KeyboardModifier.NoModifier,
-        )
-        area.mousePressEvent(mouse_event)
-
-        assert len(filtros_usados) == 2
-        for f in filtros_usados:
-            assert "*.heic" in f
-            assert "*.heif" in f
-
-    def test_carregar_heic_sem_pillow_heif_disponivel(self, qtbot, monkeypatch, tmp_path):
-        import editor.views.dialogos.dialogo_adicionar_mapa as mod_dialogo
-
-        monkeypatch.setattr(mod_dialogo, "garantir_suporte_heif", lambda: False)
-
-        avisos = []
-        monkeypatch.setattr(QMessageBox, "warning", lambda parent, title, text: avisos.append(text))
-
-        dialogo = DialogoAdicionarMapa("teste.webp", db_dir=tmp_path)
+    def test_carregar_heic_sem_pillow_heif_disponivel(self, qtbot, tmp_path):
+        dialogo = DialogoAdicionarMapa("teste.webp", db_dir=tmp_path, suporte_heif=lambda: False)
         qtbot.addWidget(dialogo)
 
-        dialogo.carregar_imagem_bytes(b"\x00\x00\x00\x18ftypheic", nome_sugerido_origem="foto.heic")
-        assert len(avisos) == 1
-        assert "pillow-heif" in avisos[0]
+        with usar_dialogos_sistema_fake() as dialogos:
+            dialogo.carregar_imagem_bytes(
+                b"\x00\x00\x00\x18ftypheic", nome_sugerido_origem="foto.heic"
+            )
+            assert len(dialogos.avisos) == 1
+            assert "pillow-heif" in dialogos.avisos[0].mensagem
 
     def test_carregar_imagem_usa_parametros_otimizados_webp_2_5_mp_e_metodo_6(
-        self, qtbot, tmp_path, imagem_png_teste, monkeypatch
+        self, qtbot, tmp_path, imagem_png_teste
     ):
         import inspect
 
-        import editor.views.dialogos.dialogo_adicionar_mapa as mod_dialogo
+        from editor.core.processamento_imagem_campo import comprimir_imagem_para_bytes_webp
 
         chamadas_compressao = []
-        fn_original = mod_dialogo.comprimir_imagem_para_bytes_webp
-        sig = inspect.signature(fn_original)
+        sig = inspect.signature(comprimir_imagem_para_bytes_webp)
 
-        def mock_comprimir(*args, **kwargs):
+        def _comprimir_espiao(*args, **kwargs):
             vinculo = sig.bind(*args, **kwargs)
             vinculo.apply_defaults()
             chamadas_compressao.append(vinculo.arguments)
-            return fn_original(*args, **kwargs)
+            return comprimir_imagem_para_bytes_webp(*args, **kwargs)
 
-        monkeypatch.setattr(mod_dialogo, "comprimir_imagem_para_bytes_webp", mock_comprimir)
-
-        dialogo = DialogoAdicionarMapa("teste.webp", db_dir=tmp_path)
+        dialogo = DialogoAdicionarMapa(
+            "teste.webp", db_dir=tmp_path, compressor_webp=_comprimir_espiao
+        )
         qtbot.addWidget(dialogo)
 
         dialogo.carregar_imagem_arquivo(str(imagem_png_teste))
@@ -463,22 +445,19 @@ class TestDialogoAdicionarMapa:
         assert chamadas_compressao[0]["max_area"] == 2_500_000
         assert chamadas_compressao[0]["method"] == 6
 
-    def test_dialogo_escalada_banner_dica_e_perfil_1_0_mp(self, qtbot, tmp_path, monkeypatch):
+    def test_dialogo_escalada_banner_dica_e_perfil_1_0_mp(self, qtbot, tmp_path):
         import inspect
 
-        import editor.views.dialogos.dialogo_adicionar_mapa as mod_dialogo
+        from editor.core.processamento_imagem_campo import comprimir_imagem_para_bytes_webp
 
         chamadas_compressao = []
-        fn_original = mod_dialogo.comprimir_imagem_para_bytes_webp
-        sig = inspect.signature(fn_original)
+        sig = inspect.signature(comprimir_imagem_para_bytes_webp)
 
-        def mock_comprimir(*args, **kwargs):
+        def _comprimir_espiao(*args, **kwargs):
             vinculo = sig.bind(*args, **kwargs)
             vinculo.apply_defaults()
             chamadas_compressao.append(vinculo.arguments)
-            return fn_original(*args, **kwargs)
-
-        monkeypatch.setattr(mod_dialogo, "comprimir_imagem_para_bytes_webp", mock_comprimir)
+            return comprimir_imagem_para_bytes_webp(*args, **kwargs)
 
         # Imagem grande 2000 x 1000
         img_path = tmp_path / "boulder_saida.png"
@@ -486,7 +465,10 @@ class TestDialogoAdicionarMapa:
         img.save(img_path, format="PNG")
 
         dialogo = DialogoAdicionarMapa(
-            "boulder_la_bamba_p0.webp", db_dir=tmp_path, eh_escalada=True
+            "boulder_la_bamba_p0.webp",
+            db_dir=tmp_path,
+            eh_escalada=True,
+            compressor_webp=_comprimir_espiao,
         )
         qtbot.addWidget(dialogo)
 
@@ -664,7 +646,7 @@ class TestDialogoAdicionarMapa:
         assert dialogo_mesma_res.deve_reescalar_pois() is False
 
     def test_galeria_duplo_clique_deselecao_erro_disco_e_opcoes_customizadas(
-        self, qtbot, tmp_path, imagem_bytes_png, monkeypatch
+        self, qtbot, tmp_path, imagem_bytes_png
     ):
         from editor.core.processamento_imagem_campo import comprimir_imagem_para_bytes_webp
 
@@ -674,14 +656,10 @@ class TestDialogoAdicionarMapa:
         (pasta_img / "img_ok.webp").write_bytes(bytes_webp)
         (pasta_img / "img_erro.webp").write_bytes(b"dados")
 
-        orig_read = Path.read_bytes
-
-        def falha_leitura(self):
-            if self.name == "img_erro.webp":
+        def falha_leitura(caminho: Path) -> bytes:
+            if caminho.name == "img_erro.webp":
                 raise PermissionError("Sem permissão")
-            return orig_read(self)
-
-        monkeypatch.setattr(Path, "read_bytes", falha_leitura)
+            return caminho.read_bytes()
 
         dialogo = DialogoAdicionarMapa(
             "capa.webp",
@@ -689,6 +667,7 @@ class TestDialogoAdicionarMapa:
             max_area_override=1_000_000,
             titulo_janela="Trocar Capa",
             texto_botao_ok="Salvar Capa",
+            leitor_bytes=falha_leitura,
         )
         qtbot.addWidget(dialogo)
 
@@ -709,12 +688,10 @@ class TestDialogoAdicionarMapa:
         assert dialogo.btn_ok.isEnabled() is False
 
         item = dialogo.lista_imagens.item(0)
-        dialogo._ao_duplo_clique_galeria(item)
+        dialogo.lista_imagens.itemDoubleClicked.emit(item)
         assert dialogo.result() == QDialog.DialogCode.Accepted
 
-    def test_recorte_via_botao_e_tratamento_erro(
-        self, qtbot, tmp_path, imagem_png_teste, monkeypatch
-    ):
+    def test_recorte_via_botao_e_tratamento_erro(self, qtbot, tmp_path, imagem_png_teste):
         dialogo = DialogoAdicionarMapa("mapa.webp", db_dir=tmp_path)
         qtbot.addWidget(dialogo)
         dialogo.resize(560, 520)
@@ -732,7 +709,7 @@ class TestDialogoAdicionarMapa:
         assert dialogo.corte_ativo is True
 
     def test_abertura_lazy_nao_carrega_galeria_no_init_e_le_bytes_sob_demanda(
-        self, qtbot, tmp_path, imagem_bytes_png, monkeypatch
+        self, qtbot, tmp_path, imagem_bytes_png
     ):
         from editor.core.processamento_imagem_campo import comprimir_imagem_para_bytes_webp
         from editor.views.dialogos.componentes_dialogo_imagem import (
@@ -745,17 +722,16 @@ class TestDialogoAdicionarMapa:
         pasta_img.mkdir(parents=True, exist_ok=True)
         (pasta_img / "mapa_lazy.webp").write_bytes(bytes_webp)
 
-        leituras_disco = []
-        orig_read_bytes = Path.read_bytes
+        leituras_disco: list[str] = []
 
-        def contar_read_bytes(self: Path) -> bytes:
-            leituras_disco.append(self.name)
-            return orig_read_bytes(self)
-
-        monkeypatch.setattr(Path, "read_bytes", contar_read_bytes)
+        def contar_read_bytes(caminho: Path) -> bytes:
+            leituras_disco.append(caminho.name)
+            return caminho.read_bytes()
 
         # 1. Ao abrir na Aba 0 ("Importar Nova Imagem"), nenhuma imagem da galeria é lida
-        dialogo = DialogoAdicionarMapa("novo_mapa.webp", db_dir=tmp_path)
+        dialogo = DialogoAdicionarMapa(
+            "novo_mapa.webp", db_dir=tmp_path, leitor_bytes=contar_read_bytes
+        )
         qtbot.addWidget(dialogo)
         assert dialogo._galeria_carregada is False
         assert dialogo.lista_imagens.count() == 0
@@ -777,7 +753,7 @@ class TestDialogoAdicionarMapa:
 
         # 4. Se o arquivo for removido antes da seleção de outro item, trata ausência com segurança
         (pasta_img / "mapa_lazy.webp").unlink()
-        dialogo._ao_selecionar_item_galeria()
+        dialogo.lista_imagens.itemSelectionChanged.emit()
         assert dialogo.obter_bytes_imagem_processada() is None
         assert dialogo.btn_ok.isEnabled() is False
 

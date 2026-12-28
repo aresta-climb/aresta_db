@@ -15,7 +15,6 @@ from typing import Any
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
     QDialog,
-    QFileDialog,
     QFrame,
     QHBoxLayout,
     QLabel,
@@ -27,6 +26,8 @@ from PySide6.QtWidgets import (
     QVBoxLayout,
     QWidget,
 )
+
+from editor.views.dialogos_sistema import selecionar_arquivo_abrir
 
 
 def sanitizar_nome_arquivo_anexo(nome_arquivo: str) -> str:
@@ -239,7 +240,7 @@ class DialogoInserirBotaoMarkdown(QDialog):
         self._atualizar_estado_botao_inserir()
 
     def _ao_clicar_importar_anexo(self) -> None:
-        caminho_arquivo, _ = QFileDialog.getOpenFileName(
+        caminho_arquivo, _ = selecionar_arquivo_abrir(
             self,
             "Selecionar Documento Anexo",
             "",

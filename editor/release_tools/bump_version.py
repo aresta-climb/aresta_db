@@ -232,7 +232,7 @@ def sincronizar_versoes(
     return atualizados
 
 
-def main(argumentos: list[str] | None = None) -> int:
+def main(argumentos: list[str] | None = None, *, raiz: str | Path | None = None) -> int:
     parser = argparse.ArgumentParser(
         description="Atualiza e sincroniza a versão do Editor Aresta (version.py, pyproject.toml, uv.lock e metainfo.xml)."
     )
@@ -249,10 +249,7 @@ def main(argumentos: list[str] | None = None) -> int:
     try:
         if len(args.argumentos) == 1:
             nova_versao = args.argumentos[0]
-            if args.descricao:
-                sincronizar_versoes(nova_versao, descricao_release=args.descricao)
-            else:
-                sincronizar_versoes(nova_versao)
+            sincronizar_versoes(nova_versao, raiz=raiz, descricao_release=args.descricao)
         elif len(args.argumentos) == 2:
             arquivo_alvo = Path(args.argumentos[0])
             nova_versao = args.argumentos[1]

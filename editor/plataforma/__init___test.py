@@ -3,15 +3,12 @@
 
 """
 Testes orientados a comportamento para a fachada pública `editor.plataforma`,
-utilizando `AdaptadorPlataformaFake` sem mocks internos.
+utilizando `AdaptadorPlataformaFake` sem mocks internos nem `monkeypatch.setattr`.
 """
 
 import sys
 from pathlib import Path
 
-import pytest
-
-import editor.plataforma as mod_plataforma
 from editor.plataforma import (
     StatusAtualizacao,
     _AdaptadorPadraoFallback,
@@ -20,6 +17,8 @@ from editor.plataforma import (
     configurar_cofre_credenciais,
     configurar_identidade_processo,
     configurar_presenca_barra_de_tarefas,
+    definir_adaptador_plataforma,
+    limpar_cache_adaptadores_plataforma,
     normalizar_caminho_estendido,
     obter_adaptador_plataforma,
     obter_diretorio_dados_usuario,
@@ -34,25 +33,26 @@ from editor.plataforma.adaptador_plataforma_fake import AdaptadorPlataformaFake
 from editor.plataforma.contrato import ResultadoAtualizacao
 
 
-def test_obter_adaptador_plataforma_despacho_e_cache(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Valida a resolução e cache por plataforma (`win32`, `linux`, `darwin` e genérica)."""
-    cache_original = dict(mod_plataforma._ADAPTADORES_POR_PLATAFORMA)
+def test_obter_adaptador_plataforma_despacho_e_cache() -> None:
+    """Valida a resolução e cache por plataforma (`win32`, `linux`, `darwin`, genérica e padrão)."""
+    anterior = definir_adaptador_plataforma(None)
+    limpar_cache_adaptadores_plataforma()
     try:
-        mod_plataforma._ADAPTADORES_POR_PLATAFORMA.clear()
+        assert obter_identificador_plataforma() == sys.platform
+
         for plat in ("win32", "linux", "darwin", "freebsd"):
-            monkeypatch.setattr(sys, "platform", plat)
-            assert obter_identificador_plataforma() == plat
-            primeiro = obter_adaptador_plataforma()
-            segundo = obter_adaptador_plataforma()
+            primeiro = obter_adaptador_plataforma(plataforma=plat)
+            segundo = obter_adaptador_plataforma(plataforma=plat)
             assert primeiro is segundo
+
+        padrao = obter_adaptador_plataforma()
+        assert padrao is obter_adaptador_plataforma()
     finally:
-        mod_plataforma._ADAPTADORES_POR_PLATAFORMA.clear()
-        mod_plataforma._ADAPTADORES_POR_PLATAFORMA.update(cache_original)
+        limpar_cache_adaptadores_plataforma()
+        definir_adaptador_plataforma(anterior)
 
 
-def test_funcoes_conveniencia_fachada_com_adaptador_fake(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
+def test_funcoes_conveniencia_fachada_com_adaptador_fake(tmp_path: Path) -> None:
     """Garante que todas as funções públicas da fachada delegam para o adaptador ativo."""
     fake = AdaptadorPlataformaFake(
         diretorio_dados=tmp_path,
@@ -60,10 +60,9 @@ def test_funcoes_conveniencia_fachada_com_adaptador_fake(
             status=StatusAtualizacao.SEM_ATUALIZACAO
         ),
     )
-    cache_original = dict(mod_plataforma._ADAPTADORES_POR_PLATAFORMA)
+    anterior = definir_adaptador_plataforma(fake)
     try:
-        monkeypatch.setattr(sys, "platform", "win32")
-        mod_plataforma._ADAPTADORES_POR_PLATAFORMA["win32"] = fake
+        assert obter_adaptador_plataforma() is fake
 
         configurar_ambiente_plataforma()
         icone = tmp_path / "logo.ico"
@@ -96,8 +95,7 @@ def test_funcoes_conveniencia_fachada_com_adaptador_fake(
         )
         assert validar_dependencias_nativas() == []
     finally:
-        mod_plataforma._ADAPTADORES_POR_PLATAFORMA.clear()
-        mod_plataforma._ADAPTADORES_POR_PLATAFORMA.update(cache_original)
+        definir_adaptador_plataforma(anterior)
 
 
 def test_adaptador_padrao_fallback_completo() -> None:

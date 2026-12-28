@@ -1,9 +1,9 @@
 # SPDX-License-Identifier: MPL-2.0
 # Copyright (C) 2026 Aresta Climb Contributors
 
-from PySide6.QtCore import QBuffer, QIODevice
+from PySide6.QtCore import QBuffer, QIODevice, QTimer
 from PySide6.QtGui import QColor, QImage, QUndoStack
-from PySide6.QtWidgets import QDialog, QSizePolicy
+from PySide6.QtWidgets import QApplication, QSizePolicy
 
 from aresta_api.proto.generated import croqui_pb2
 from editor.controllers.croqui_controller import CroquiController
@@ -111,18 +111,29 @@ def test_widget_card_mapa_definir_indice(qapp):
     assert "Mapa [3]" in card.rotulo_titulo.text()
 
 
-def test_widget_card_mapa_abrir_no_editor_de_mapas(qapp, monkeypatch):
+def test_widget_card_mapa_abrir_no_editor_de_mapas(qapp):
     croqui = croqui_pb2.Croqui(nome="Croqui 1")
     setor = croqui.setores_ou_grupos.add().setor.conteudo
     mapa = setor.mapas.add(caminho_imagem_mapa="imagens/setor.webp")
     model = CroquiModel(croqui)
     controller = CroquiController(model, QUndoStack())
-    node = ProtobufNode(name="Setor", message=setor, descriptor=setor.DESCRIPTOR)
+
+    from editor.views.widget_editor_dados import get_node_path
+
+    no_raiz = ProtobufNode(name="Croqui", message=croqui, descriptor=croqui.DESCRIPTOR)
+    no_expando = ProtobufNode(
+        name="Setores",
+        parent=no_raiz,
+        is_expando=True,
+    )
+    node = ProtobufNode(
+        name="Setor",
+        message=setor,
+        descriptor=setor.DESCRIPTOR,
+        parent=no_expando,
+        index_in_repeated=0,
+    )
     form = _FormularioStub(current_node=node)
-
-    import editor.views.widget_editor_dados as wed
-
-    monkeypatch.setattr(wed, "get_node_path", lambda _node: "expando:setores/item:0")
 
     focos = []
     model.foco_requisitado.connect(focos.append)
@@ -138,12 +149,12 @@ def test_widget_card_mapa_abrir_no_editor_de_mapas(qapp, monkeypatch):
 
     card.btn_abrir_editor.click()
 
-    caminho_esperado = "page:mapas/expando:setores/item:0/expando:mapas/item:0"
+    caminho_esperado = f"page:mapas/{get_node_path(node)}/expando:mapas/item:0"
     assert controller.contexto_atual_path == caminho_esperado
     assert focos == [caminho_esperado]
 
 
-def test_widget_card_mapa_substituir_imagem_com_reescala_pois_e_undo(qapp, tmp_path, monkeypatch):
+def test_widget_card_mapa_substituir_imagem_com_reescala_pois_e_undo(qapp, tmp_path):
     croqui = croqui_pb2.Croqui(nome="Croqui 1")
     setor = croqui.setores_ou_grupos.add().setor.conteudo
     mapa = setor.mapas.add(
@@ -174,13 +185,14 @@ def test_widget_card_mapa_substituir_imagem_com_reescala_pois_e_undo(qapp, tmp_p
 
     bytes_novos_png = _gerar_bytes_imagem_teste(200, 100)
 
-    def fake_exec(self_dlg):
-        self_dlg.carregar_imagem_bytes(bytes_novos_png, nome_sugerido_origem="setor_p0_novo.png")
-        self_dlg.input_nome.setText("setor_p0_novo.webp")
-        return QDialog.DialogCode.Accepted
+    def _confirmar_dialogo_modal() -> None:
+        modal = QApplication.activeModalWidget()
+        if isinstance(modal, DialogoAdicionarMapa):
+            modal.carregar_imagem_bytes(bytes_novos_png, nome_sugerido_origem="setor_p0_novo.png")
+            modal.input_nome.setText("setor_p0_novo.webp")
+            modal.accept()
 
-    monkeypatch.setattr(DialogoAdicionarMapa, "exec", fake_exec)
-
+    QTimer.singleShot(15, _confirmar_dialogo_modal)
     card.btn_substituir_imagem.click()
 
     assert mapa.caminho_imagem_mapa == "imagens/setor_p0_novo.webp"

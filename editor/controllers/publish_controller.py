@@ -8,8 +8,7 @@ from pathlib import Path
 from typing import Any
 
 import requests
-from PySide6.QtCore import QSize, Qt, QThread, QUrl, Signal
-from PySide6.QtGui import QDesktopServices
+from PySide6.QtCore import QSize, Qt, QThread, Signal
 from PySide6.QtWidgets import (
     QDialog,
     QLabel,
@@ -85,16 +84,21 @@ def extrair_numero_pr(pr_url: str | None) -> int | None:
     return None
 
 
-def _verificar_pr_aberta_no_github(pr_url: str) -> bool:
+def _verificar_pr_aberta_no_github(
+    pr_url: str,
+    *,
+    url_api_github: str = "https://api.github.com",
+    timeout: float = 5.0,
+) -> bool:
     """Consulta a API pública do GitHub para checar se a PR vinculada ainda está aberta."""
     pr_number = extrair_numero_pr(pr_url)
     if pr_number is None:
         return True
     try:
         resp = requests.get(
-            f"https://api.github.com/repos/aresta-climb/aresta_db/pulls/{pr_number}",
+            f"{url_api_github.rstrip('/')}/repos/aresta-climb/aresta_db/pulls/{pr_number}",
             headers={"User-Agent": "Aresta-Editor"},
-            timeout=5,
+            timeout=timeout,
         )
         if resp.status_code == 200:
             dados = resp.json()
@@ -156,7 +160,9 @@ class DialogoSucessoPR(QDialog):
         layout.addWidget(self.btn_abrir_link, alignment=Qt.AlignmentFlag.AlignCenter)
 
     def abrir_link(self) -> None:
-        QDesktopServices.openUrl(QUrl(self.pr_url))
+        from editor.views.dialogos_sistema import abrir_url
+
+        abrir_url(self.pr_url)
         self.accept()
 
 

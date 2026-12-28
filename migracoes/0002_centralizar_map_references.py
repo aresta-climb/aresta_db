@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: MPL-2.0
 # Copyright (C) 2026 Aresta Climb Contributors
 
+import copy
 import re
 from pathlib import Path
 from typing import Any
@@ -20,7 +21,7 @@ def parse_reference_groups(id_values: list[str]) -> list[dict[str, Any]]:
     split_values = [v.split("/") for v in id_values]
     max_len = max(len(v) for v in split_values) if split_values else 0
     if max_len == 0:
-        return []  # pragma: no cover
+        return []
 
     groups: list[dict[str, Any]] = []
     for i in range(max_len):
@@ -52,6 +53,7 @@ def registrar_falha(
     ctx_grupo: str | None,
     filename: str | None = None,
 ) -> dict[str, Any] | None:
+    del tipo
     item: dict[str, Any] = {
         "escalada": nome,
         "ids_procurados": "/".join(grupo) if isinstance(grupo, list) else str(grupo),
@@ -61,16 +63,82 @@ def registrar_falha(
     item = {k: v for k, v in item.items() if v is not None}
     if filename:
         return item
-    FALHAS_MIGRACAO.append(item)  # pragma: no cover
+    FALHAS_MIGRACAO.append(item)
     return None
+
+
+def _associar_referencias_aos_mapas(
+    mapas: list[dict[str, Any]],
+    referencias: list[dict[str, Any]],
+    filename: str | None = None,
+) -> tuple[bool, list[dict[str, Any]]]:
+    """Associa referências pendentes aos mapas disponíveis e retorna (modificado, falhas)."""
+    modificado = False
+    falhas: list[dict[str, Any]] = []
+
+    for ref in referencias:
+        tipo = ref["tipo"]
+        nome = ref["nome"]
+        grupos = ref["grupos"]
+        c_setor = ref.get("setor_contexto")
+        c_grupo = ref.get("grupo_contexto")
+
+        if len(grupos) == 1:
+            grupo = grupos[0]
+            adicionado_em_algum = False
+            for mapa in mapas:
+                pontos = [str(p.get("id", "")) for p in mapa.get("pontos_de_interesse", [])]
+                matched_ids = None
+                if grupo["raws"] and all(r in pontos for r in grupo["raws"]):
+                    matched_ids = grupo["raws"]
+                elif grupo["tokens"] and all(g in pontos for g in grupo["tokens"]):
+                    matched_ids = grupo["tokens"]
+
+                if matched_ids:
+                    if "referencias" not in mapa:
+                        mapa["referencias"] = []
+                    mapa["referencias"].append({tipo: nome, "ids": matched_ids})
+                    adicionado_em_algum = True
+                    modificado = True
+            if not adicionado_em_algum:
+                falha = registrar_falha(tipo, nome, grupo["raws"], c_setor, c_grupo, filename)
+                if falha is not None:
+                    falhas.append(falha)
+        else:
+            for i, grupo in enumerate(grupos):
+                if i < len(mapas):
+                    mapa = mapas[i]
+                    pontos = [str(p.get("id", "")) for p in mapa.get("pontos_de_interesse", [])]
+                    matched_ids = None
+                    if grupo["raws"] and all(r in pontos for r in grupo["raws"]):
+                        matched_ids = grupo["raws"]
+                    elif grupo["tokens"] and all(g in pontos for g in grupo["tokens"]):
+                        matched_ids = grupo["tokens"]
+
+                    if matched_ids:
+                        if "referencias" not in mapa:
+                            mapa["referencias"] = []
+                        mapa["referencias"].append({tipo: nome, "ids": matched_ids})
+                        modificado = True
+                    else:
+                        falha = registrar_falha(
+                            tipo, nome, grupo["raws"], c_setor, c_grupo, filename
+                        )
+                        if falha is not None:
+                            falhas.append(falha)
+                else:
+                    falha = registrar_falha(tipo, nome, grupo["raws"], c_setor, c_grupo, filename)
+                    if falha is not None:
+                        falhas.append(falha)
+
+    return modificado, falhas
 
 
 def extrair_referencias_recursivo(
     obj: Any, ctx_setor: str | None = None, ctx_grupo: str | None = None
 ) -> tuple[list[dict[str, Any]], bool]:
-
     modificado = False
-    refs_para_subir = []
+    refs_para_subir: list[dict[str, Any]] = []
 
     if isinstance(obj, dict):
         if "mapas" in obj and isinstance(obj["mapas"], list):
@@ -131,10 +199,10 @@ def extrair_referencias_recursivo(
             if tipo == "via_multiplas_enfiadas" and "enfiadas" in via:
                 refs_sub, mod_sub = extrair_referencias_recursivo(
                     via["enfiadas"], ctx_setor, ctx_grupo
-                )  # pragma: no cover
-                refs_para_subir.extend(refs_sub)  # pragma: no cover
+                )
+                refs_para_subir.extend(refs_sub)
                 if mod_sub:
-                    modificado = True  # pragma: no cover
+                    modificado = True
 
         if not is_via:
             for k, v in list(obj.items()):
@@ -152,8 +220,8 @@ def extrair_referencias_recursivo(
                                     "setor_contexto": ctx_setor,
                                     "grupo_contexto": ctx_grupo,
                                 }
-                            )  # pragma: no cover
-                            modificado = True  # pragma: no cover
+                            )
+                            modificado = True
                         refs_sub, mod_sub = extrair_referencias_recursivo(
                             cont, novo_setor, novo_grupo
                         )
@@ -177,8 +245,8 @@ def extrair_referencias_recursivo(
                                             "setor_contexto": ctx_setor,
                                             "grupo_contexto": ctx_grupo,
                                         }
-                                    )  # pragma: no cover
-                                    modificado = True  # pragma: no cover
+                                    )
+                                    modificado = True
                                 refs_sub, mod_sub = extrair_referencias_recursivo(
                                     cont, novo_setor, ctx_grupo
                                 )
@@ -200,65 +268,9 @@ def extrair_referencias_recursivo(
 
         if "mapas" in obj and isinstance(obj["mapas"], list) and len(obj["mapas"]) > 0:
             if refs_para_subir:
-                mapas = obj["mapas"]
-                for ref in refs_para_subir:
-                    tipo = ref["tipo"]
-                    nome = ref["nome"]
-                    grupos = ref["grupos"]
-                    adicionado_em_algum = False
-
-                    c_setor = ref.get("setor_contexto")
-                    c_grupo = ref.get("grupo_contexto")
-
-                    if len(grupos) == 1:
-                        grupo = grupos[0]
-                        for mapa in mapas:
-                            pontos = [
-                                str(p.get("id", "")) for p in mapa.get("pontos_de_interesse", [])
-                            ]
-                            matched_ids = None
-                            if len(grupo["raws"]) > 0 and all(r in pontos for r in grupo["raws"]):
-                                matched_ids = grupo["raws"]
-                            elif len(grupo["tokens"]) > 0 and all(
-                                g in pontos for g in grupo["tokens"]
-                            ):
-                                matched_ids = grupo["tokens"]
-
-                            if matched_ids:
-                                if "referencias" not in mapa:
-                                    mapa["referencias"] = []
-                                mapa["referencias"].append({tipo: nome, "ids": matched_ids})
-                                adicionado_em_algum = True
-                                modificado = True
-                        if not adicionado_em_algum:
-                            registrar_falha(tipo, nome, grupo["raws"], c_setor, c_grupo)
-                    else:
-                        for i, grupo in enumerate(grupos):
-                            adicionado_neste_grupo = False
-                            if i < len(mapas):
-                                mapa = mapas[i]
-                                pontos = [
-                                    str(p.get("id", ""))
-                                    for p in mapa.get("pontos_de_interesse", [])
-                                ]
-                                matched_ids = None
-                                if all(r in pontos for r in grupo["raws"]):
-                                    matched_ids = grupo["raws"]
-                                elif all(g in pontos for g in grupo["tokens"]):
-                                    matched_ids = grupo["tokens"]
-
-                                if matched_ids is not None:
-                                    if "referencias" not in mapa:
-                                        mapa["referencias"] = []
-                                    mapa["referencias"].append({tipo: nome, "ids": matched_ids})
-                                    adicionado_neste_grupo = True
-                                    modificado = True
-                                if not adicionado_neste_grupo:
-                                    registrar_falha(tipo, nome, grupo["raws"], c_setor, c_grupo)
-                            else:
-                                registrar_falha(
-                                    tipo, nome, grupo["raws"], c_setor, c_grupo
-                                )  # pragma: no cover
+                mod_mapas, _ = _associar_referencias_aos_mapas(obj["mapas"], refs_para_subir)
+                if mod_mapas:
+                    modificado = True
                 refs_para_subir = []
 
     return refs_para_subir, modificado
@@ -270,12 +282,12 @@ def migrar(croqui_dir: Path) -> None:
 
     croqui_yaml_path = croqui_dir / "croqui.yaml"
     if not croqui_yaml_path.exists():
-        return  # pragma: no cover
+        return
 
     croqui_data = carregar_yaml(croqui_yaml_path.read_text(encoding="utf-8"))
 
     if croqui_data and croqui_data.get("ultima_migracao", 0) >= MIGRATION_ID:
-        return  # pragma: no cover
+        return
 
     files_data: dict[str, Any] = {}
     arquivos_modificados: set[str] = set()
@@ -303,15 +315,12 @@ def migrar(croqui_dir: Path) -> None:
     def process_file(
         filename: str, injected_setor: str | None = None, injected_grupo: str | None = None
     ) -> tuple[list[dict[str, Any]], str | None, str | None]:
-        if filename not in files_data:
-            return [], None, None  # pragma: no cover
-        if filename in files_data:
-            if files_data[filename].get("status") == "processed":
-                return (
-                    files_data[filename]["unabsorbed_refs"],
-                    files_data[filename]["id_raiz"],
-                    files_data[filename]["nome"],
-                )
+        if files_data[filename].get("status") == "processed":
+            return (
+                files_data[filename]["unabsorbed_refs"],
+                files_data[filename]["id_raiz"],
+                files_data[filename]["nome"],
+            )
 
         files_data[filename].update(
             {
@@ -324,10 +333,8 @@ def migrar(croqui_dir: Path) -> None:
         )
         yaml_data = files_data[filename]["yaml"]
         if not yaml_data:
-            files_data[filename]["unabsorbed_refs"] = []  # pragma: no cover
-            files_data[filename]["id_raiz"] = None  # pragma: no cover
-            files_data[filename]["nome"] = "Sem Nome"  # pragma: no cover
-            return [], None, "Sem Nome"  # pragma: no cover
+            files_data[filename]["status"] = "processed"
+            return [], None, "Sem Nome"
 
         id_raiz: str | None = None
         if "id_no_mapa" in yaml_data:
@@ -344,7 +351,6 @@ def migrar(croqui_dir: Path) -> None:
             parent_setor: str | None = None,
             parent_grupo: str | None = None,
         ) -> None:
-
             if isinstance(obj, list):
                 for item in obj:
                     visitar_includes(item, context_type, parent_setor, parent_grupo)
@@ -371,8 +377,6 @@ def migrar(croqui_dir: Path) -> None:
                             v, parent_setor or ctx_setor_raiz, parent_grupo or ctx_grupo_raiz
                         )
                         if child_refs:
-                            import copy
-
                             child_refs_copy = copy.deepcopy(child_refs)
                             for r in child_refs_copy:
                                 if not r.get("grupo_contexto"):
@@ -380,9 +384,8 @@ def migrar(croqui_dir: Path) -> None:
                                 if not r.get("setor_contexto"):
                                     r["setor_contexto"] = parent_setor or ctx_setor_raiz
                             refs_total.extend(child_refs_copy)
-                            arquivos_modificados.add(filename)  # pragma: no cover
+                            arquivos_modificados.add(filename)
 
-                        # Propagate context to child failures
                         if v in files_data and files_data[v].get("falhas"):
                             for f in files_data[v]["falhas"]:
                                 if not f.get("grupo_contexto") and (parent_grupo or ctx_grupo_raiz):
@@ -418,79 +421,20 @@ def migrar(croqui_dir: Path) -> None:
             arquivos_modificados.add(filename)
 
         if refs_aqui:
-            refs_total.extend(refs_aqui)  # pragma: no cover
+            refs_total.extend(refs_aqui)
         if (
             "mapas" in yaml_data
             and isinstance(yaml_data["mapas"], list)
             and len(yaml_data["mapas"]) > 0
         ):
             if refs_total:
-                mapas = yaml_data["mapas"]
-                for ref in refs_total:
-                    tipo = ref["tipo"]
-                    nome = ref["nome"]
-                    grupos = ref["grupos"]
-                    adicionado_em_algum = False
-
-                    c_setor = ref.get("setor_contexto")
-                    c_grupo = ref.get("grupo_contexto")
-
-                    if len(grupos) == 1:
-                        grupo = grupos[0]
-                        for mapa in mapas:
-                            pontos = [
-                                str(p.get("id", "")) for p in mapa.get("pontos_de_interesse", [])
-                            ]
-                            matched_ids = None
-                            if all(r in pontos for r in grupo["raws"]):
-                                matched_ids = grupo["raws"]
-                            elif all(g in pontos for g in grupo["tokens"]):
-                                matched_ids = grupo["tokens"]
-
-                            if matched_ids is not None:
-                                if "referencias" not in mapa:
-                                    mapa["referencias"] = []
-                                mapa["referencias"].append({tipo: nome, "ids": matched_ids})
-                                adicionado_em_algum = True
-                                arquivos_modificados.add(filename)
-                        if not adicionado_em_algum:
-                            falha = registrar_falha(
-                                tipo, nome, grupo["raws"], c_setor, c_grupo, filename
-                            )  # pragma: no cover
-                            files_data[filename]["falhas"].append(falha)  # pragma: no cover
-                    else:
-                        for i, grupo in enumerate(grupos):  # pragma: no cover
-                            adicionado_neste_grupo = False
-                            if i < len(mapas):  # pragma: no cover
-                                mapa = mapas[i]  # pragma: no cover
-                                pontos = [
-                                    str(p.get("id", ""))
-                                    for p in mapa.get("pontos_de_interesse", [])
-                                ]  # pragma: no cover
-                                matched_ids = None
-                                if all(r in pontos for r in grupo["raws"]):  # pragma: no cover
-                                    matched_ids = grupo["raws"]  # pragma: no cover
-                                elif all(g in pontos for g in grupo["tokens"]):  # pragma: no cover
-                                    matched_ids = grupo["tokens"]  # pragma: no cover
-
-                                if matched_ids is not None:  # pragma: no cover
-                                    if "referencias" not in mapa:
-                                        mapa["referencias"] = []  # pragma: no cover
-                                    mapa["referencias"].append(
-                                        {tipo: nome, "ids": matched_ids}
-                                    )  # pragma: no cover
-                                    arquivos_modificados.add(filename)  # pragma: no cover
-                                    adicionado_neste_grupo = True  # pragma: no cover
-                                if not adicionado_neste_grupo:
-                                    falha = registrar_falha(
-                                        tipo, nome, grupo["raws"], c_setor, c_grupo, filename
-                                    )  # pragma: no cover
-                                    files_data[filename]["falhas"].append(falha)  # pragma: no cover
-                            else:
-                                falha = registrar_falha(
-                                    tipo, nome, grupo["raws"], c_setor, c_grupo, filename
-                                )  # pragma: no cover
-                                files_data[filename]["falhas"].append(falha)  # pragma: no cover
+                mod_mapas, falhas_arq = _associar_referencias_aos_mapas(
+                    yaml_data["mapas"], refs_total, filename=filename
+                )
+                if mod_mapas:
+                    arquivos_modificados.add(filename)
+                if falhas_arq:
+                    files_data[filename]["falhas"].extend(falhas_arq)
                 refs_total = []
 
         files_data[filename]["unabsorbed_refs"] = refs_total
@@ -518,7 +462,6 @@ def migrar(croqui_dir: Path) -> None:
         filepath = data["filepath"]
 
         if filename == "croqui.yaml":
-            # Atualiza versao no croqui.yaml
             ydata = data["yaml"]
             ydata["ultima_migracao"] = MIGRATION_ID
             escrever_texto_se_modificado(
@@ -535,7 +478,6 @@ def migrar(croqui_dir: Path) -> None:
         unique_falhas: list[dict[str, Any]] = []
         seen: set[tuple[Any, ...]] = set()
         for falha in FALHAS_MIGRACAO:
-            # Create a hashable tuple representation
             t = tuple(
                 sorted(
                     (k, str(v))
@@ -552,7 +494,6 @@ def migrar(croqui_dir: Path) -> None:
         if falhas_path.exists():
             falhas_existentes = carregar_yaml(falhas_path.read_text(encoding="utf-8")) or []
 
-        # Merge unique_falhas into existing (also ensuring no duplicates in final result)
         seen_all: set[tuple[Any, ...]] = set()
         final_list: list[dict[str, Any]] = []
         for falha in falhas_existentes + unique_falhas:
@@ -573,7 +514,7 @@ def migrar(croqui_dir: Path) -> None:
         )
 
 
-if __name__ == "__main__":  # pragma: no cover
+if __name__ == "__main__":
     import sys
 
     if len(sys.argv) > 1:

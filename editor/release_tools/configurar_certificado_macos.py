@@ -15,6 +15,11 @@ import sys
 import tempfile
 from pathlib import Path
 
+from editor.release_tools.executor_comando import (
+    EXECUTOR_COMANDO_PADRAO,
+    ExecutorComandoProtocolo,
+)
+
 
 def decodificar_certificado_base64(conteudo_base64: str, destino: Path) -> Path:
     """
@@ -32,7 +37,11 @@ def decodificar_certificado_base64(conteudo_base64: str, destino: Path) -> Path:
 
 
 def converter_pkcs12_para_formato_compativel_macos(
-    caminho_p12: Path, senha: str, destino: Path | None = None
+    caminho_p12: Path,
+    senha: str,
+    destino: Path | None = None,
+    *,
+    executor: ExecutorComandoProtocolo = EXECUTOR_COMANDO_PADRAO,
 ) -> Path:
     """
     Converte um arquivo PKCS#12 potencialmente gerado por OpenSSL 3.x moderno
@@ -58,9 +67,9 @@ def converter_pkcs12_para_formato_compativel_macos(
             str(caminho_pem_temp),
         ]
         try:
-            subprocess.run(cmd_extrair, check=True, capture_output=True)
+            executor.executar_comando(cmd_extrair, capturar_saida=True, verificar=True)
         except subprocess.CalledProcessError as e:
-            msg_erro = e.stderr.decode("utf-8", errors="replace").strip() if e.stderr else str(e)
+            msg_erro = str(e.stderr).strip() if e.stderr else str(e)
             raise RuntimeError(
                 f"Falha ao ler certificado PKCS#12 com OpenSSL (senha incorreta ou arquivo corrompido): {msg_erro}"
             ) from e
@@ -85,7 +94,7 @@ def converter_pkcs12_para_formato_compativel_macos(
             "sha1",
         ]
         try:
-            subprocess.run(cmd_legacy, check=True, capture_output=True)
+            executor.executar_comando(cmd_legacy, capturar_saida=True, verificar=True)
         except subprocess.CalledProcessError:
             # Fallback para versões do OpenSSL / LibreSSL que não possuem o provider -legacy
             cmd_fallback = [
@@ -99,18 +108,14 @@ def converter_pkcs12_para_formato_compativel_macos(
                 "-passout",
                 f"pass:{senha}",
             ]
-            subprocess.run(cmd_fallback, check=True, capture_output=True)
+            executor.executar_comando(cmd_fallback, capturar_saida=True, verificar=True)
 
         return destino
     except FileNotFoundError:
         # Caso o binário openssl não esteja disponível no ambiente, utiliza o arquivo original
         return caminho_p12
     finally:
-        if caminho_pem_temp.exists():
-            try:
-                caminho_pem_temp.unlink()
-            except OSError:
-                pass
+        caminho_pem_temp.unlink(missing_ok=True)
 
 
 def importar_certificado_na_keychain(
@@ -118,37 +123,39 @@ def importar_certificado_na_keychain(
     senha_certificado: str,
     nome_keychain: str = "build.keychain",
     senha_keychain: str = "actions",
+    *,
+    executor: ExecutorComandoProtocolo = EXECUTOR_COMANDO_PADRAO,
 ) -> None:
     """
     Cria e configura a Keychain do macOS, importando o certificado Developer ID
     e autorizando a ferramenta /usr/bin/codesign para assinatura sem prompts interativos.
     """
     # 1. Cria a Keychain dedicada do build
-    subprocess.run(
+    executor.executar_comando(
         ["security", "create-keychain", "-p", senha_keychain, nome_keychain],
-        check=True,
+        verificar=True,
     )
 
     # 2. Define a Keychain como padrão do usuário atual
-    subprocess.run(
+    executor.executar_comando(
         ["security", "default-keychain", "-s", nome_keychain],
-        check=True,
+        verificar=True,
     )
 
     # 3. Desbloqueia a Keychain para permitir operações
-    subprocess.run(
+    executor.executar_comando(
         ["security", "unlock-keychain", "-p", senha_keychain, nome_keychain],
-        check=True,
+        verificar=True,
     )
 
     # 4. Desativa timeout de bloqueio da Keychain durante a execução do runner (6 horas)
-    subprocess.run(
+    executor.executar_comando(
         ["security", "set-keychain-settings", "-lut", "21600", nome_keychain],
-        check=True,
+        verificar=True,
     )
 
     # 5. Importa o certificado na Keychain com permissões explícitas de codesign e security
-    subprocess.run(
+    executor.executar_comando(
         [
             "security",
             "import",
@@ -163,11 +170,11 @@ def importar_certificado_na_keychain(
             "-T",
             "/usr/bin/security",
         ],
-        check=True,
+        verificar=True,
     )
 
     # 6. Atualiza a lista de partição para evitar janelas de diálogo solicitando senha de acesso à chave
-    subprocess.run(
+    executor.executar_comando(
         [
             "security",
             "set-key-partition-list",
@@ -178,7 +185,7 @@ def importar_certificado_na_keychain(
             senha_keychain,
             nome_keychain,
         ],
-        check=True,
+        verificar=True,
     )
 
 
@@ -188,6 +195,8 @@ def configurar_keychain_e_certificado_macos(
     nome_keychain: str = "build.keychain",
     senha_keychain: str = "actions",
     diretorio_trabalho: Path | None = None,
+    *,
+    executor: ExecutorComandoProtocolo = EXECUTOR_COMANDO_PADRAO,
 ) -> bool:
     """
     Orquestra a configuração completa da Keychain do macOS a partir das variáveis de ambiente
@@ -221,6 +230,7 @@ def configurar_keychain_e_certificado_macos(
             caminho_p12=caminho_orig,
             senha=senha_cert,
             destino=caminho_compat,
+            executor=executor,
         )
 
         print(f"📦 Importando certificado na Keychain '{nome_keychain}'...")
@@ -229,16 +239,17 @@ def configurar_keychain_e_certificado_macos(
             senha_certificado=senha_cert,
             nome_keychain=nome_keychain,
             senha_keychain=senha_keychain,
+            executor=executor,
         )
 
         print("✅ Keychain e certificado Apple Developer ID configurados com sucesso.")
         return True
 
 
-def main() -> int:
+def main(*, executor: ExecutorComandoProtocolo = EXECUTOR_COMANDO_PADRAO) -> int:
     """Ponto de entrada de linha de comando para uso no GitHub Actions."""
     try:
-        configurar_keychain_e_certificado_macos()
+        configurar_keychain_e_certificado_macos(executor=executor)
         return 0
     except Exception as e:
         print(f"❌ Erro fatal ao configurar certificado Apple Developer ID: {e}", file=sys.stderr)
