@@ -68,13 +68,17 @@ def test_validar_ratchet_cobertura_detecta_regressao_e_auto_aperto() -> None:
     baseline = {
         "piorou_linha.py": {"missing_lines": 3, "missing_branches": 2},
         "piorou_branch.py": {"missing_lines": 0, "missing_branches": 2},
-        "melhorou.py": {"missing_lines": 4, "missing_branches": 3},
+        "melhorou.py": {"missing_lines": 10, "missing_branches": 3},
+        "graduou_100.py": {"missing_lines": 2, "missing_branches": 1},
+        "jitter_tolerado.py": {"missing_lines": 88, "missing_branches": 50},
         "removido.py": {"missing_lines": 1, "missing_branches": 0},
     }
     medido = {
         "piorou_linha.py": MetricasCoberturaArquivo(missing_lines=4, missing_branches=2),
         "piorou_branch.py": MetricasCoberturaArquivo(missing_lines=0, missing_branches=3),
-        "melhorou.py": MetricasCoberturaArquivo(missing_lines=2, missing_branches=3),
+        "melhorou.py": MetricasCoberturaArquivo(missing_lines=4, missing_branches=3),
+        "graduou_100.py": MetricasCoberturaArquivo(missing_lines=0, missing_branches=1),
+        "jitter_tolerado.py": MetricasCoberturaArquivo(missing_lines=86, missing_branches=50),
     }
 
     erros = validar_ratchet_cobertura(medido, baseline)
@@ -82,6 +86,8 @@ def test_validar_ratchet_cobertura_detecta_regressao_e_auto_aperto() -> None:
     assert "piorou_linha.py" in texto and "Regressão" in texto
     assert "piorou_branch.py" in texto and "Regressão" in texto
     assert "melhorou.py" in texto and "Auto-aperto" in texto
+    assert "graduou_100.py" in texto and "Auto-aperto" in texto
+    assert "jitter_tolerado.py" not in texto
     assert "removido.py" in texto and "Auto-aperto" in texto
 
     # Branch abaixo do teto não gera erro por padrão (anti-flakiness), mas gera com exigir_auto_aperto_branches=True
@@ -125,8 +131,8 @@ def test_cli_main_retorna_0_10_e_2_conforme_contrato(tmp_path: Path) -> None:
     # Validação bem-sucedida -> 0
     assert main(["--cobertura", str(cov_json), "--baseline", str(base_json)]) == 0
 
-    # Melhoria sem --sem-auto-aperto -> 10; com --sem-auto-aperto -> 0
-    _escrever_coverage_json(cov_json, {"mod.py": (1, 1), "limpo.py": (0, 0)})
+    # Melhoria para 0 linhas sem --sem-auto-aperto -> 10; com --sem-auto-aperto -> 0
+    _escrever_coverage_json(cov_json, {"mod.py": (0, 1), "limpo.py": (0, 0)})
     assert (
         main(["--cobertura", str(cov_json), "--baseline", str(base_json)])
         == CODIGO_SAIDA_RECUSA_VALIDACAO

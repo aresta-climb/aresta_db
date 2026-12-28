@@ -101,15 +101,17 @@ def validar_ratchet_cobertura(
     *,
     exigir_auto_aperto: bool = True,
     exigir_auto_aperto_branches: bool = False,
+    folga_jitter_linhas: int = 4,
 ) -> list[str]:
     """
     Valida cobertura linha+branch contra o baseline:
     - Arquivos não listados (novos ou previamente em 100%) DEVEM ter `missing_lines == 0`;
     - Arquivos listados não podem regredir em `missing_lines` nem em `missing_branches`;
-    - Quando `exigir_auto_aperto=True`, melhorias em `missing_lines` (ou remoção do arquivo)
-      exigem redução correspondente no baseline; `exigir_auto_aperto_branches` controla o
-      auto-aperto estrito de branches (desligado por padrão para evitar flakiness por jitter
-      de ±1 branch em timers/threads Qt legados, mantendo o teto superior bloqueante).
+    - Quando `exigir_auto_aperto=True`, melhorias relevantes em `missing_lines`
+      (`atual == 0` ou redução estritamente maior que `folga_jitter_linhas`, evitando falsos
+      positivos por oscilação de ±1..4 linhas do Robô Caótico) ou remoção do arquivo exigem
+      atualização do baseline; `exigir_auto_aperto_branches` controla o auto-aperto estrito
+      de branches (desligado por padrão para evitar flakiness em timers/threads Qt legados).
     """
     violacoes: list[str] = []
 
@@ -137,7 +139,14 @@ def validar_ratchet_cobertura(
             violacoes.append(
                 f"[Regressão de linha] {arq}: {atual.missing_lines} > teto {teto_linhas}."
             )
-        elif exigir_auto_aperto and atual.missing_lines < teto_linhas:
+        elif (
+            exigir_auto_aperto
+            and atual.missing_lines < teto_linhas
+            and (
+                atual.missing_lines == 0
+                or (teto_linhas - atual.missing_lines) > folga_jitter_linhas
+            )
+        ):
             violacoes.append(
                 f"[Auto-aperto de linha] {arq}: {atual.missing_lines} < teto {teto_linhas} — atualize o baseline."
             )

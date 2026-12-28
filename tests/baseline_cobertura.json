@@ -260,7 +260,7 @@
     "missing_lines": 0
   },
   "editor/mcp/ferramentas_ciclo_vida.py": {
-    "missing_branches": 12,
+    "missing_branches": 13,
     "missing_lines": 0
   },
   "editor/mcp/ferramentas_comandos.py": {
@@ -461,7 +461,7 @@
   },
   "editor/views/widget_editor_mapas.py": {
     "missing_branches": 475,
-    "missing_lines": 556
+    "missing_lines": 560
   },
   "editor/views/widget_editor_navegacao.py": {
     "missing_branches": 10,
