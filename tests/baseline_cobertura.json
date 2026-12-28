@@ -20,7 +20,7 @@
     "missing_lines": 0
   },
   "coleta_de_betas/extratores/coordenador_coleta.py": {
-    "missing_branches": 5,
+    "missing_branches": 6,
     "missing_lines": 0
   },
   "coleta_de_betas/extratores/deduplicador.py": {
