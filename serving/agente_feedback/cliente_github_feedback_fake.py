@@ -34,6 +34,7 @@ class ClienteGithubFeedbackFake:
         self._pendentes_croqui: list[ItemFilaTriagem] = []
         self._proximo_numero_pr = 100
         self.comentarios_publicados: list[tuple[int, str]] = []
+        self.prs_criadas: list[tuple[str, str, str, str]] = []
         self.labels_estado_por_issue: dict[int, str] = {}
         self.labels_rastreio_por_issue: dict[int, list[str]] = {}
 
@@ -95,6 +96,7 @@ class ClienteGithubFeedbackFake:
             branch_head=branch_head,
         )
         self._prs_por_branch[branch_head] = pr
+        self.prs_criadas.append((branch_head, titulo, corpo, branch_base))
         return pr
 
     def publicar_comentario(self, numero_issue_ou_pr: int, corpo_comentario: str) -> None:

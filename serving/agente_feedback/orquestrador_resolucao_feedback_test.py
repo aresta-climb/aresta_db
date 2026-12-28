@@ -229,6 +229,8 @@ def test_validar_e_publicar_abre_pr_atualiza_pr_existente_e_aplica_labels(tmp_pa
     assert fake_gh.labels_estado_por_issue[15] == "ia:pr-aberta"
     assert commits[-1][0] == "ai-fix/issue-15"
     assert "Fixes #15" in commits[-1][1]
+    assert "## Governança PMA" in fake_gh.prs_criadas[-1][2]
+    assert "- [x] **Dispensa PMA**" in fake_gh.prs_criadas[-1][2]
 
     # 2ª publicação sobre Issue que já tem PR aberta -> pr_atualizada
     res_atualizada_issue = orq.validar_e_publicar(

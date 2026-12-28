@@ -65,6 +65,7 @@ def test_fake_gerencia_issues_prs_comentarios_labels_fila_e_anexos_em_memoria() 
     )
     assert pr_criada.numero == 100
     assert fake.buscar_pr_aberta_por_branch("ai-fix/issue-42") == pr_criada
+    assert fake.prs_criadas == [("ai-fix/issue-42", "fix: corrige grau", "Fixes #42", "main")]
 
     fake.publicar_comentario(42, "PR aberta com sucesso!")
     assert fake.comentarios_publicados == [(42, "PR aberta com sucesso!")]

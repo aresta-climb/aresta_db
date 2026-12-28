@@ -553,8 +553,8 @@ class OrquestradorResolucaoFeedback:
             "## 🤖 Proposta Automática de Correção de Croqui\n\n"
             f"**Resumo:** {resumo_mudanca}\n\n"
             f"Fixes #{numero_issue_ou_pr}\n\n"
-            "## Governança PEA\n\n"
-            "- [x] **Dispensa PEA** — correção de dados de croqui a partir de feedback de usuário."
+            "## Governança PMA\n\n"
+            "- [x] **Dispensa PMA** — correção de dados de croqui a partir de feedback de usuário."
         )
         nova_pr = self._cliente_github.criar_pull_request(
             branch_head=branch_alvo,

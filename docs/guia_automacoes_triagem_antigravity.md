@@ -15,7 +15,7 @@ Este documento descreve como configurar e operar as duas **Scheduled Automations
 | **Agenda (`America/Sao_Paulo`)** | `CRON_TZ=America/Sao_Paulo 0 1,7,13,19 * * *` (`01h, 07h, 13h, 19h` — ou a cada 6h na UI) | `CRON_TZ=America/Sao_Paulo 0 6,18 * * *` (`06h e 18h` — ou a cada 12h na UI) |
 | **Teto por Rodada** | Máx. **`5` itens** (`/ai-fix` primeiro $\rightarrow$ `feedback:croqui` FIFO $\rightarrow$ `reconciliacao_pr` FIFO) | Máx. **`2` issues** (`/ai-fix` $\rightarrow$ `P0` $\rightarrow$ `P1` $\rightarrow$ demais FIFO) |
 | **Identidade GitHub** | `aresta-climb-triagem[bot]` (sem bypass de `main`) com token efêmero **downscoped** + DCO (`-s`) | `aresta-climb-triagem[bot]` (sem bypass de `main`/`master`) com token efêmero **downscoped** + DCO (`-s`) |
-| **Entrega** | PR pronta para `/approve` (`pr-integrator.yml`) ou comentário + `ia:aguardando-humano` | **Draft PR** com TDD verde (sem tocar em `aresta_api`) ou pré-investigação / pré-análise de sugestão PEA + `ia:investigado` |
+| **Entrega** | PR pronta para `/approve` (`pr-integrator.yml`) ou comentário + `ia:aguardando-humano` | **Draft PR** com TDD verde (sem tocar em `aresta_api`) ou pré-investigação / pré-análise de sugestão PMA + `ia:investigado` |
 
 ---
 
@@ -76,5 +76,5 @@ O módulo compartilhado `aresta_api/src/triagem_github_bot.py` assina um JWT RS2
 
 - `ia:pr-aberta`: Pull Request (ou Draft PR) aberta/atualizada na branch `ai-fix/issue-<N>`.
 - `ia:pr-reconciliada`: label de rastreio aplicada a PRs internas de croqui reconciliadas automaticamente com `origin/main` via merge *fast-forward*.
-- `ia:investigado`: pré-investigação técnica (ou pré-análise de sugestão de produto/PEA) publicada sem abertura de PR.
+- `ia:investigado`: pré-investigação técnica (ou pré-análise de sugestão de produto/PMA) publicada sem abertura de PR.
 - `ia:aguardando-humano`: relato ambíguo, conflito insolúvel, fora de escopo ou bloqueado pela Guarda de Mudança Maior aguardando `/ai-fix`.
