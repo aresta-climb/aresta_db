@@ -207,8 +207,10 @@ def test_gerenciador_diario_cobertura_propriedades_e_conversoes(tmp_path):
     assert len(diario.ler_diario_salvo()) >= 1
     assert len(diario.ler_diario_pendente()) == 0
 
-    # 7. Anonimização com img_bytes e campos não-bytes
-    anon = diario._anonimizar_comando({"img_bytes": b"fake_bytes", "bytes_novo": 123})
+    # 7. Anonimização com img_bytes e campos não-bytes via API pública
+    diario_anon = GerenciadorDiario(tmp_path / "anon_img")
+    diario_anon.gravar_comando_pendente({"img_bytes": b"fake_bytes", "bytes_novo": 123})
+    anon = diario_anon.exportar_diario_anonimizado()[0]
     assert isinstance(anon["img_bytes"], bytes)
     assert anon["bytes_novo"] == 123
 

@@ -2,12 +2,15 @@
 # Copyright (C) 2026 Aresta Climb Contributors
 
 import importlib.util
+import logging
 import os
 import sys
 from collections.abc import Sequence
 from pathlib import Path
 
 from editor.core.serializacao_util import carregar_yaml
+
+logger = logging.getLogger(__name__)
 
 
 def obter_lista_migracoes(migracoes_dir: Path) -> list[tuple[int, Path]]:
@@ -25,8 +28,7 @@ def obter_lista_migracoes(migracoes_dir: Path) -> list[tuple[int, Path]]:
 
             # Lê o arquivo para encontrar o MIGRATION_ID sem executar (ou executando num spec)
             spec = importlib.util.spec_from_file_location("migracao", filepath)
-            if not spec or not spec.loader:
-                continue
+            assert spec is not None and spec.loader is not None
             module = importlib.util.module_from_spec(spec)
             try:
                 spec.loader.exec_module(module)
@@ -34,8 +36,8 @@ def obter_lista_migracoes(migracoes_dir: Path) -> list[tuple[int, Path]]:
                     mig_id = int(module.MIGRATION_ID)
                     if mig_id not in migracoes_por_id or filepath.suffix == ".py":
                         migracoes_por_id[mig_id] = filepath
-            except Exception:
-                # Se falhar ao carregar, apenas ignora
+            except Exception as exc:
+                logger.warning("Ignorando migração inválida %s: %s", filepath.name, exc)
                 continue
 
     migracoes = sorted(migracoes_por_id.items(), key=lambda x: x[0])
@@ -75,8 +77,7 @@ def migrar_todos_os_croquis(db_dir: Path, migracoes_dir: Path) -> None:
                 if mig_id > ultima_migracao:
                     # Carrega o módulo da migração
                     spec = importlib.util.spec_from_file_location("mig_script", filepath)
-                    if not spec or not spec.loader:
-                        continue
+                    assert spec is not None and spec.loader is not None
                     module = importlib.util.module_from_spec(spec)
                     spec.loader.exec_module(module)
 
@@ -126,4 +127,4 @@ def main(argv: Sequence[str] | None = None) -> None:
 
 
 if __name__ == "__main__":
-    main()  # pragma: no cover
+    main()

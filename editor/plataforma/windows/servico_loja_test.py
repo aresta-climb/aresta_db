@@ -25,6 +25,7 @@ from editor.plataforma.windows.servico_loja import (
 from editor.plataforma.windows.servico_loja_fake import (
     AssinaturaPacoteFake,
     AtualizacaoPacoteStoreFake,
+    CarregadorModulosWinrtFake,
     ContextoLojaWinrtFake,
     EstadoUpdateStoreFake,
     IdPacoteFake,
@@ -483,6 +484,22 @@ def test_provedores_reais_sistema_e_qt(qtbot) -> None:
     with pytest.raises(OSError):
         prov_linux.inicializar_com_janela(object(), 123)
 
+    # Caminho Windows determinístico cross-platform (roda tanto em Windows quanto em Ubuntu CI)
+    pacote_cp = PacoteWinrtFake()
+    ctx_cp = ContextoLojaWinrtFake()
+    carregador_ok = CarregadorModulosWinrtFake(pacote_atual=pacote_cp, contexto_loja=ctx_cp)
+    prov_cp = _ProvedorWinrtLojaSistema(plataforma="win32", carregador_modulo=carregador_ok)
+    assert prov_cp.plataforma_eh_windows() is True
+    assert prov_cp.obter_pacote_atual() is pacote_cp
+    assert prov_cp.obter_contexto_loja() is ctx_cp
+    prov_cp.inicializar_com_janela(ctx_cp, 321)
+    assert carregador_ok.inicializacoes_janela == [(ctx_cp, 321)]
+
+    carregador_erro = CarregadorModulosWinrtFake(erro_pacote=RuntimeError("sem pacote"))
+    prov_cp_erro = _ProvedorWinrtLojaSistema(plataforma="win32", carregador_modulo=carregador_erro)
+    with pytest.raises(OSError, match="Processo sem identidade de pacote"):
+        prov_cp_erro.obter_pacote_atual()
+
     if sys.platform == "win32":
         prov_win = _ProvedorWinrtLojaSistema()
         assert prov_win.plataforma_eh_windows() is True
@@ -538,8 +555,15 @@ def test_provedores_reais_sistema_e_qt(qtbot) -> None:
     ui_qt.encerrar_aplicacao()
     assert encerramentos == [True]
 
-    # Despacho direto quando não há instância QApplication ativa
-    ui_sem_app = _ProvedorUiLojaQt(obter_app=lambda: None)
+    # Despacho direto quando não há instância QApplication ativa e busca de janela fallback
+    ui_sem_app = _ProvedorUiLojaQt(
+        obter_app=lambda: None,
+        obter_janela_ativa=lambda: None,
+        listar_janelas_topo=lambda: [QWidget()],
+    )
+    assert ui_sem_app.obter_hwnd_janela_ativa() is None
+    ui_com_ativa = _ProvedorUiLojaQt(obter_janela_ativa=lambda: janela)
+    assert ui_com_ativa.obter_hwnd_janela_ativa() == int(janela.winId())
     executado_direto: list[bool] = []
     ui_sem_app.despachar_na_ui(lambda: executado_direto.append(True))
     assert executado_direto == [True]

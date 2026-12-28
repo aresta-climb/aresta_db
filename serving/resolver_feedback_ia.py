@@ -21,10 +21,11 @@ from dataclasses import asdict
 from pathlib import Path
 
 _RAIZ_REPOSITORIO = Path(__file__).resolve().parent.parent
-if str(_RAIZ_REPOSITORIO) not in sys.path:  # pragma: no cover
-    sys.path.insert(0, str(_RAIZ_REPOSITORIO))
+sys.path[:] = list(dict.fromkeys([*sys.path, str(_RAIZ_REPOSITORIO)]))
 
 from aresta_api.src.triagem_github_bot import (
+    URL_BASE_GITHUB_API_PADRAO,
+    CredenciaisBotGithub,
     emitir_token_instalacao_downscoped,
     extrair_credenciais_bot_ambiente,
 )
@@ -208,16 +209,18 @@ def executar_commit_e_push_git(
     )
 
 
-def _obter_token_github_ambiente(
+def obter_token_github_ambiente(
     env: Mapping[str, str],
     repositorio: str,
-) -> str:  # pragma: no cover
+    *,
+    emissor_token: Callable[[CredenciaisBotGithub, str], str] = emitir_token_instalacao_downscoped,
+) -> str:
     """Usa `GH_TOKEN` se presente ou emite token downscoped do `Aresta Climb Triagem` via `aresta_api`."""
     token_existente = env.get("GH_TOKEN", "").strip()
     if token_existente:
         return token_existente
     creds = extrair_credenciais_bot_ambiente(env)
-    return emitir_token_instalacao_downscoped(creds, repositorio)
+    return emissor_token(creds, repositorio)
 
 
 def executar_cli(
@@ -287,9 +290,10 @@ def executar_cli(
 
     args = parser.parse_args(argv)
 
-    github_inst = cliente_github or ClienteGithubFeedback(  # pragma: no cover
-        token=_obter_token_github_ambiente(env, args.repositorio),
+    github_inst = cliente_github or ClienteGithubFeedback(
+        token=obter_token_github_ambiente(env, args.repositorio),
         repositorio=args.repositorio,
+        url_base_api=env.get("GITHUB_API_URL", URL_BASE_GITHUB_API_PADRAO),
     )
     modo_reconciliacao = args.subcomando == "validar-e-publicar" and bool(args.reconciliacao_pr)
     if executor_git is not None:
@@ -303,7 +307,7 @@ def executar_cli(
             diretorio_repo=diretorio_repo,
         )
     else:
-        git_fn = lambda branch, msg, pasta: executar_commit_e_push_git(  # noqa: E731  # pragma: no cover
+        git_fn = lambda branch, msg, pasta: executar_commit_e_push_git(  # noqa: E731
             branch, msg, pasta, diretorio_repo=diretorio_repo
         )
     orquestrador = OrquestradorResolucaoFeedback(

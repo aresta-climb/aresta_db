@@ -160,7 +160,7 @@ class WidgetEditorNavegacao(QWidget):
     def _notificar_aviso(self, mensagem: str) -> None:
         if self._notificador_aviso_custom is not None:
             self._notificador_aviso_custom(mensagem)
-        else:  # pragma: no cover - wrapper modal nativo QMessageBox
+        else:
             _notificar_aviso_padrao(self, mensagem)
 
     def _ao_alterar_modelo(self, *_args: object) -> None:

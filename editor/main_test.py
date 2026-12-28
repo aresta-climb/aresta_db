@@ -2386,7 +2386,7 @@ def test_handoff_continuo_tela_de_carregamento_para_janela_principal_preserva_se
         assert sessao_inicial.em_andamento is True
 
         # Agente abre o croqui via MCP DURANTE o turno em andamento -> handoff contínuo para JanelaPrincipal
-        tela._abrir_croqui_via_mcp(pasta_croqui)
+        tela.abrir_croqui_via_mcp(pasta_croqui)
         controlador.mostrar_janela_principal()
 
         janela = controlador.janela_principal
@@ -3170,7 +3170,7 @@ def test_controlador_schema_incompativel_modo_local_sem_sentry_e_base_incompativ
             )
             qtbot.waitUntil(lambda: len(textos_avisos) >= 1, timeout=5000)
             tarefa_local.wait(3000)
-            ctrl_local._desconectar_tarefa_atual()
+            ctrl_local.encerrar_servidores_locais()
         finally:
             timer_aviso.stop()
             if ctrl_local is not None:
@@ -3376,3 +3376,13 @@ def test_main_modo_acp_smoke_agent_sem_carregar_qt() -> None:
         check=False,
     )
     assert res.returncode == 0, f"stderr={res.stderr}\nstdout={res.stdout}"
+
+
+def test_main_garantir_raiz_no_sys_path_insere_apenas_quando_ausente() -> None:
+    """Garante inserção idempotente da raiz do repositório no sys.path."""
+    from editor.main import garantir_raiz_no_sys_path
+
+    lista: list[str] = ["/atual"]
+    assert garantir_raiz_no_sys_path("/raiz/main", lista) is True
+    assert lista == ["/raiz/main", "/atual"]
+    assert garantir_raiz_no_sys_path("/raiz/main", lista) is False

@@ -36,9 +36,18 @@ import pygit2
 import pymupdf as _pymupdf
 from PIL import Image
 
+
+def garantir_raiz_no_sys_path(raiz: str, caminhos: list[str] | None = None) -> bool:
+    """Garante que a raiz do repositório esteja no início de `caminhos` (ou `sys.path`)."""
+    alvo = sys.path if caminhos is None else caminhos
+    if raiz not in alvo:
+        alvo.insert(0, raiz)
+        return True
+    return False
+
+
 _raiz_repo = str(Path(__file__).resolve().parents[2])
-if _raiz_repo not in sys.path:  # pragma: no cover
-    sys.path.insert(0, _raiz_repo)
+garantir_raiz_no_sys_path(_raiz_repo)
 
 from aresta_api.openapi.generated.python.perfil import (
     ROTA_ATUALIZAR_USUARIO_AUTH,

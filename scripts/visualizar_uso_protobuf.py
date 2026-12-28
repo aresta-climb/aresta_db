@@ -4,7 +4,7 @@
 #!/usr/bin/env python3
 import argparse
 import sys
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from pathlib import Path
 
 import graphviz
@@ -142,16 +142,20 @@ def render_graphviz(
         )
 
 
-def main() -> None:
-
+def main(
+    argv: Sequence[str] | None = None,
+    *,
+    root_dir: Path | None = None,
+    renderizador_svg: Callable[[str, str, Path], Path] = _renderizar_svg_graphviz,
+) -> None:
     parser = argparse.ArgumentParser(
         description="Gera visualização em grafo do uso dos campos do Protobuf no banco atual."
     )
-    parser.parse_args()
+    parser.parse_args(argv)
 
-    root_dir = Path(__file__).resolve().parent.parent
-    generated_dir = root_dir / "generated"
-    reports_dir = root_dir / "reports"
+    raiz = root_dir if root_dir is not None else Path(__file__).resolve().parent.parent
+    generated_dir = raiz / "generated"
+    reports_dir = raiz / "reports"
     reports_dir.mkdir(exist_ok=True)
 
     print("Iniciando varredura das mensagens Protobuf...")
@@ -217,14 +221,16 @@ def main() -> None:
     # Render Croqui Completo
     croqui_renderer = GraphvizRenderer(croqui_messages, croqui_counter, comments=comments)
     croqui_dot = croqui_renderer.render()
-    render_graphviz(croqui_dot, "croqui_completo", reports_dir)
+    render_graphviz(croqui_dot, "croqui_completo", reports_dir, renderizador_svg=renderizador_svg)
 
     # Render Croqui Usado
     croqui_renderer_usado = GraphvizRenderer(
         croqui_messages, croqui_counter, filter_unused=True, comments=comments
     )
     croqui_dot_usado = croqui_renderer_usado.render()
-    render_graphviz(croqui_dot_usado, "croqui_usado", reports_dir)
+    render_graphviz(
+        croqui_dot_usado, "croqui_usado", reports_dir, renderizador_svg=renderizador_svg
+    )
 
     # Render Índice Completo
     indice_renderer = GraphvizRenderer(
@@ -235,7 +241,7 @@ def main() -> None:
         comments=comments,
     )
     indice_dot = indice_renderer.render()
-    render_graphviz(indice_dot, "indice_completo", reports_dir)
+    render_graphviz(indice_dot, "indice_completo", reports_dir, renderizador_svg=renderizador_svg)
 
     # Render Índice Usado
     indice_renderer_usado = GraphvizRenderer(
@@ -247,7 +253,9 @@ def main() -> None:
         comments=comments,
     )
     indice_dot_usado = indice_renderer_usado.render()
-    render_graphviz(indice_dot_usado, "indice_usado", reports_dir)
+    render_graphviz(
+        indice_dot_usado, "indice_usado", reports_dir, renderizador_svg=renderizador_svg
+    )
 
     print("Concluído!")
 

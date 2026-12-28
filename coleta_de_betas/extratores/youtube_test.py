@@ -9,6 +9,7 @@ from coleta_de_betas.extratores.youtube import (
     MAX_RESULTADOS_PAGINA_INNERTUBE,
     URL_INNERTUBE_SEARCH,
     ExtratorYouTube,
+    criar_cliente_http_youtube_padrao,
 )
 
 
@@ -223,7 +224,7 @@ def test_extrator_youtube_isola_cliente_por_thread_retry_h2_e_executar_query_bru
             with lock:
                 clientes_criados_por_thread.append(threading.get_ident())
 
-        def get(self, url: str, **_kwargs: object) -> object:  # pragma: no cover
+        def get(self, url: str, **_kwargs: object) -> object:
             raise NotImplementedError(url)
 
         def post(self, url: str, **_kwargs: object) -> object:
@@ -275,7 +276,7 @@ def test_extrator_youtube_isola_cliente_por_thread_retry_h2_e_executar_query_bru
     itens_2 = extrator.executar_query_bruta("Inanição Igarapé")
     assert len(itens_2) == 1
     assert 2 in chamadas_por_instancia
-    assert ExtratorYouTube()._obter_cliente_http() is not None
+    assert criar_cliente_http_youtube_padrao() is not None
 
     # Outra thread recebe sua própria instância isolada em threading.local()
     t = threading.Thread(target=lambda: extrator.executar_query_bruta("Outra Thread"))
@@ -287,7 +288,7 @@ def test_extrator_youtube_isola_cliente_por_thread_retry_h2_e_executar_query_bru
     respostas_429 = [429, 200]
 
     class _Cliente429:
-        def get(self, url: str, **_kw: object) -> object:  # pragma: no cover
+        def get(self, url: str, **_kw: object) -> object:
             raise NotImplementedError(url)
 
         def post(self, url: str, **_kw: object) -> object:

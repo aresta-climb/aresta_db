@@ -502,7 +502,7 @@ def test_widget_editor_imagens_vincula_parent_da_cena_e_descarta_cena_anterior(
     cena_inicial = widget.scene
     assert cena_inicial.parent() is widget
 
-    widget._limpar_visualizador()
+    widget.limpar_visualizador()
     cena_vazia = widget.scene
     assert cena_vazia is not cena_inicial
     assert cena_vazia.parent() is widget

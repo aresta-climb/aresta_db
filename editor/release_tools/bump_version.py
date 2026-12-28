@@ -73,16 +73,15 @@ def bump_version_file(caminho_arquivo: str | Path, nova_versao: str) -> None:
 
     if caminho.suffix.lower() == ".toml" or caminho.name.lower() == "pyproject.toml":
         padrao = re.compile(r'^(version\s*=\s*)"(.*)"', re.MULTILINE)
-        if not padrao.search(conteudo):
+        match_atual = padrao.search(conteudo)
+        if not match_atual:
             raise ValueError(f'Padrão version = ".*" não encontrado no arquivo {caminho_arquivo}')
     else:
         padrao = re.compile(r'^(VERSION(?:\s*:\s*[^=\r\n]+)?\s*=\s*)"(.*)"', re.MULTILINE)
-        if not padrao.search(conteudo):
+        match_atual = padrao.search(conteudo)
+        if not match_atual:
             raise ValueError(f'Padrão VERSION = ".*" não encontrado no arquivo {caminho_arquivo}')
 
-    match_atual = padrao.search(conteudo)
-    if not match_atual:
-        raise ValueError(f"Versão não encontrada no arquivo {caminho_arquivo}")
     prefixo = match_atual.group(1)
     versao_atual = match_atual.group(2)
     if compare_semver(nova_versao, versao_atual) <= 0:

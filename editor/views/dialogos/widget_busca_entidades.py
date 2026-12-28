@@ -105,12 +105,9 @@ class WidgetBuscaEntidades(QWidget):
         nome = str(getattr(conteudo, "nome", ""))
 
         grau = ""
-        if hasattr(conteudo, "dificuldade"):
-            dificuldade = conteudo.dificuldade
-            if hasattr(dificuldade, "name"):
-                grau = str(dificuldade.name)
-            elif dificuldade:
-                grau = str(dificuldade)
+        dificuldade = getattr(conteudo, "dificuldade", 0)
+        if dificuldade:
+            grau = str(dificuldade)
 
         return (nome, tipo_campo, grau)
 

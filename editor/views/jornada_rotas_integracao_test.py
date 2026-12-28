@@ -565,7 +565,7 @@ def test_08_busca_escalada_preexistente_sem_duplicacao(qtbot, tmp_path):
 
     proxy_setor = env["model"].obter_croqui_readonly().setores_ou_grupos[0].setor.conteudo
     cmd = CmdAdicionarRepeated(env["model"], proxy_setor, "escaladas", 0, boulder_antigo)
-    env["mapas_ctrl"]._executar_comando(cmd)
+    env["undo_stack"].push(cmd)
 
     assert (
         len(env["model"].obter_croqui_readonly().setores_ou_grupos[0].setor.conteudo.escaladas) == 1

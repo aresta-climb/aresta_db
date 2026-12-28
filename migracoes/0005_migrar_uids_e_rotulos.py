@@ -7,6 +7,7 @@ Esta migração delega o saneamento contínuo e a injeção de UIDs estáveis
 para a biblioteca pura gerenciar_uids_lib.
 """
 
+import logging
 from pathlib import Path
 
 from editor.core.serializacao_util import (
@@ -19,6 +20,8 @@ from scripts.gerenciar_uids_lib import (
     sanear_uids_croqui,
     validar_uid,
 )
+
+logger = logging.getLogger(__name__)
 
 # Migração com escopo restrito aos arquivos de dados internos (database/ e croquis).
 # Não incrementa a versão pública de serving consumida pelo aplicativo móvel (mantém v4).
@@ -37,7 +40,8 @@ def migrar(pico_path: Path) -> None:
         return
     try:
         dados = carregar_yaml(croqui_yaml_path.read_text(encoding="utf-8"))
-    except Exception:
+    except Exception as exc:
+        logger.warning("Falha ao ler croqui.yaml em %s na migração 0005: %s", pico_path, exc)
         return
     if not isinstance(dados, dict) or not isinstance(dados.get("botoes"), list):
         return

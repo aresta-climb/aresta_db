@@ -15,6 +15,7 @@ from editor.release_tools.smoke_test_pacote import (
     ErroSmokeTestPacote,
     ServidorAuthSupabaseLocal,
     executar_smoke_test_pacote,
+    garantir_raiz_no_sys_path,
     ler_arquiteturas_macho,
     main,
     montar_comando_execucao_smoke,
@@ -491,3 +492,11 @@ def test_smoke_test_pacote_falhas_bridge_e_acp(tmp_path: Path) -> None:
             diretorio_trabalho=tmp_path / "acp_sem_rel",
             timeout_segundos=5.0,
         )
+
+
+def test_garantir_raiz_no_sys_path_smoke_insere_uma_vez() -> None:
+    """Garante que o auxiliar de bootstrap insere a raiz apenas quando ausente."""
+    lista: list[str] = ["/outro"]
+    assert garantir_raiz_no_sys_path("/raiz/smoke", lista) is True
+    assert lista == ["/raiz/smoke", "/outro"]
+    assert garantir_raiz_no_sys_path("/raiz/smoke", lista) is False

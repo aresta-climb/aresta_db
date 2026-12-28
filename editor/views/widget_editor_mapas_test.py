@@ -2923,7 +2923,7 @@ def test_adicao_reativa_de_mapa_atualiza_lista(qtbot, tmp_path):
     assert widget.list_widget.count() == 1
 
 
-def test_mapa_ativo_valido_com_mapa_conectado_e_desconectado(qtbot, tmp_path):
+def testmapa_ativo_valido_com_mapa_conectado_e_desconectado(qtbot, tmp_path):
     from PySide6.QtGui import QUndoStack
 
     from aresta_api.proto.generated import croqui_pb2
@@ -2948,17 +2948,17 @@ def test_mapa_ativo_valido_com_mapa_conectado_e_desconectado(qtbot, tmp_path):
 
     # 1. Sem mapa carregado (None) -> False
     assert widget.msg_mapa_proxy is None
-    assert widget._mapa_ativo_valido() is False
+    assert widget.mapa_ativo_valido() is False
 
     # 2. Com mapa pertencente à árvore -> True
     proxy_mapa = model.obter_croqui_readonly().setores_ou_grupos[0].setor.conteudo.mapas[0]
     widget.msg_mapa_proxy = proxy_mapa
-    assert widget._mapa_ativo_valido() is True
+    assert widget.mapa_ativo_valido() is True
 
     # 3. Com mapa órfão/desconectado -> False
     mapa_orfa = croqui_pb2.Mapa(caminho_imagem_mapa="imagens/orfa.webp")
     widget.msg_mapa_proxy = mapa_orfa
-    assert widget._mapa_ativo_valido() is False
+    assert widget.mapa_ativo_valido() is False
 
 
 def test_operacoes_de_mutacao_abortam_quando_mapa_invalido(qtbot, tmp_path):
@@ -3072,7 +3072,7 @@ def test_conectar_model_repeated_troca_de_modelo(qtbot):
     assert widget.list_widget.item(0) is item_m2
 
 
-def test_mapa_ativo_valido_casos_excepcionais(qtbot):
+def testmapa_ativo_valido_casos_excepcionais(qtbot):
     from editor.views.widget_editor_mapas import ItemBoundingCirculo
 
     widget = WidgetEditorMapas()
@@ -3080,7 +3080,7 @@ def test_mapa_ativo_valido_casos_excepcionais(qtbot):
 
     # 1. Model sem obter_croqui_readonly -> aceita operação (não bloqueia por falso negativo)
     widget.croqui_model = object()
-    assert widget._mapa_ativo_valido() is True
+    assert widget.mapa_ativo_valido() is True
 
     # 2. Model cujo obter_croqui_readonly levanta exceção
     class ModelQuebrado:
@@ -3088,7 +3088,7 @@ def test_mapa_ativo_valido_casos_excepcionais(qtbot):
             raise RuntimeError("Falha de I/O")
 
     widget.croqui_model = ModelQuebrado()
-    assert widget._mapa_ativo_valido() is True
+    assert widget.mapa_ativo_valido() is True
 
     # 3. Model cujo obter_croqui_readonly retorna objeto não-Message
     class ModelNaoMessage:
@@ -3096,7 +3096,7 @@ def test_mapa_ativo_valido_casos_excepcionais(qtbot):
             return object()
 
     widget.croqui_model = ModelNaoMessage()
-    assert widget._mapa_ativo_valido() is True
+    assert widget.mapa_ativo_valido() is True
 
     # 4. Descarregar mapa limpa cena real, itens_poi e painel
     cena_real = CenaDesenho(widget, parent=widget)
@@ -3228,7 +3228,7 @@ def test_ao_clicar_nova_rota_fluxos(qtbot):
     assert widget.dados_nova_rota_atual["nome"] == "Super Rota"
 
 
-def test_obter_setor_atual_fluxos(qtbot):
+def testobter_setor_atual_fluxos(qtbot):
     """Testa recuperação do setor ativo por índices e por busca fallback."""
     from aresta_api.proto.generated import croqui_pb2
     from editor.models.croqui_model import CroquiModel
@@ -3236,13 +3236,13 @@ def test_obter_setor_atual_fluxos(qtbot):
 
     # 1. Sem model nem controller
     widget = WidgetEditorMapas()
-    assert widget._obter_setor_atual() is None
+    assert widget.obter_setor_atual() is None
 
     # 2. Com croqui vazio
     croqui = croqui_pb2.Croqui()
     model = CroquiModel(croqui)
     widget.croqui_model = model
-    assert widget._obter_setor_atual() is None
+    assert widget.obter_setor_atual() is None
 
     # 3. Com subsetor dentro de grupo
     croqui.nome = "Pico 1"
@@ -3254,13 +3254,13 @@ def test_obter_setor_atual_fluxos(qtbot):
 
     widget.msg_mapa_proxy = mapa_sub
     widget.dados_atuais = {"sg_idx": 0, "s_idx": 0, "tipo": "subsetor"}
-    setor_obtido = widget._obter_setor_atual()
+    setor_obtido = widget.obter_setor_atual()
     assert setor_obtido is not None
     assert setor_obtido.nome == "Subsetor A"
 
     # 4. Fallback: índices não batem, mas mapa existe em grupo
     widget.dados_atuais = {"sg_idx": 99, "s_idx": 99, "tipo": "subsetor"}
-    setor_fb = widget._obter_setor_atual()
+    setor_fb = widget.obter_setor_atual()
     assert setor_fb is not None
     assert setor_fb.nome == "Subsetor A"
 
@@ -3431,16 +3431,16 @@ def test_cobertura_restante_novos_metodos(qtbot):
     widget.iniciar_modo_nova_rota({"nome": "Via Inv"})
     assert widget.modo_nova_rota is False
 
-    # 2. _obter_setor_atual com fallback em setor padrão e quando mapa não existe em nenhum setor
+    # 2. obter_setor_atual com fallback em setor padrão e quando mapa não existe em nenhum setor
     widget.msg_mapa_proxy = mapa
     widget.dados_atuais = {"sg_idx": 99}
-    setor_fb = widget._obter_setor_atual()
+    setor_fb = widget.obter_setor_atual()
     assert setor_fb is not None
     assert setor_fb.nome == "Setor Real"
 
     mapa_fantasma = croqui_pb2.Mapa(caminho_imagem_mapa="fantasma.webp")
     widget.msg_mapa_proxy = mapa_fantasma
-    assert widget._obter_setor_atual() is None
+    assert widget.obter_setor_atual() is None
 
     # 3. mover_no_soldado onde nó já possui coordenada final (x_fim, y_fim) no proxy
     poi = mapa.pontos_de_interesse.add(uid="linha_1")
@@ -3450,7 +3450,7 @@ def test_cobertura_restante_novos_metodos(qtbot):
     widget.mover_no_soldado(QPointF(100, 100), QPointF(200, 200))
     assert undo_stack.count() == 1
 
-    # 4. _obter_setor_atual com setor plano sem atributo conteudo
+    # 4. obter_setor_atual com setor plano sem atributo conteudo
     croqui_plano = SimpleNamespace(setores_ou_grupos=[SimpleNamespace(setor="SetorDireto")])
 
     class _ModelPlano:
@@ -3459,7 +3459,7 @@ def test_cobertura_restante_novos_metodos(qtbot):
 
     widget.croqui_model = _ModelPlano()
     widget.dados_atuais = {"sg_idx": 0, "tipo": "setor"}
-    assert widget._obter_setor_atual() == "SetorDireto"
+    assert widget.obter_setor_atual() == "SetorDireto"
 
 
 def test_destaque_poi_linha_mantem_brush_transparente_e_altera_pen(qtbot):
@@ -5128,7 +5128,7 @@ def test_troca_de_mapa_durante_modo_desenho_cancela_e_nao_lanca_shiboken(qtbot):
     """Verifica se a troca de mapa durante modo_desenho cancela o modo com segurança sem gerar erro Shiboken."""
     widget = WidgetEditorMapas()
     qtbot.addWidget(widget)
-    widget._mapa_ativo_valido = lambda: True
+    widget.mapa_ativo_valido = lambda: True
 
     mapa1 = croqui_pb2.Mapa()
     mapa2 = croqui_pb2.Mapa()
@@ -5151,7 +5151,7 @@ def test_recarregamento_cena_durante_modo_nova_rota_e_modo_conversao(qtbot):
     """Verifica se recarregar ou descarregar cena durante nova rota e conversão limpa os modos com segurança."""
     widget = WidgetEditorMapas()
     qtbot.addWidget(widget)
-    widget._mapa_ativo_valido = lambda: True
+    widget.mapa_ativo_valido = lambda: True
 
     mapa1 = croqui_pb2.Mapa()
     widget.set_mapa_atual(mapa1)
@@ -5184,7 +5184,7 @@ def test_cancelar_modos_seguro_apos_cena_clear(qtbot):
     """Verifica se cancelar_modo_desenho e cancelar_modo_nova_rota não falham mesmo após cena.clear()."""
     widget = WidgetEditorMapas()
     qtbot.addWidget(widget)
-    widget._mapa_ativo_valido = lambda: True
+    widget.mapa_ativo_valido = lambda: True
 
     mapa1 = croqui_pb2.Mapa()
     widget.set_mapa_atual(mapa1)
@@ -5209,7 +5209,7 @@ def test_cancelar_modos_seguro_apos_cena_clear(qtbot):
 
 
 def test_cancelar_modos_interativos_camera_linkagem_e_cobertura_defensiva(qtbot):
-    """Garante 100% de cobertura nos ramos defensivos de _remover_item_seguro e cancelar_modos_interativos."""
+    """Garante 100% de cobertura nos ramos defensivos de remover_item_seguro e cancelar_modos_interativos."""
 
     class _ItemComFalhaNaCena:
         def scene(self):
@@ -5218,11 +5218,11 @@ def test_cancelar_modos_interativos_camera_linkagem_e_cobertura_defensiva(qtbot)
     widget = WidgetEditorMapas()
     qtbot.addWidget(widget)
 
-    # 1. _remover_item_seguro com None
-    widget._remover_item_seguro(None)
+    # 1. remover_item_seguro com None
+    widget.remover_item_seguro(None)
 
-    # 2. _remover_item_seguro com exceção
-    widget._remover_item_seguro(_ItemComFalhaNaCena())
+    # 2. remover_item_seguro com exceção
+    widget.remover_item_seguro(_ItemComFalhaNaCena())
 
     # 3. cancelar_modos_interativos com camera e linkagem
     widget.modo_camera = True
@@ -5354,8 +5354,8 @@ def test_alternar_referencias_limpa_estado_anterior_sem_residuo_no_hover_out(qtb
     assert widget.referencia_linkagem_ativa is None
     assert item0.brush.color() != QColor(0, 255, 255, 150)
 
-    # Agora o usuário seleciona a ref 1
-    widget._on_referencia_selecionada(1, ref1)
+    # Agora o usuário seleciona a ref 1 via painel de referências
+    widget.painel_referencias.selecionar_referencia(1)
     assert item1.brush.color() == QColor(0, 255, 255, 150)
     assert item0.brush.color() != QColor(0, 255, 255, 150)
 
@@ -5419,7 +5419,7 @@ def test_destacar_pois_temporariamente_apos_limpeza_de_cena_com_camera(qtbot):
 
     widget = WidgetEditorMapas()
     qtbot.addWidget(widget)
-    widget._mapa_ativo_valido = lambda: True
+    widget.mapa_ativo_valido = lambda: True
 
     mapa = croqui_pb2.Mapa()
     ref = mapa.referencias.add()
@@ -5451,7 +5451,7 @@ def test_destacar_pois_temporariamente_apos_limpeza_de_cena_sem_camera(qtbot):
 
     widget = WidgetEditorMapas()
     qtbot.addWidget(widget)
-    widget._mapa_ativo_valido = lambda: True
+    widget.mapa_ativo_valido = lambda: True
 
     mapa = croqui_pb2.Mapa()
     ref1 = mapa.referencias.add()
@@ -5479,7 +5479,7 @@ def test_iniciar_modo_camera_apos_limpeza_de_cena(qtbot):
 
     widget = WidgetEditorMapas()
     qtbot.addWidget(widget)
-    widget._mapa_ativo_valido = lambda: True
+    widget.mapa_ativo_valido = lambda: True
 
     mapa = croqui_pb2.Mapa()
     ref = mapa.referencias.add()
@@ -5507,7 +5507,7 @@ def test_transicoes_de_cena_limpam_overlays_de_camera(qtbot):
 
     widget = WidgetEditorMapas()
     qtbot.addWidget(widget)
-    widget._mapa_ativo_valido = lambda: True
+    widget.mapa_ativo_valido = lambda: True
 
     mapa1 = croqui_pb2.Mapa()
     ref = mapa1.referencias.add()
@@ -5536,8 +5536,8 @@ def test_transicoes_de_cena_limpam_overlays_de_camera(qtbot):
     assert widget.item_camera_overlay is None
 
 
-def test_item_grafico_valido_cobertura_defensiva(qtbot):
-    """Garante 100% de cobertura nos ramos defensivos de _item_grafico_valido e salvar_ajuste_camera."""
+def testitem_grafico_valido_cobertura_defensiva(qtbot):
+    """Garante 100% de cobertura nos ramos defensivos de item_grafico_valido e salvar_ajuste_camera."""
     from PySide6.QtWidgets import QGraphicsScene
 
     class _ItemComFalhaNaCena:
@@ -5548,18 +5548,18 @@ def test_item_grafico_valido_cobertura_defensiva(qtbot):
     qtbot.addWidget(widget)
 
     # 1. Item None
-    assert widget._item_grafico_valido(None) is False
+    assert widget.item_grafico_valido(None) is False
 
     # 2. Item com cena divergente da esperada
     cena1 = QGraphicsScene()
     cena2 = QGraphicsScene()
     item = QGraphicsRectItem()
     cena1.addItem(item)
-    assert widget._item_grafico_valido(item, cena_esperada=cena2) is False
-    assert widget._item_grafico_valido(item, cena_esperada=cena1) is True
+    assert widget.item_grafico_valido(item, cena_esperada=cena2) is False
+    assert widget.item_grafico_valido(item, cena_esperada=cena1) is True
 
     # 3. Exceção simulada ao acessar atributos do item
-    assert widget._item_grafico_valido(_ItemComFalhaNaCena(), cena_esperada=cena1) is False
+    assert widget.item_grafico_valido(_ItemComFalhaNaCena(), cena_esperada=cena1) is False
 
     # 4. salvar_ajuste_camera com overlay inválido ou inexistente
     mapa = croqui_pb2.Mapa()
@@ -6210,8 +6210,8 @@ def test_criacao_rapida_ponto_opaco_autovinculacao_duplicar_e_memoria_estilo(qtb
     proxy_mapa = model.obter_croqui_readonly().setores_ou_grupos[0].setor.conteudo.mapas[0]
     widget.set_mapa_atual(proxy_mapa)
 
-    # 1. Seleciona a referência no painel (ou via callback de seleção)
-    widget._on_referencia_selecionada(0, proxy_mapa.referencias[0])
+    # 1. Seleciona a referência no painel
+    widget.painel_referencias.selecionar_referencia(0)
 
     # 2. Define memória de estilo customizada e adiciona Ponto Opaco em (250, 300)
     widget._ultimo_estilo_poi["cor"] = "#FF1744"

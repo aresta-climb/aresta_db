@@ -26,6 +26,15 @@ class _ServidorOAuthFake:
         self.encerrado += 1
 
 
+def _emitir_callback_github(abertura: TelaDeAbertura, tokens: dict[str, Any]) -> None:
+    """Inicia a escuta OAuth (sem abrir navegador real) e entrega tokens via sinal público."""
+    if abertura.servidor_oauth is None:
+        with usar_dialogos_sistema_fake():
+            abertura.iniciar_login_github()
+    assert abertura.servidor_oauth is not None
+    abertura.servidor_oauth.tokens_recebidos.emit(tokens)
+
+
 @pytest.fixture
 def cliente_auth_fake() -> ClienteAuthSupabaseFake:
     return ClienteAuthSupabaseFake(
@@ -173,9 +182,9 @@ def test_tela_abertura_feedback_reenviar_codigo(qtbot, cliente_auth_fake):
     abertura.solicitar_otp()
     qtbot.waitUntil(lambda: abertura.container_auth_codigo.isVisible(), timeout=2000)
 
-    # Simula contagem zerando e reativando botão
+    # Simula contagem zerando e reativando botão via sinal timeout do QTimer
     abertura._segundos_reenvio = 1
-    abertura._atualizar_contador_reenvio()
+    abertura._timer_reenvio.timeout.emit()
     assert abertura.btn_reenviar_codigo.isEnabled()
     assert abertura.btn_reenviar_codigo.text() == "Reenviar código"
 
@@ -338,14 +347,15 @@ def test_tela_abertura_login_github_retorna_erro_trata_e_volta_para_selecao(qtbo
     qtbot.addWidget(abertura)
 
     abertura.iniciar_fluxo_login()
-    servidor_fake = _ServidorOAuthFake()
-    abertura.servidor_oauth = servidor_fake  # type: ignore[assignment]
 
     with usar_dialogos_sistema_fake() as provedor:
-        abertura._ao_receber_tokens_github({"erro": "access_denied"})
+        abertura.iniciar_login_github()
+        servidor = abertura.servidor_oauth
+        assert servidor is not None
+        servidor.tokens_recebidos.emit({"erro": "access_denied"})
         assert len(provedor.avisos) == 1
-        assert servidor_fake.encerrado == 1
         assert abertura.servidor_oauth is None
+        assert servidor._thread is None
         assert abertura.container_auth_selecao.isVisible()
         assert not abertura.container_auth_github.isVisible()
     abertura.close()
@@ -486,9 +496,9 @@ def test_tela_abertura_janela_deslizante_permite_ate_6_envios(qtbot, cliente_aut
     assert abertura.btn_reenviar_codigo.text() == "Reenviar em (3s)"
     assert len(abertura._historico_envios_otp) == 1
 
-    # Simula passagem dos 3s
+    # Simula passagem dos 3s via sinal timeout do QTimer
     for _ in range(3):
-        abertura._atualizar_contador_reenvio()
+        abertura._timer_reenvio.timeout.emit()
     assert abertura.btn_reenviar_codigo.isEnabled()
     assert abertura.btn_reenviar_codigo.text() == "Reenviar código"
     abertura.close()
@@ -699,14 +709,25 @@ def test_tela_abertura_validar_otp_codigo_tamanho_invalido(qtbot):
     abertura.close()
 
 
-def test_tela_abertura_ao_erro_validar_otp(qtbot):
+def test_tela_abertura_ao_erro_validar_otp(qtbot, cliente_auth_fake):
     """Valida que falha na validação do OTP exibe mensagem crítica e reabilita o botão."""
-    abertura = TelaDeAbertura()
+    cliente_auth_fake.configurar_falha_proxima_chamada(
+        "Código expirado", codigo_status=400, metodo="verificar_codigo_otp"
+    )
+    abertura = TelaDeAbertura(cliente_auth=cliente_auth_fake)
+    abertura.show()
     qtbot.addWidget(abertura)
 
+    abertura.iniciar_fluxo_login()
+    abertura.mostrar_formulario_email()
+    abertura.edit_email.setText("escalador@arestaclimb.com")
+    abertura.solicitar_otp()
+    qtbot.waitUntil(lambda: abertura.container_auth_codigo.isVisible(), timeout=2000)
+
     with usar_dialogos_sistema_fake() as provedor:
-        abertura._ao_erro_validar_otp(ValueError("Código expirado"))
-        assert len(provedor.erros) == 1
+        abertura.edit_codigo.setText("123456")
+        abertura.validar_otp()
+        qtbot.waitUntil(lambda: len(provedor.erros) == 1, timeout=2000)
         assert abertura.btn_validar_codigo.isEnabled()
     abertura.close()
 
@@ -966,13 +987,12 @@ def test_tela_abertura_validar_otp_falha_salvar_perfil_nao_emite_sessao_e_report
 
 
 def test_tela_abertura_receber_tokens_github_vazio_ou_tipo_invalido(qtbot):
-    """Valida que tokens inválidos ou vazios são ignorados em _ao_receber_tokens_github."""
+    """Valida que callback OAuth com dicionário vazio é ignorado sem encerrar a escuta."""
     abertura = TelaDeAbertura()
     qtbot.addWidget(abertura)
 
-    abertura._ao_receber_tokens_github(None)
-    abertura._ao_receber_tokens_github([])
-    abertura._ao_receber_tokens_github("")
+    _emitir_callback_github(abertura, {})
+    assert abertura.servidor_oauth is not None
     abertura.close()
 
 
@@ -997,7 +1017,7 @@ def test_tela_abertura_receber_tokens_github_sucesso_com_perfil_em_carencia(qtbo
     }
 
     with qtbot.waitSignal(abertura.login_concluido, timeout=3000) as bloqueador:
-        abertura._ao_receber_tokens_github(tokens)
+        _emitir_callback_github(abertura, tokens)
 
     sessao = bloqueador.args[0]
     assert sessao.email == "github@arestaclimb.com"
@@ -1044,7 +1064,7 @@ def test_tela_abertura_receber_tokens_github_primeiro_login_pre_preenche_oauth_e
     try:
         tokens = {"access_token": jwt, "refresh_token": dados["refresh_token"]}
         with qtbot.waitSignal(abertura.login_concluido, timeout=3000) as bloqueador:
-            abertura._ao_receber_tokens_github(tokens)
+            _emitir_callback_github(abertura, tokens)
     finally:
         timer.stop()
 
@@ -1083,7 +1103,7 @@ def test_tela_abertura_receber_tokens_github_dialogo_perfil_cancelado(qtbot):
     timer.timeout.connect(_rejeitar)
     timer.start()
     try:
-        abertura._ao_receber_tokens_github({"access_token": dados["access_token"]})
+        _emitir_callback_github(abertura, {"access_token": dados["access_token"]})
         qtbot.waitUntil(lambda: rejeitado["feito"], timeout=3000)
     finally:
         timer.stop()
@@ -1132,7 +1152,7 @@ def test_tela_abertura_receber_tokens_github_erro_obter_usuario_falha_fast_e_vol
         timer.timeout.connect(_fechar_erro)
         timer.start()
         try:
-            abertura._ao_receber_tokens_github({"access_token": "jwt-qualquer"})
+            _emitir_callback_github(abertura, {"access_token": "jwt-qualquer"})
             qtbot.waitUntil(lambda: erro_visto["ok"], timeout=3000)
         finally:
             timer.stop()
@@ -1157,7 +1177,17 @@ def test_tela_abertura_github_falha_salvar_perfil_e_otp_sem_jwt_falham_fast(qtbo
     from editor.core.cliente_auth_supabase_fake import ClienteAuthSupabaseFake
     from editor.views.dialogos.dialogo_perfil_autor import DialogoPerfilAutor
 
-    fake = ClienteAuthSupabaseFake(nome_autor_inicial="")
+    class _AuthOtpSemJwt(ClienteAuthSupabaseFake):
+        def __init__(self) -> None:
+            super().__init__(nome_autor_inicial="")
+            self.retornar_otp_vazio: bool = False
+
+        def verificar_codigo_otp(self, email: str, codigo: str) -> dict[str, Any]:
+            if self.retornar_otp_vazio:
+                return {"access_token": "", "user": {}}
+            return super().verificar_codigo_otp(email, codigo)
+
+    fake = _AuthOtpSemJwt()
     dados = fake.verificar_codigo_otp("github@arestaclimb.com", "123456")
     fake.configurar_falha_proxima_chamada(
         "Erro 500 salvar OAuth", codigo_status=500, metodo="salvar_perfil_publico"
@@ -1182,11 +1212,18 @@ def test_tela_abertura_github_falha_salvar_perfil_e_otp_sem_jwt_falham_fast(qtbo
     timer.timeout.connect(_conduzir)
     timer.start()
     try:
-        abertura._ao_receber_tokens_github({"access_token": dados["access_token"]})
+        _emitir_callback_github(abertura, {"access_token": dados["access_token"]})
         qtbot.waitUntil(lambda: estado["erros"] >= 1, timeout=3000)
         assert not abertura.container_auth_selecao.isHidden()
 
-        abertura._ao_sucesso_validar_otp({"access_token": "", "user": {}})
+        fake.retornar_otp_vazio = True
+        abertura.iniciar_fluxo_login()
+        abertura.mostrar_formulario_email()
+        abertura.edit_email.setText("semjwt@arestaclimb.com")
+        abertura.solicitar_otp()
+        qtbot.waitUntil(lambda: abertura.container_auth_codigo.isVisible(), timeout=2000)
+        abertura.edit_codigo.setText("123456")
+        abertura.validar_otp()
         qtbot.waitUntil(lambda: estado["erros"] >= 2, timeout=3000)
     finally:
         timer.stop()
@@ -1238,15 +1275,15 @@ def test_tela_abertura_github_jwt_ou_usuario_invalido_falha_fast_e_reporta_sentr
         timer.start()
         try:
             # 1. access_token vazio
-            abertura._ao_receber_tokens_github({"access_token": "   "})
+            _emitir_callback_github(abertura, {"access_token": "   "})
             qtbot.waitUntil(lambda: estado["erros"] >= 1, timeout=3000)
 
             # 2. obter_usuario_atual retorna valor não-dict
-            abertura._ao_receber_tokens_github({"access_token": "jwt-1"})
+            _emitir_callback_github(abertura, {"access_token": "jwt-1"})
             qtbot.waitUntil(lambda: estado["erros"] >= 2, timeout=3000)
 
             # 3. obter_usuario_atual retorna dict sem id
-            abertura._ao_receber_tokens_github({"access_token": "jwt-2"})
+            _emitir_callback_github(abertura, {"access_token": "jwt-2"})
             qtbot.waitUntil(lambda: estado["erros"] >= 3, timeout=3000)
         finally:
             timer.stop()
@@ -1289,11 +1326,13 @@ def test_tela_abertura_encerrar_desconecta_tarefas_para_timer_e_fecha_oauth(
     import threading
 
     liberador = threading.Event()
+    bloquear_envio = {"ativo": False}
 
     class _ClienteOtpLento(ClienteAuthSupabaseFake):
         def solicitar_codigo_otp(self, email: str) -> bool:
             _ = email
-            liberador.wait(timeout=2.0)
+            if bloquear_envio["ativo"]:
+                liberador.wait(timeout=2.0)
             return True
 
     abertura = TelaDeAbertura(cliente_auth=_ClienteOtpLento())
@@ -1301,8 +1340,13 @@ def test_tela_abertura_encerrar_desconecta_tarefas_para_timer_e_fecha_oauth(
     abertura.iniciar_fluxo_login()
     abertura.mostrar_formulario_email()
     abertura.edit_email.setText("escalador@arestaclimb.com")
+    # 1º envio conclui normalmente para ativar o timer de reenvio pelo fluxo real
     abertura.solicitar_otp()
-    abertura._iniciar_temporizador_reenvio()
+    qtbot.waitUntil(lambda: abertura._timer_reenvio.isActive(), timeout=2000)
+
+    # Envios seguintes ficam pendentes em background para testar encerramento com tarefas concorrentes
+    bloquear_envio["ativo"] = True
+    abertura.solicitar_otp()
     servidor_fake = _ServidorOAuthFake()
     abertura.servidor_oauth = servidor_fake  # type: ignore[assignment]
 

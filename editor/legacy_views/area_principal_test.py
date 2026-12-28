@@ -1137,7 +1137,7 @@ def test_publicar_croqui_instancia_publish_controller_corretamente(qtbot, tmp_pa
         qtbot.waitUntil(
             lambda: (
                 len(dialogos_fake.avisos) == 1
-                and not ctrl._tem_worker_ativo()
+                and not ctrl.tem_worker_ativo()
                 and not ctrl._workers_finalizando
             ),
             timeout=5000,
@@ -1669,13 +1669,13 @@ def test_recuperacao_crash_edicao_repeated_creditos_com_undo_visual_imediato(
     assert not janela2.historico.obter_pilha().canUndo()
 
 
-def test_on_salvar_erro_delega_para_exibir_dialogo_erro_salvamento(janela_principal):
+def testtratar_salvar_erro_delega_para_exibir_dialogo_erro_salvamento(janela_principal):
     janela = janela_principal
     janela._salvando = True
 
     dialogos = _executar_com_dialogo_erro_salvamento(
         janela,
-        lambda: janela._on_salvar_erro("Erro de compilação teste", "Traceback detalhado teste"),
+        lambda: janela.tratar_salvar_erro("Erro de compilação teste", "Traceback detalhado teste"),
     )
 
     assert janela._salvando is False
@@ -1774,7 +1774,7 @@ def test_pagina_betas_carregamento_sob_demanda(qtbot):
     assert pagina.painel is painel
 
 
-def test_janela_principal_lazy_loading_mapas_ao_trocar_pagina(criar_janela):
+def test_janela_principal_lazy_loading_mapas_aotrocar_pagina(criar_janela):
     """Garante que JanelaPrincipal só instancia o editor de mapas ao navegar para a aba."""
     janela = criar_janela()
     assert janela.pagina_mapas.editor is None
@@ -1784,17 +1784,17 @@ def test_janela_principal_lazy_loading_mapas_ao_trocar_pagina(criar_janela):
     assert janela.pagina_mapas.editor is not None
 
 
-def test_on_salvar_sucesso_com_erros_de_compilacao_define_clean_e_alimenta_compilacao_controller(
+def testtratar_salvar_sucesso_com_erros_de_compilacao_define_clean_e_alimenta_compilacao_controller(
     janela_principal,
 ):
-    """Garante que _on_salvar_sucesso define setClean e alimenta compilacao_controller mesmo com erros."""
+    """Garante que tratar_salvar_sucesso define setClean e alimenta compilacao_controller mesmo com erros."""
     janela = janela_principal
     janela._salvando = True
 
     erros = ["Erro de sintaxe no croqui.yaml", "Aviso: via sem grau"]
     undo_idx = janela.historico.obter_pilha().index()
 
-    janela._on_salvar_sucesso(
+    janela.tratar_salvar_sucesso(
         caminho_retornado=Path("/fake/path"),
         erros=erros,
         houve_renomeacao=False,
@@ -1852,7 +1852,7 @@ def test_exibir_conexao_celular_sem_workspace_mostra_aviso(janela_principal):
         assert len(dialogos_fake.avisos) == 1
         assert "Abra um croqui" in dialogos_fake.avisos[0].mensagem
     # Sem workspace, inatividade e publicação são no-op seguros
-    janela_principal._ao_detectar_inatividade_celular()
+    janela_principal.tratar_inatividade_celular()
     janela_principal.publicar_croqui()
     assert janela_principal._publish_controller is None
 
@@ -1874,7 +1874,7 @@ def test_foco_navegacao_habilitada_historico_e_recarregamento_pagina_navegacao(
     assert janela.stack.currentWidget() is janela.pagina_navegacao
     editor_nav_antes = janela.pagina_navegacao.editor
     assert editor_nav_antes is not None
-    assert janela._obter_widget_alvo_mcp("navegacao") is editor_nav_antes
+    assert janela.obter_widget_alvo_mcp("navegacao") is editor_nav_antes
     # Refocar enquanto já está em Navegação mantém a aba ativa sem erro
     janela.croqui_model.notificar_foco_requisitado("page:navegacao")
     assert janela.stack.currentWidget() is janela.pagina_navegacao
@@ -1999,7 +1999,7 @@ def _criar_janela_com_workspace_sincronizavel(criar_janela, tmp_path, sufixo: st
     return janela, ws, submissao_fake, pasta_db
 
 
-def test_on_sincronizacao_conflito_exibe_dialogo_e_resolve_manter_local(criar_janela, tmp_path):
+def testtratar_sincronizacao_conflito_exibe_dialogo_e_resolve_manter_local(criar_janela, tmp_path):
     from PySide6.QtCore import QTimer
     from PySide6.QtWidgets import QApplication, QMessageBox
 
@@ -2037,7 +2037,7 @@ def test_on_sincronizacao_conflito_exibe_dialogo_e_resolve_manter_local(criar_ja
     timer.timeout.connect(_interagir_modais)
     timer.start(10)
     try:
-        janela._on_sincronizacao_conflito(
+        janela.tratar_sincronizacao_conflito(
             resultado=ResultadoSincronizacao(
                 status=StatusSincronizacao.CONFLITO,
                 mensagem="Conflito",
@@ -2072,7 +2072,7 @@ def test_on_sincronizacao_conflito_exibe_dialogo_e_resolve_manter_local(criar_ja
     assert janela.croqui_model.obter_croqui_readonly().nome == "Pedra do Baú Resolvida Local"
 
 
-def test_on_sincronizacao_conflito_exibe_dialogo_e_resolve_usar_remoto(criar_janela, tmp_path):
+def testtratar_sincronizacao_conflito_exibe_dialogo_e_resolve_usar_remoto(criar_janela, tmp_path):
     from PySide6.QtCore import QTimer
     from PySide6.QtWidgets import QApplication, QMessageBox
 
@@ -2110,7 +2110,7 @@ def test_on_sincronizacao_conflito_exibe_dialogo_e_resolve_usar_remoto(criar_jan
     timer.timeout.connect(_interagir_modais)
     timer.start(10)
     try:
-        janela._on_sincronizacao_conflito(
+        janela.tratar_sincronizacao_conflito(
             resultado=ResultadoSincronizacao(
                 status=StatusSincronizacao.CONFLITO,
                 mensagem="Conflito",
@@ -2144,7 +2144,7 @@ def test_on_sincronizacao_conflito_exibe_dialogo_e_resolve_usar_remoto(criar_jan
     assert janela.croqui_model.obter_croqui_readonly().nome == "Pedra do Baú Do GitHub"
 
 
-def test_on_sincronizacao_conflito_cancelar_nao_chama_resolver(criar_janela, tmp_path):
+def testtratar_sincronizacao_conflito_cancelar_nao_chama_resolver(criar_janela, tmp_path):
     from PySide6.QtCore import QTimer
     from PySide6.QtWidgets import QApplication
 
@@ -2166,7 +2166,7 @@ def test_on_sincronizacao_conflito_cancelar_nao_chama_resolver(criar_janela, tmp
     timer.timeout.connect(_interagir_modais)
     timer.start(10)
     try:
-        janela._on_sincronizacao_conflito(
+        janela.tratar_sincronizacao_conflito(
             resultado=ResultadoSincronizacao(
                 status=StatusSincronizacao.CONFLITO,
                 mensagem="Conflito",
@@ -2185,7 +2185,7 @@ def test_on_sincronizacao_conflito_cancelar_nao_chama_resolver(criar_janela, tmp
     assert len(diario.ler_diario_pendente()) == 1
 
 
-def test_on_sincronizacao_sucesso_nao_silencioso_exibe_messagebox(criar_janela, tmp_path):
+def testtratar_sincronizacao_sucesso_nao_silencioso_exibe_messagebox(criar_janela, tmp_path):
     from PySide6.QtCore import QTimer
     from PySide6.QtWidgets import QApplication, QMessageBox
 
@@ -2224,7 +2224,7 @@ def test_on_sincronizacao_sucesso_nao_silencioso_exibe_messagebox(criar_janela, 
     timer.timeout.connect(_fechar_msgbox)
     timer.start(10)
     try:
-        janela._on_sincronizacao_sucesso(
+        janela.tratar_sincronizacao_sucesso(
             ResultadoSincronizacao(
                 status=StatusSincronizacao.MESCLADO,
                 mensagem="Sincronizado 100%",
@@ -2273,7 +2273,7 @@ def test_pausar_retomar_disco_silencioso_conflito_e_schema_incompativel(criar_ja
     # 2. Conflito em modo silencioso NÃO abre diálogo modal e emite notificação discreta
     notificacoes: list[str] = []
     janela.exibir_notificacao = notificacoes.append  # type: ignore[method-assign]
-    janela._on_sincronizacao_conflito(
+    janela.tratar_sincronizacao_conflito(
         resultado=ResultadoSincronizacao(
             status=StatusSincronizacao.CONFLITO,
             mensagem="Conflito silencioso",
@@ -2292,7 +2292,7 @@ def test_pausar_retomar_disco_silencioso_conflito_e_schema_incompativel(criar_ja
 
     # 3. SCHEMA_INCOMPATIVEL em modo silencioso notifica e retoma operações de disco
     janela.pausar_operacoes_disco()
-    janela._on_sincronizacao_schema_incompativel(
+    janela.tratar_sincronizacao_schema_incompativel(
         ResultadoSincronizacao(
             status=StatusSincronizacao.SCHEMA_INCOMPATIVEL,
             mensagem="Migração 99 incompatível com o editor",
@@ -2303,7 +2303,7 @@ def test_pausar_retomar_disco_silencioso_conflito_e_schema_incompativel(criar_ja
     assert any("99" in m for m in notificacoes)
 
 
-def test_on_sincronizacao_sucesso_silencioso_exibe_notificacao(criar_janela, tmp_path):
+def testtratar_sincronizacao_sucesso_silencioso_exibe_notificacao(criar_janela, tmp_path):
     from PySide6.QtWidgets import QApplication
 
     from editor.core.serializacao_util import serializar_yaml
@@ -2328,7 +2328,7 @@ def test_on_sincronizacao_sucesso_silencioso_exibe_notificacao(criar_janela, tmp
         encoding="utf-8",
     )
 
-    janela._on_sincronizacao_sucesso(
+    janela.tratar_sincronizacao_sucesso(
         ResultadoSincronizacao(
             status=StatusSincronizacao.MESCLADO,
             mensagem="Sincronizado em segundo plano",
@@ -2351,18 +2351,18 @@ def test_on_sincronizacao_sucesso_silencioso_exibe_notificacao(criar_janela, tmp
     assert janela.croqui_model.obter_croqui_readonly().nome == "Sincronizado Silenciosamente"
 
 
-def test_on_sincronizacao_aviso_nao_silencioso_exibe_messagebox(janela_principal):
+def testtratar_sincronizacao_aviso_nao_silencioso_exibe_messagebox(janela_principal):
     janela = janela_principal
     with usar_dialogos_sistema_fake() as dialogos_fake:
-        janela._on_sincronizacao_aviso("Já atualizado", silencioso=False)
+        janela.tratar_sincronizacao_aviso("Já atualizado", silencioso=False)
         assert len(dialogos_fake.informacoes) == 1
         assert "Já atualizado" in dialogos_fake.informacoes[0].mensagem
 
 
-def test_on_sincronizacao_erro_nao_silencioso_exibe_warning(janela_principal):
+def testtratar_sincronizacao_erro_nao_silencioso_exibe_warning(janela_principal):
     janela = janela_principal
     with usar_dialogos_sistema_fake() as dialogos_fake:
-        janela._on_sincronizacao_erro("Falha de rede", silencioso=False)
+        janela.tratar_sincronizacao_erro("Falha de rede", silencioso=False)
         assert len(dialogos_fake.avisos) == 1
         assert "Falha de rede" in dialogos_fake.avisos[0].mensagem
 
@@ -2425,8 +2425,8 @@ def test_janela_principal_integra_servidor_mcp_e_dialogo_conexao(
     assert janela.gerenciador_agente_ia is None
     assert janela.acao_nav_navegacao.isVisible() is False
     assert janela.acao_nav_traducoes.isVisible() is True
-    assert janela._obter_widget_alvo_mcp("navegacao") is None
-    assert janela._obter_widget_alvo_mcp("traducoes") is not None
+    assert janela.obter_widget_alvo_mcp("navegacao") is None
+    assert janela.obter_widget_alvo_mcp("traducoes") is not None
     assert janela.servidor_mcp is not None
     assert janela.servidor_mcp.esta_ativo
 
@@ -2444,13 +2444,13 @@ def test_janela_principal_integra_servidor_mcp_e_dialogo_conexao(
     assert "aresta_listar_betas_nao_scorados" in ferramentas
 
     # Verifica os callbacks de visão e seleção da JanelaPrincipal
-    assert janela._obter_widget_alvo_mcp("painel") is not None
-    assert janela._obter_widget_alvo_mcp("dados") is not None
-    assert janela._obter_widget_alvo_mcp("imagens") is not None
-    assert janela._obter_widget_alvo_mcp("mapas") is not None
-    assert janela._obter_widget_alvo_mcp("janela") is janela
+    assert janela.obter_widget_alvo_mcp("painel") is not None
+    assert janela.obter_widget_alvo_mcp("dados") is not None
+    assert janela.obter_widget_alvo_mcp("imagens") is not None
+    assert janela.obter_widget_alvo_mcp("mapas") is not None
+    assert janela.obter_widget_alvo_mcp("janela") is janela
 
-    selecao = janela._obter_selecao_mcp()
+    selecao = janela.obter_selecao_mcp()
     assert selecao["pagina"] == "painel"
 
     # Aciona a ação de menu e fecha o DialogoConexaoMcp real via QTimer
@@ -2627,7 +2627,7 @@ def test_janela_principal_usa_dependencias_injetadas_submissao_loja_e_celular(
         qtbot.waitUntil(
             lambda: (
                 len(dialogos_fake.avisos) == 1
-                and not ctrl._tem_worker_ativo()
+                and not ctrl.tem_worker_ativo()
                 and not ctrl._workers_finalizando
             ),
             timeout=5000,
@@ -2647,10 +2647,10 @@ def test_janela_principal_usa_dependencias_injetadas_submissao_loja_e_celular(
 
     # 3. Abrir diálogo de celular deve usar fabrica_servidor_celular injetada
     QTimer.singleShot(30, lambda: janela.dialogo_celular and janela.dialogo_celular.accept())
-    janela._abrir_dialogo_conexao_celular()
+    janela.abrir_dialogo_conexao_celular()
     assert len(instancias_celular) == 1
     assert instancias_celular[0].iniciado is True
-    janela._encerrar_servidor_celular()
+    janela.encerrar_servidor_celular()
     assert instancias_celular[0].parado is True
 
 
@@ -2704,7 +2704,7 @@ def test_fechar_janela_e_recarregar_pagina_dados_limpa_recursos_celular_e_timers
     )
     qtbot.addWidget(janela)
     QTimer.singleShot(20, lambda: janela.dialogo_celular and janela.dialogo_celular.accept())
-    janela._abrir_dialogo_conexao_celular()
+    janela.abrir_dialogo_conexao_celular()
     assert janela.servidor_celular is not None
     assert janela.monitor_inatividade is not None
 
@@ -2716,7 +2716,7 @@ def test_fechar_janela_e_recarregar_pagina_dados_limpa_recursos_celular_e_timers
 def test_janela_principal_aba_betas_visivel_e_foco_requisitado_navega_para_escalada(
     criar_janela,
 ) -> None:
-    """Valida que a aba Betas está visível e que _on_foco_requisitado('page:betas/<uid>') abre e filtra o PainelCuradoria."""
+    """Valida que a aba Betas está visível e que tratar_foco_requisitado('page:betas/<uid>') abre e filtra o PainelCuradoria."""
     from PySide6.QtGui import QUndoStack
 
     from aresta_api.proto.generated import croqui_pb2
@@ -2737,7 +2737,7 @@ def test_janela_principal_aba_betas_visivel_e_foco_requisitado_navega_para_escal
     ctrl = CroquiController(model, QUndoStack())
     janela.pagina_betas.carregar_betas(model=model, controller=ctrl)
 
-    janela._on_foco_requisitado("page:betas/esc_alvo")
+    janela.tratar_foco_requisitado("page:betas/esc_alvo")
     assert janela.stack.currentWidget() is janela.pagina_betas
     assert janela.pagina_betas.painel is not None
     assert janela.pagina_betas.painel.filtro_escalada_uid == "esc_alvo"
@@ -2746,14 +2746,14 @@ def test_janela_principal_aba_betas_visivel_e_foco_requisitado_navega_para_escal
 def test_janela_principal_foco_requisitado_navega_entre_painel_e_dados(
     criar_janela,
 ) -> None:
-    """Valida que _on_foco_requisitado('page:dados/...') e ('page:painel') alternam entre PaginaDados e PaginaPainel."""
+    """Valida que tratar_foco_requisitado('page:dados/...') e ('page:painel') alternam entre PaginaDados e PaginaPainel."""
     janela = criar_janela()
     assert janela.stack.currentWidget() is janela.pagina_painel
 
-    janela._on_foco_requisitado("page:dados/node:root/node:Croqui")
+    janela.tratar_foco_requisitado("page:dados/node:root/node:Croqui")
     assert janela.stack.currentWidget() is janela.pagina_dados
 
-    janela._on_foco_requisitado("page:painel")
+    janela.tratar_foco_requisitado("page:painel")
     assert janela.stack.currentWidget() is janela.pagina_painel
 
 
@@ -3066,7 +3066,7 @@ def test_sincronizacao_externa_mesclada_invalida_diarios_e_recarrega_croqui_sem_
         ),
         encoding="utf-8",
     )
-    janela._on_sincronizacao_sucesso(
+    janela.tratar_sincronizacao_sucesso(
         ResultadoSincronizacao(
             status=StatusSincronizacao.MESCLADO,
             mensagem="Commits mesclados.",
@@ -3182,8 +3182,8 @@ def test_janela_principal_ciclo_vida_trava_por_croqui_e_renomeacao(
 
         # Chamada idempotente para o mesmo ID e para ID vazio mantém a trava ativa intacta
         srv_atual = janela_a.servidor_trava_croqui
-        janela_a._atualizar_trava_croqui("croqui_trava_a_novo")
-        janela_a._atualizar_trava_croqui("")
+        janela_a.atualizar_trava_croqui("croqui_trava_a_novo")
+        janela_a.atualizar_trava_croqui("")
         assert janela_a.servidor_trava_croqui is srv_atual
     finally:
         watchdog_modais.stop()
@@ -3280,9 +3280,9 @@ def test_janela_principal_abas_lazy_pacote_precarregado_e_recuperacao_pos_show(
         assert "Nome Pos Show" in (pasta_db / "croqui.yaml").read_text(encoding="utf-8")
 
         # Navegar para Dados (1) e Imagens (2) instancia cada editor sob demanda
-        janela._trocar_pagina(1)
+        janela.trocar_pagina(1)
         assert janela.pagina_dados.tem_editor_instanciado() is True
-        janela._trocar_pagina(2)
+        janela.trocar_pagina(2)
         assert janela.pagina_imagens.tem_editor_instanciado() is True
         assert janela.pagina_imagens.editor.list_widget.count() == 1
     finally:
@@ -3559,7 +3559,7 @@ def test_janela_principal_integra_janelas_background_pilulas_toolbar_salvamento_
         assert janela_b.gerenciador_tarefas_bg.possui_tarefas_abertas() is False
 
         # Abre Coleta de Betas no Croqui A (não-modal) -> Croqui B permanece sem tarefas
-        janela_a._trocar_pagina(5)  # Aba Betas
+        janela_a.trocar_pagina(5)  # Aba Betas
         painel_betas = janela_a.pagina_betas.garantir_painel_criado()
         dlg_betas = painel_betas.abrir_wizard_coleta()
         assert dlg_betas is not None
@@ -3569,7 +3569,7 @@ def test_janela_principal_integra_janelas_background_pilulas_toolbar_salvamento_
         dlg_betas.extratores = []  # Coleta rápida determinística sem rede
 
         # Enquanto a janela de Betas está aberta, usuário navega livremente para Dados e inicia Mapa de Pontos!
-        janela_a._trocar_pagina(1)  # Aba Dados
+        janela_a.trocar_pagina(1)  # Aba Dados
         ed_dados = janela_a.pagina_dados.garantir_editor_criado()
         ed_dados.selecionar_por_caminho_no("node:root/node:Croqui")
         QApplication.processEvents()
@@ -3598,7 +3598,7 @@ def test_janela_principal_integra_janelas_background_pilulas_toolbar_salvamento_
         # Verifica que ações contextuais de página entram ANTES do espaçador direito (pílulas sempre à direita)
         acao_ctx = QAction("Ação Contextual Teste", janela_a)
         janela_a.pagina_painel.obter_acoes_contextuais = lambda: [acao_ctx]  # type: ignore[method-assign]
-        janela_a._trocar_pagina(0)
+        janela_a.trocar_pagina(0)
         acoes_tb = janela_a.toolbar_superior.actions()
         assert acoes_tb.index(acao_ctx) < acoes_tb.index(janela_a._acao_pilulas_background)
 
@@ -3629,7 +3629,7 @@ def test_janela_principal_integra_janelas_background_pilulas_toolbar_salvamento_
         # A janela de malha ainda está aberta; recarregar o croqui (ou fechar a janela) encerra tudo limpo
         assert dlg_malha.isVisible() is True
         janela_a.historico.flush_diario_pendente()
-        janela_a._descartar_diario_pendente()
+        janela_a.descartar_diario_pendente()
         janela_a.carregar_croqui(sincronizar_remoto=False)
         assert dlg_malha.isVisible() is False
         assert janela_a.gerenciador_tarefas_bg.possui_tarefas_abertas() is False
@@ -3776,9 +3776,9 @@ def test_janela_principal_painel_agente_ia_persistencia_barreira_salvamento_e_li
             # Valida barreira de salvamento no DespachanteQt
             assert janela.despachante_mcp is not None
             assert janela.despachante_mcp.esta_pausado_para_salvamento() is False
-            janela._pausar_despachante_mcp_salvamento()
+            janela.pausar_despachante_mcp_salvamento()
             assert janela.despachante_mcp.esta_pausado_para_salvamento() is True
-            janela._retomar_despachante_mcp_salvamento()
+            janela.retomar_despachante_mcp_salvamento()
             assert janela.despachante_mcp.esta_pausado_para_salvamento() is False
 
             # Fechamento forçado (_forcar_fechamento=True) DEVE limpar sessão ACP e cwd isolado
@@ -3812,8 +3812,8 @@ def test_janela_principal_painel_agente_ia_persistencia_barreira_salvamento_e_li
 def test_aba_traducoes_navegacao_introspeccao_mcp_e_submissao_i18n(qtbot, tmp_path):
     """
     Garante que `PaginaTraducoes` é lazy-loaded no índice 7 sem deslocar índices 0..6,
-    integra `_on_foco_requisitado('page:traducoes')`, `_obter_widget_alvo_mcp('traducoes')`,
-    `_obter_selecao_mcp()`, `aresta_focar_elemento`, e que `ServicoSubmissao` inclui `i18n/*.yaml`.
+    integra `tratar_foco_requisitado('page:traducoes')`, `obter_widget_alvo_mcp('traducoes')`,
+    `obter_selecao_mcp()`, `aresta_focar_elemento`, e que `ServicoSubmissao` inclui `i18n/*.yaml`.
     """
     from editor.core.servico_submissao import ServicoSubmissao
     from editor.core.traducoes_croqui import (
@@ -3867,7 +3867,7 @@ def test_aba_traducoes_navegacao_introspeccao_mcp_e_submissao_i18n(qtbot, tmp_pa
         assert janela.acao_nav_navegacao.isVisible() is False
 
         # Foco em page:navegacao continua ignorado sem flag experimental
-        janela._on_foco_requisitado("page:navegacao")
+        janela.tratar_foco_requisitado("page:navegacao")
         assert janela.stack.currentIndex() == 0
         assert janela.pagina_navegacao.editor is None
 
@@ -3877,11 +3877,11 @@ def test_aba_traducoes_navegacao_introspeccao_mcp_e_submissao_i18n(qtbot, tmp_pa
         assert janela.stack.indexOf(janela.pagina_traducoes) == 7
 
         # Navegação via URI page:traducoes e introspecção MCP funcionam por padrão
-        janela._on_foco_requisitado("page:traducoes/ja")
+        janela.tratar_foco_requisitado("page:traducoes/ja")
         assert janela.stack.currentIndex() == 7
         assert janela.pagina_traducoes.tem_editor_instanciado() is True
-        assert janela._obter_selecao_mcp()["pagina"] == "traducoes"
-        widget_alvo = janela._obter_widget_alvo_mcp("traducoes")
+        assert janela.obter_selecao_mcp()["pagina"] == "traducoes"
+        widget_alvo = janela.obter_widget_alvo_mcp("traducoes")
         assert widget_alvo is janela.pagina_traducoes.editor
         assert janela.pagina_traducoes.editor.combo_idioma.currentData() == "ja"
 
@@ -3934,7 +3934,7 @@ def test_desfazer_consolida_edicao_markdown_pendente_antes_de_executar_undo(
         assert janela.historico.obter_pilha().index() == 1
 
         # Abre aba Dados -> nó Explorar e digita no Markdown (armando o timer de 250 ms sem perder foco)
-        janela._trocar_pagina(1)
+        janela.trocar_pagina(1)
         ed = janela.pagina_dados.editor_dados
         assert ed is not None
         modelo = ed.tree_model
@@ -3978,8 +3978,8 @@ def test_area_principal_sincronizacao_assincrona_pausa_sem_wait_e_caminhos_erro_
     - executar_com_disco_pausado encadeia em salvamento_finalizado quando _salvando=True (sem .wait());
     - sincronizar_croqui bloqueia reentrada e mantém disco pausado durante a recarga assíncrona;
     - SCHEMA_INCOMPATIVEL em modo explícito exibe aviso;
-    - _recarregar_apos_sincronizacao_externa fila recarga pendente, trata erro de recarga e workspace=None;
-    - _on_sincronizacao_conflito bloqueia reentrada e trata falha em TarefaResolucaoConflitoPR.
+    - recarregar_apos_sincronizacao_externa fila recarga pendente, trata erro de recarga e workspace=None;
+    - tratar_sincronizacao_conflito bloqueia reentrada e trata falha em TarefaResolucaoConflitoPR.
     """
     from PySide6.QtCore import QTimer
     from PySide6.QtWidgets import QApplication, QMessageBox
@@ -4096,15 +4096,15 @@ def test_area_principal_sincronizacao_assincrona_pausa_sem_wait_e_caminhos_erro_
         assert janela._operacoes_disco_pausadas == 0
         janela._tarefa_sincronizacao = None
 
-        # 4. _recarregar_apos_sincronizacao_externa enfileira recarga pendente e trata erro de recarga
+        # 4. recarregar_apos_sincronizacao_externa enfileira recarga pendente e trata erro de recarga
         cb_pendentes: list[str] = []
         janela._tarefa_recarregamento = _WorkerRodando()
-        janela._recarregar_apos_sincronizacao_externa(
+        janela.recarregar_apos_sincronizacao_externa(
             callback_concluido=lambda: cb_pendentes.append("ok")
         )
         assert janela._recarga_pendente is not None
         janela._tarefa_recarregamento = None
-        janela._limpar_tarefa_recarregamento()
+        janela.limpar_tarefa_recarregamento()
         qtbot.waitUntil(lambda: cb_pendentes == ["ok"], timeout=5000)
         qtbot.waitUntil(lambda: janela._tarefa_recarregamento is None, timeout=5000)
         assert janela._operacoes_disco_pausadas == 0
@@ -4113,7 +4113,7 @@ def test_area_principal_sincronizacao_assincrona_pausa_sem_wait_e_caminhos_erro_
         (pasta_exp / "database" / "croqui.yaml").write_text(
             ":::invalido:::\n  [\n", encoding="utf-8"
         )
-        janela._recarregar_apos_sincronizacao_externa()
+        janela.recarregar_apos_sincronizacao_externa()
         qtbot.waitUntil(
             lambda: any("Não foi possível recarregar o croqui" in m for m in modais_vistos),
             timeout=5000,
@@ -4124,7 +4124,7 @@ def test_area_principal_sincronizacao_assincrona_pausa_sem_wait_e_caminhos_erro_
 
         # 5. Conflito explícito com falha em resolver_conflito_pr -> exibe erro e retoma disco + guarda de reentrada
         janela._tarefa_resolucao_conflito = _WorkerRodando()
-        janela._on_sincronizacao_conflito(
+        janela.tratar_sincronizacao_conflito(
             resultado=type("_R", (), {"arquivos_conflito": ["croqui.yaml"]})(),
             servico=servico,
             id_croqui="br_mg_sync_cov",
@@ -4147,17 +4147,17 @@ def test_area_principal_sincronizacao_assincrona_pausa_sem_wait_e_caminhos_erro_
         qtbot.waitUntil(lambda: janela._tarefa_resolucao_conflito is None, timeout=5000)
         assert janela._operacoes_disco_pausadas == 0
 
-        # 6. _recarregar_apos_sincronizacao_externa com workspace=None aciona callback imediatamente
+        # 6. recarregar_apos_sincronizacao_externa com workspace=None aciona callback imediatamente
         ws_orig = janela.workspace
         janela.workspace = None
         cb_sem_ws: list[bool] = []
-        janela._recarregar_apos_sincronizacao_externa(
+        janela.recarregar_apos_sincronizacao_externa(
             callback_concluido=lambda: cb_sem_ws.append(True)
         )
         assert cb_sem_ws == [True]
         janela.workspace = ws_orig
 
-        # 7. P2-R2-2: exceção em acao() de executar_com_disco_pausado / _drenar_acoes_pos_salvamento retoma disco
+        # 7. P2-R2-2: exceção em acao() de executar_com_disco_pausado / drenar_acoes_pos_salvamento retoma disco
         # e segundo sincronizar_croqui durante _salvando=True é ignorado (sem duplicar fila)
         def _falha_acao() -> None:
             raise RuntimeError("falha acao disco")
@@ -4170,7 +4170,7 @@ def test_area_principal_sincronizacao_assincrona_pausa_sem_wait_e_caminhos_erro_
         janela.executar_com_disco_pausado(_falha_acao)
         janela._salvando = False
         with pytest.raises(RuntimeError, match="falha acao disco"):
-            janela._drenar_acoes_pos_salvamento()
+            janela.drenar_acoes_pos_salvamento()
         assert janela._operacoes_disco_pausadas == 0
 
         janela._salvando = True
@@ -4181,21 +4181,21 @@ def test_area_principal_sincronizacao_assincrona_pausa_sem_wait_e_caminhos_erro_
         assert len(janela._acoes_pos_salvamento) == 1
         janela._salvando = False
         janela._tarefa_sincronizacao = None
-        janela._encerrar_recursos_janela()
+        janela.encerrar_recursos_janela()
         assert janela._acoes_pos_salvamento == []
         janela.retomar_operacoes_disco()
         assert janela._operacoes_disco_pausadas == 0
 
-        # 8. P2-R2-3: _obter_publish_controller_mcp reutiliza instância ativa com worker em curso
-        ctrl_1 = janela._obter_publish_controller_mcp()
+        # 8. P2-R2-3: obter_publish_controller_mcp reutiliza instância ativa com worker em curso
+        ctrl_1 = janela.obter_publish_controller_mcp()
         ctrl_1._worker_pr = _WorkerRodando()
-        ctrl_2 = janela._obter_publish_controller_mcp()
+        ctrl_2 = janela.obter_publish_controller_mcp()
         assert ctrl_2 is ctrl_1
         ctrl_1._worker_pr = None
 
-        # 9. _encerrar_recursos_janela aguarda tarefas ativas no encerramento
+        # 9. encerrar_recursos_janela aguarda tarefas ativas no encerramento
         janela._tarefa_recarregamento = _WorkerRodando()
-        janela._encerrar_recursos_janela()
+        janela.encerrar_recursos_janela()
         janela._tarefa_recarregamento = None
     finally:
         timer.stop()
@@ -4249,7 +4249,7 @@ def test_jornada_e2e_traducoes_criar_traduzir_salvar_recompilar_trocar_idioma_e_
         )
 
         # 2. Abre aba Traduções e traduz EN e AR sem esperar 250ms de debounce
-        janela._trocar_pagina(7)
+        janela.trocar_pagina(7)
         editor_trad = janela.pagina_traducoes.editor
         assert editor_trad is not None
         assert editor_trad.combo_idioma.currentData() == "en"
@@ -4262,7 +4262,7 @@ def test_jornada_e2e_traducoes_criar_traduzir_salvar_recompilar_trocar_idioma_e_
 
         editor_trad.editor_traducao.setPlainText("منحدر كلاسيكي.")
         # Troca de aba para Painel -> consolida AR automaticamente
-        janela._trocar_pagina(0)
+        janela.trocar_pagina(0)
         ent_ar = janela.croqui_model.obter_entrada_traducao_memoria("ar", croqui_ro.uid, "resumo")
         assert ent_ar is not None and ent_ar.texto == "منحدر كلاسيكي."
 
@@ -4279,7 +4279,7 @@ def test_jornada_e2e_traducoes_criar_traduzir_salvar_recompilar_trocar_idioma_e_
         assert not (pasta_comp / "br_mg_e2e_trad").exists()
 
         # 4. Remove tradução AR e faz 2º salvamento -> remove ar.yaml e compilado/traducoes/ar.binarypb
-        janela._trocar_pagina(7)
+        janela.trocar_pagina(7)
         editor_trad.combo_idioma.setCurrentIndex(editor_trad.combo_idioma.findData("ar"))
         qtbot.mouseClick(editor_trad.btn_limpar, Qt.MouseButton.LeftButton)
         with qtbot.waitSignal(janela.salvamento_finalizado, timeout=15000):
@@ -4290,7 +4290,7 @@ def test_jornada_e2e_traducoes_criar_traduzir_salvar_recompilar_trocar_idioma_e_
         assert not (pasta_comp / "traducoes" / "ar.binarypb").exists()
 
         # 5. Troca idioma_original para 'en' na aba Dados (com confirmação) e salva -> limpa i18n/ e compilado/traducoes/
-        janela._trocar_pagina(1)
+        janela.trocar_pagina(1)
         form_dados = janela.pagina_dados.editor_dados.form_padrao
         confirmacoes: list[str] = []
         form_dados._executor_confirmacao_idioma = lambda _p, _t, m, _b, _d: (
@@ -4315,7 +4315,7 @@ def test_jornada_e2e_traducoes_criar_traduzir_salvar_recompilar_trocar_idioma_e_
         assert janela.croqui_model.obter_croqui_readonly().idioma_original == "pt-BR"
         assert janela.croqui_model.obter_sidecar_traducao("en") is not None
 
-        janela._trocar_pagina(7)
+        janela.trocar_pagina(7)
         editor_trad.combo_idioma.setCurrentIndex(editor_trad.combo_idioma.findData("en"))
         editor_trad.editor_traducao.setPlainText("Temp pending before undo")
         # Chama desfazer imediatamente com timer pendente -> consolida antes de desfazer (volta para Classic limestone crag.)
@@ -4445,7 +4445,7 @@ def test_jornada_e2e_traducoes_inline_popover_qualidade_e_banner_acp_mcp(
             assert "TODOS os idiomas-alvo pendentes" in prompt_croqui_enviado
 
             # Aba Dados -> pílula inline no campo resumo -> popover -> clique em 'ar' salta com foco exato e RTL
-            janela_acp._trocar_pagina(1)
+            janela_acp.trocar_pagina(1)
             editor_dados = janela_acp.pagina_dados.editor_dados
             botoes = {
                 (b.uid, b.campo): b
@@ -4462,7 +4462,7 @@ def test_jornada_e2e_traducoes_inline_popover_qualidade_e_banner_acp_mcp(
             assert editor_trad.editor_traducao.layoutDirection() == Qt.LayoutDirection.RightToLeft
 
             # Popover -> botão "Traduzir este campo com IA" envia prompt filtrado por uid/campo
-            janela_acp._trocar_pagina(1)
+            janela_acp.trocar_pagina(1)
             popover2 = botao_resumo.abrir_popover()
             assert popover2 is not None
             qtd_antes = len(fake_acp.prompts_recebidos)
@@ -4499,7 +4499,7 @@ def test_jornada_e2e_traducoes_inline_popover_qualidade_e_banner_acp_mcp(
                 None,
                 "Setor para fluxo MCP.",
             )
-            janela_mcp._trocar_pagina(7)
+            janela_mcp.trocar_pagina(7)
             ed_mcp = janela_mcp.pagina_traducoes.editor
             assert ed_mcp is not None
             assert ed_mcp.banner_ia_traducoes.isHidden() is False

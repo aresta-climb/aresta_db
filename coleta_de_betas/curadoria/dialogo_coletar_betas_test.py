@@ -276,40 +276,54 @@ def test_dialogo_coletar_betas_cancelamento_com_confirmacao_customizada_e_padrao
     stack = QUndoStack()
     controller = CroquiController(model, stack)
 
+    ev_entrou = threading.Event()
+    ev_bloq = threading.Event()
     respostas_confirmacao = [False, True]
+
+    def _confirmar_custom() -> bool:
+        resp = respostas_confirmacao.pop(0)
+        if resp:
+            ev_bloq.set()
+        return resp
+
     dialogo = DialogoColetarBetas(
         model=model,
         controller=controller,
-        extratores=[],
-        confirmador_cancelamento=lambda: respostas_confirmacao.pop(0),
+        extratores=[_ExtratorBrutoFake(evento_entrou=ev_entrou, evento_bloqueio=ev_bloq)],
+        confirmador_cancelamento=_confirmar_custom,
     )
     qtbot.addWidget(dialogo)
     dialogo.show()
 
-    dialogo._definir_estado_botoes("coletando")
-    assert dialogo.btn_iniciar.isVisible() is False
-    assert dialogo.btn_cancelar.isVisible() is True
-    assert dialogo.btn_cancelar.text() == "Cancelar Coleta"
-    assert dialogo.btn_finalizar.isVisible() is False
+    try:
+        dialogo.btn_iniciar.click()
+        assert ev_entrou.wait(timeout=2.0)
+        assert dialogo.btn_iniciar.isVisible() is False
+        assert dialogo.btn_cancelar.isVisible() is True
+        assert dialogo.btn_cancelar.text() == "Cancelar Coleta"
+        assert dialogo.btn_finalizar.isVisible() is False
 
-    dialogo._ao_clicar_cancelar()
-    assert dialogo.cancelado is False
+        dialogo.btn_cancelar.click()
+        assert dialogo.cancelado is False
 
-    dialogo._ao_clicar_cancelar()
-    assert dialogo.cancelado is True
-    assert dialogo.executar_coleta_sincrona() == 0
-    dialogo.iniciar_coleta_assincrona()
-    assert dialogo.worker_ativo is None
+        dialogo.btn_cancelar.click()
+        assert dialogo.cancelado is True
+        assert dialogo.executar_coleta_sincrona() == 0
+        dialogo.iniciar_coleta_assincrona()
+        assert dialogo.worker_ativo is None
+    finally:
+        ev_bloq.set()
 
     # Valida também o QMessageBox padrão quando confirmador_cancelamento=None
+    ev_entrou_msg = threading.Event()
+    ev_bloq_msg = threading.Event()
     dialogo_msg = DialogoColetarBetas(
         model=model,
         controller=controller,
-        extratores=[],
+        extratores=[_ExtratorBrutoFake(evento_entrou=ev_entrou_msg, evento_bloqueio=ev_bloq_msg)],
     )
     qtbot.addWidget(dialogo_msg)
     dialogo_msg.show()
-    dialogo_msg._definir_estado_botoes("coletando")
 
     def _aceitar_messagebox() -> None:
         widget_modal = QApplication.activeModalWidget()
@@ -318,9 +332,39 @@ def test_dialogo_coletar_betas_cancelamento_com_confirmacao_customizada_e_padrao
             if btn_sim is not None:
                 btn_sim.click()
 
-    QTimer.singleShot(20, _aceitar_messagebox)
-    dialogo_msg._ao_clicar_cancelar()
-    assert dialogo_msg.cancelado is True
+    try:
+        dialogo_msg.btn_iniciar.click()
+        assert ev_entrou_msg.wait(timeout=2.0)
+        QTimer.singleShot(20, _aceitar_messagebox)
+        dialogo_msg.btn_cancelar.click()
+        assert dialogo_msg.cancelado is True
+    finally:
+        ev_bloq_msg.set()
+
+    # Cancelamento quando o worker já concluiu mas a gravação final aguarda o fim de um salvamento
+    from PySide6.QtWidgets import QMainWindow
+
+    from editor.views.gerenciador_tarefas_background import GerenciadorTarefasBackground
+
+    janela_dona = QMainWindow()
+    qtbot.addWidget(janela_dona)
+    ger_salvando = GerenciadorTarefasBackground(
+        janela_dona=janela_dona,
+        esta_salvando=lambda: True,
+    )
+    dialogo_pendente = DialogoColetarBetas(
+        model=model,
+        controller=controller,
+        extratores=[_ExtratorBrutoFake()],
+        confirmador_cancelamento=lambda: True,
+        gerenciador_bg=ger_salvando,
+    )
+    qtbot.addWidget(dialogo_pendente)
+    dialogo_pendente.show()
+    dialogo_pendente.btn_iniciar.click()
+    qtbot.waitUntil(lambda: dialogo_pendente.worker_ativo is None, timeout=3000)
+    dialogo_pendente.btn_cancelar.click()
+    assert dialogo_pendente.cancelado is True
 
 
 def test_dialogo_coletar_betas_executa_em_background_via_qthread_e_permite_cancelar(qtbot) -> None:
@@ -418,7 +462,7 @@ def test_dialogo_coletar_betas_executa_em_background_via_qthread_e_permite_cance
     dialogo_canc.btn_iniciar.click()
     qtbot.waitUntil(lambda: dialogo_canc.barra_progresso.value() >= 1, timeout=2000)
     assert ev_entrou.wait(timeout=2.0)
-    dialogo_canc._ao_clicar_cancelar()
+    dialogo_canc.btn_cancelar.click()
     qtbot.waitUntil(lambda: dialogo_canc.worker_ativo is None, timeout=3000)
     assert dialogo_canc.cancelado is True
     assert len(croqui_lento.curadoria_betas.conteudo.escaladas) == 1
@@ -928,7 +972,7 @@ def test_dialogo_coletar_betas_cancelar_com_rede_lenta_e_destruir_nao_emite_erro
 
         # Cancela e destrói a janela ANTES da requisição HTTP lenta terminar (simulando fechar o app)
         t0 = time.monotonic()
-        dlg._ao_clicar_cancelar()
+        dlg.btn_cancelar.click()
         decorrido = time.monotonic() - t0
         assert decorrido < 0.8
 

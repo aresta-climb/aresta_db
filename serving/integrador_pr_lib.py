@@ -36,8 +36,7 @@ _PADRAO_COMANDO_APROVACAO = re.compile(r"^\s*/(approve|aprovar)\s*$", re.IGNOREC
 CODIGO_SAIDA_RECUSA_VALIDACAO = 10
 
 _RAIZ_REPOSITORIO = Path(__file__).resolve().parent.parent
-if str(_RAIZ_REPOSITORIO) not in sys.path:  # pragma: no cover
-    sys.path.insert(0, str(_RAIZ_REPOSITORIO))
+sys.path[:] = list(dict.fromkeys([*sys.path, str(_RAIZ_REPOSITORIO)]))
 
 
 class ErroClienteGhIntegrador(RuntimeError):
@@ -91,7 +90,8 @@ class InterfaceClienteGhIntegrador(Protocol):
     def comentar_pr(self, numero_pr: int, corpo: str) -> None: ...
 
 
-def _executar_gh_padrao(cmd: list[str]) -> subprocess.CompletedProcess[str]:  # pragma: no cover
+def executar_subprocesso_padrao(cmd: list[str]) -> subprocess.CompletedProcess[str]:
+    """Executa um comando externo capturando saída textual sem lançar erro de retorno."""
     return subprocess.run(cmd, capture_output=True, text=True, check=False)
 
 
@@ -103,7 +103,7 @@ class ClienteGhIntegrador:
         repositorio: str,
         executor_comando: Callable[
             [list[str]], subprocess.CompletedProcess[str]
-        ] = _executar_gh_padrao,
+        ] = executar_subprocesso_padrao,
     ) -> None:
         self._repositorio = repositorio
         self._executor = executor_comando
@@ -668,10 +668,11 @@ def aguardar_check_dco(
     return CODIGO_SAIDA_RECUSA_VALIDACAO
 
 
-def _executar_deploy_generated_padrao(  # pragma: no cover
+def executar_deploy_generated_padrao(
     pastas_alteradas: list[str],
     diretorio_repo: Path,
 ) -> None:
+    """Invoca `scripts/deploy_generated.py --target ...` no diretório do repositório."""
     subprocess.run(
         [sys.executable, "scripts/deploy_generated.py", "--target", *pastas_alteradas],
         cwd=diretorio_repo,
@@ -686,7 +687,7 @@ def realizar_merge_com_ressincronizacao(
     diretorio_repo: Path,
     *,
     pastas_alteradas: list[str] | None = None,
-    compilador_deploy: Callable[[list[str], Path], None] = _executar_deploy_generated_padrao,
+    compilador_deploy: Callable[[list[str], Path], None] = executar_deploy_generated_padrao,
     max_tentativas: int = 10,
     intervalo_segundos: float = 4.0,
     espera_inicial_segundos: float = 3.0,
@@ -755,7 +756,7 @@ def executar_cli(
     cliente_gh: InterfaceClienteGhIntegrador | None = None,
     diretorio_repo: Path | None = None,
     funcao_espera: Callable[[float], None] = time.sleep,
-    compilador_deploy: Callable[[list[str], Path], None] = _executar_deploy_generated_padrao,
+    compilador_deploy: Callable[[list[str], Path], None] = executar_deploy_generated_padrao,
     streams_saida: tuple[object, ...] | None = None,
 ) -> int:
     """Ponto de entrada CLI do integrador de Pull Requests."""
@@ -823,7 +824,7 @@ def executar_cli(
         )
         return 0
 
-    gh_inst = cliente_gh or ClienteGhIntegrador(repositorio=args.repo)  # pragma: no cover
+    gh_inst = cliente_gh or ClienteGhIntegrador(repositorio=args.repo)
 
     if args.subcomando == "validar-gatilho":
         caminho_out = Path(args.github_output) if args.github_output else None

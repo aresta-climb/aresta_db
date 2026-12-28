@@ -105,8 +105,12 @@ def test_widget_editor_dados_routing(qapp):
     controller = CroquiController(model, QUndoStack())
     widget = WidgetEditorDados(model, controller)
 
-    # Test routing to normal field/root
-    widget._on_tree_selection_changed(None, None)
+    # Limpa e seleciona novamente o nó raiz para acionar selectionChanged real
+    root_idx = widget.tree_model.index(0, 0)
+    widget.tree_view.selectionModel().clearSelection()
+    widget.tree_view.selectionModel().select(
+        root_idx, QItemSelectionModel.SelectionFlag.ClearAndSelect
+    )
     # O roteamento padrão deve ser o formulário genérico
     assert widget.stacked_widget.currentIndex() == 0
 
@@ -194,12 +198,11 @@ def test_widget_editor_dados_select_root_node(qapp):
     modelo = widget.tree_model
     croqui_idx = modelo.index(0, 0)
 
-    # Simula seleção na tree view
+    # Simula seleção na tree view (disparando selectionChanged real)
+    widget.tree_view.selectionModel().clearSelection()
     widget.tree_view.selectionModel().select(
         croqui_idx, widget.tree_view.selectionModel().SelectionFlag.ClearAndSelect
     )
-    # Dispara o evento de seleção
-    widget._on_tree_selection_changed(None, None)
 
     # Deve carregar o formulário padrão (índice 0)
     assert widget.stacked_widget.currentIndex() == 0
@@ -1178,13 +1181,21 @@ def test_menu_contexto_adicionar_item_repeated(qapp):
         secao_explorar_idx, widget.tree_view.selectionModel().SelectionFlag.ClearAndSelect
     )
 
+    widget.show()
+    widget.tree_view.expand(croqui_idx)
+    qapp.processEvents()
+
     def _confirmar_botao(modal: DialogoCriarBotao) -> None:
         modal.edit_texto.setText("Novo Botão Real")
         modal.edit_arquivo.setText("novo_botao.md")
         modal.btn_criar.click()
 
+    menu = widget.construir_menu_contexto(widget.tree_view.visualRect(secao_explorar_idx).center())
+    assert menu is not None
+    acao_add = next(a for a in menu.actions() if "Adicionar" in a.text())
+
     erros = _agendar_interacao_modal(DialogoCriarBotao, _confirmar_botao)
-    widget._executar_adicionar_item(secao_explorar_idx)
+    acao_add.trigger()
     assert not erros, erros[0]
 
     assert len(croqui.paginas.explorar.subpaginas) == qtd_antes + 1
@@ -1215,13 +1226,21 @@ def test_menu_contexto_remover_item_repeated(qapp):
         if str(modelo.data(modelo.index(r, 0, croqui_idx))).startswith("Explorar")
     )
 
+    widget.show()
+    widget.tree_view.expand(croqui_idx)
+    widget.tree_view.expand(secao_explorar_idx)
+    qapp.processEvents()
+
     pagina_idx = modelo.index(0, 0, secao_explorar_idx)
     widget.tree_view.selectionModel().select(
         pagina_idx, widget.tree_view.selectionModel().SelectionFlag.ClearAndSelect
     )
 
     qtd_antes = len(croqui.paginas.explorar.subpaginas)
-    widget._executar_remover_item(pagina_idx)
+    menu = widget.construir_menu_contexto(widget.tree_view.visualRect(pagina_idx).center())
+    assert menu is not None
+    acao_remover = next(a for a in menu.actions() if a.text() == "Excluir item")
+    acao_remover.trigger()
     assert len(croqui.paginas.explorar.subpaginas) == qtd_antes - 1
 
 
@@ -1243,8 +1262,16 @@ def test_menu_contexto_mover_item_para_cima(qapp):
         if str(modelo.data(modelo.index(r, 0, croqui_idx))).startswith("Explorar")
     )
 
+    widget.show()
+    widget.tree_view.expand(croqui_idx)
+    widget.tree_view.expand(secao_explorar_idx)
+    qapp.processEvents()
+
     pagina_b_idx = modelo.index(1, 0, secao_explorar_idx)
-    widget._executar_mover_para_cima(pagina_b_idx)
+    menu = widget.construir_menu_contexto(widget.tree_view.visualRect(pagina_b_idx).center())
+    assert menu is not None
+    acao_cima = next(a for a in menu.actions() if a.text() == "Mover para Cima")
+    acao_cima.trigger()
 
     assert croqui.paginas.explorar.subpaginas[0].titulo == "Página B"
     assert croqui.paginas.explorar.subpaginas[1].titulo == "Página A"
@@ -1286,7 +1313,7 @@ def test_no_virtual_adicao_cria_e_seleciona(qapp):
         modal.btn_criar.click()
 
     erros = _agendar_interacao_modal(DialogoCriarBotao, _confirmar_botao)
-    widget._on_tree_clicked(no_adicao_idx)
+    widget.tree_view.clicked.emit(no_adicao_idx)
     assert not erros, erros[0]
 
     assert len(croqui.paginas.explorar.subpaginas) == 2
@@ -1334,7 +1361,7 @@ def test_mover_item_para_cima_atualiza_formulario(qapp):
 
     # Seleciona o segundo item (indice 1) e move para cima
     idx_segundo = modelo.index(1, 0, secao_idx)
-    widget._executar_mover_para_cima(idx_segundo)
+    widget.executar_mover_para_cima(idx_segundo)
 
     # Apos mover, o segundo md deve estar na posicao 0
     assert croqui.paginas.explorar.subpaginas[0].conteudo.conteudo == "# Segundo"
@@ -1397,8 +1424,8 @@ def test_adicionar_setor_ou_grupo_mostra_form_proto_nao_markdown(qapp):
         modal.btn_criar.click()
 
     erros = _agendar_interacao_modal(DialogoCriarSetorOuGrupo, _confirmar_setor)
-    # Executa o adicionar
-    widget._executar_adicionar_item(no_virtual_idx)
+    # Executa o adicionar via clique no nó virtual
+    widget.tree_view.clicked.emit(no_virtual_idx)
     assert not erros, erros[0]
 
     # Deve ter adicionado um novo SetorOuGrupo
@@ -1518,7 +1545,7 @@ def test_mover_item_para_cima_mantem_caminho_correto(qapp):
 
     # Seleciona o segundo item (indice 1) e move para cima
     idx_segundo = modelo.index(1, 0, secao_idx)
-    widget._executar_mover_para_cima(idx_segundo)
+    widget.executar_mover_para_cima(idx_segundo)
 
     # Apos mover:
     assert croqui.paginas.explorar.subpaginas[0].conteudo.conteudo == "# Segundo"
@@ -1555,7 +1582,7 @@ def test_widget_formulario_padrao_on_campo_alterado(qapp):
     edit_nome = next(le for le in line_edits if le.property("protobuf_field") == "nome")
     assert edit_nome.text() == "Croqui Original"
 
-    form._on_campo_alterado(id(croqui), "nome", "Croqui Reativo")
+    controller.alterar_primitivo(croqui, "nome", "Croqui Original", "Croqui Reativo")
     assert edit_nome.text() == "Croqui Reativo"
 
 
@@ -1579,16 +1606,14 @@ def test_container_repeated_widget_reactive_updates(qapp):
     assert w_pat1.property("repeated_index") == 0
 
     pat0 = Patrocinador(nome="Patrocinador Zero")
-    croqui.patrocinadores.insert(0, pat0)
-    container._on_item_adicionado(croqui, "patrocinadores", 0)
+    controller.adicionar_repeated(croqui, "patrocinadores", 0, pat0)
 
     assert container.items_layout.count() == 2
     assert w_pat1.property("repeated_index") == 1
     w_pat0 = container.items_layout.itemAt(0).widget()
     assert w_pat0.property("repeated_index") == 0
 
-    croqui.patrocinadores.pop(0)
-    container._on_item_removido(croqui, "patrocinadores", 0)
+    controller.remover_repeated(croqui, "patrocinadores", 0, pat0)
 
     assert container.items_layout.count() == 1
     assert w_pat1.property("repeated_index") == 0
@@ -1619,8 +1644,16 @@ def test_menu_contexto_mover_item_para_baixo(qapp):
         if str(modelo.data(modelo.index(r, 0, croqui_idx))).startswith("Explorar")
     )
 
+    widget.show()
+    widget.tree_view.expand(croqui_idx)
+    widget.tree_view.expand(secao_explorar_idx)
+    qapp.processEvents()
+
     pagina_a_idx = modelo.index(0, 0, secao_explorar_idx)
-    widget._executar_mover_para_baixo(pagina_a_idx)
+    menu = widget.construir_menu_contexto(widget.tree_view.visualRect(pagina_a_idx).center())
+    assert menu is not None
+    acao_baixo = next(a for a in menu.actions() if a.text() == "Mover para Baixo")
+    acao_baixo.trigger()
 
     assert croqui.paginas.explorar.subpaginas[0].titulo == "Página B"
     assert croqui.paginas.explorar.subpaginas[1].titulo == "Página A"
@@ -1711,14 +1744,15 @@ def test_widget_formulario_submensagem_coordenada_sem_botoes(qapp):
 
 
 def test_widget_formulario_padrao_oneof_conteudo_renderizacao(qapp):
-    """Garante que a renderizacao de uma mensagem ONEOF_CONTEUDO via _render_message_fields
+    """Garante que a renderizacao de uma mensagem ONEOF_CONTEUDO via load_node
     nao crie um QComboBox do oneof, mas sim renderize seu conteudo diretamente."""
     from PySide6.QtGui import QUndoStack
-    from PySide6.QtWidgets import QComboBox, QVBoxLayout, QWidget
+    from PySide6.QtWidgets import QComboBox
 
-    from aresta_api.proto.generated.croqui_pb2 import ArquivoSetor, Croqui
+    from aresta_api.proto.generated.croqui_pb2 import Croqui, SetorOuGrupo
     from editor.controllers.croqui_controller import CroquiController
     from editor.models.croqui_model import CroquiModel
+    from editor.views.tree_view_adapter import ProtobufNode
     from editor.views.widget_editor_dados import WidgetEditorDados
 
     croqui = Croqui()
@@ -1727,13 +1761,14 @@ def test_widget_formulario_padrao_oneof_conteudo_renderizacao(qapp):
     widget = WidgetEditorDados(model, controller)
     form = widget.form_padrao
 
-    arq_setor = ArquivoSetor()
-    arq_setor.conteudo.nome = "Setor Teste ONEOF CONTEUDO"
+    sg = SetorOuGrupo()
+    sg.setor.conteudo.nome = "Setor Teste ONEOF CONTEUDO"
 
-    container = QWidget()
-    layout = QVBoxLayout(container)
-    form._render_message_fields(arq_setor, layout)
+    node = ProtobufNode(name="SetorOuGrupo", message=sg, descriptor=sg.DESCRIPTOR)
+    form.load_node(node)
 
+    container = form.currentWidget()
+    assert container is not None
     comboboxes = container.findChildren(QComboBox)
     oneof_combos = [cb for cb in comboboxes if cb.property("protobuf_oneof") == "tipo_conteudo"]
     assert len(oneof_combos) == 0, "Nao deveria existir combobox de seleção para ONEOF_CONTEUDO"
@@ -1741,38 +1776,45 @@ def test_widget_formulario_padrao_oneof_conteudo_renderizacao(qapp):
 
 
 def test_on_campo_alterado_spinbox_typeerror_regression(qapp):
-    """Garante que _on_campo_alterado não quebra com TypeError ao atualizar
+    """Garante que a sincronização reativa não quebra com TypeError ao atualizar
     QSpinBox (que exige int) e QDoubleSpinBox (que exige float) com valores mistos (ex: float ou string de undo)."""
     from PySide6.QtGui import QUndoStack
-    from PySide6.QtWidgets import QDoubleSpinBox, QSpinBox, QVBoxLayout
+    from PySide6.QtWidgets import QDoubleSpinBox, QSpinBox
 
     from aresta_api.proto.generated.croqui_pb2 import Croqui
     from editor.controllers.croqui_controller import CroquiController
     from editor.models.croqui_model import CroquiModel
-    from editor.views.widget_editor_dados import WidgetFormularioPadrao
+    from editor.views.widget_editor_dados import WidgetEditorDados
+
+    class _DadoNumerico:
+        def __init__(self) -> None:
+            self.campo_int: object = 42.0
+            self.campo_double: object = 42
+
+        def HasField(self, _nome: str) -> bool:
+            return True
 
     croqui = Croqui()
     model = CroquiModel(croqui)
     controller = CroquiController(model, QUndoStack())
-    form = WidgetFormularioPadrao(model, controller)
+    widget = WidgetEditorDados(model, controller)
+    form = widget.form_padrao
 
-    # Cria os componentes layout do form base
-    if not form.layout:
-        form.layout = QVBoxLayout()
-        form.setLayout(form.layout)
+    dado = _DadoNumerico()
+    msg_id = id(dado)
 
     # Simula spinboxes registrados como filhos do formulário
     spin_int = QSpinBox(parent=form)
     spin_int.setProperty("protobuf_field", "campo_int")
-    spin_int.setProperty("protobuf_msg_id", 123)
+    spin_int.setProperty("protobuf_msg_id", msg_id)
 
     spin_double = QDoubleSpinBox(parent=form)
     spin_double.setProperty("protobuf_field", "campo_double")
-    spin_double.setProperty("protobuf_msg_id", 123)
+    spin_double.setProperty("protobuf_msg_id", msg_id)
 
     # 1. Teste para QSpinBox com um float (simulando um float vindo do undo que antes causava TypeError)
     try:
-        form._on_campo_alterado(123, "campo_int", 42.0)
+        model.dado_alterado.emit(dado, "campo_int")
     except TypeError as e:
         import pytest
 
@@ -1782,10 +1824,11 @@ def test_on_campo_alterado_spinbox_typeerror_regression(qapp):
 
     # 2. Teste para QDoubleSpinBox com int ou string numérico
     try:
-        form._on_campo_alterado(123, "campo_double", 42)
+        model.dado_alterado.emit(dado, "campo_double")
         assert spin_double.value() == 42.0
 
-        form._on_campo_alterado(123, "campo_double", "45.5")
+        dado.campo_double = "45.5"
+        model.dado_alterado.emit(dado, "campo_double")
     except TypeError as e:
         import pytest
 
@@ -1824,10 +1867,8 @@ def test_container_repeated_widget_mover_item(qapp):
     assert w1.property("repeated_index") == 1
     assert w2.property("repeated_index") == 2
 
-    # Move 0 -> 2
-    croqui.patrocinadores.pop(0)
-    croqui.patrocinadores.insert(2, Patrocinador(nome="P1"))
-    container._on_item_movido(croqui, "patrocinadores", 0, 2)
+    # Move 0 -> 2 via controller (emite repeated_movido real)
+    controller.mover_repeated_para_posicao(croqui, "patrocinadores", 0, 2)
 
     assert container.items_layout.count() == 3
     # The widget instances should be preserved
@@ -1873,37 +1914,32 @@ def test_container_repeated_evita_flash_janela_remocao(qapp):
 
 
 def test_widget_formulario_padrao_evita_flash_janela_limpeza_layout(qapp):
-    from PySide6.QtWidgets import QHBoxLayout, QVBoxLayout, QWidget
+    from PySide6.QtWidgets import QHBoxLayout
 
     from aresta_api.proto.generated.croqui_pb2 import Croqui
-    from editor.views.widget_editor_dados import WidgetFormularioPadrao
+    from editor.views.widget_editor_dados import WidgetEditorDados, _get_id
 
-    croqui = Croqui()
-    field = croqui.DESCRIPTOR.fields_by_name["nome"]
+    croqui = Croqui(nome="Croqui Flash")
 
     model = CroquiModel(croqui)
     controller = CroquiController(model, QUndoStack())
-    form = WidgetFormularioPadrao(model, controller)
+    widget = WidgetEditorDados(model, controller)
+    widget.show()
+    qapp.processEvents()
 
-    container = QWidget()
-    layout = QVBoxLayout(container)
-
-    # Cria um item com widget interno
-    w = QWidget()
-    layout.addWidget(w)
+    layout, _container, _desc, _msg = widget.form_padrao.field_containers[(_get_id(croqui), "nome")]
+    w = layout.itemAt(0).widget()
+    assert w is not None
 
     # Cria um item com layout aninhado
     nested_layout = QHBoxLayout()
     layout.addLayout(nested_layout)
 
-    container.show()
-    qapp.processEvents()
-
     observador = _ObservadorHideAntesParentChange(w)
     w.installEventFilter(observador)
 
-    # Limpa layout simulando render_field_inner
-    form._render_field_inner(croqui, field, layout, container)
+    # Re-renderiza o container do campo via sinal público oneof_alterado do model
+    model.oneof_alterado.emit(croqui, "nome")
 
     assert w.isHidden() is True
     assert w.parent() is None
@@ -1958,7 +1994,6 @@ def test_undo_redo_navegacao_foco(qapp):
     widget.tree_view.selectionModel().select(
         setor1_idx, QItemSelectionModel.SelectionFlag.ClearAndSelect
     )
-    widget._on_tree_selection_changed(None, None)
 
     indexes = widget.tree_view.selectionModel().selectedIndexes()
     assert indexes[0] == setor1_idx
@@ -2008,7 +2043,7 @@ def test_exclusao_nao_dispara_adicao_automatica(qapp):
     )
     qapp.processEvents()
 
-    widget._executar_remover_item(pagina_idx)
+    widget.executar_remover_item(pagina_idx)
     qapp.processEvents()
 
     assert len(croqui.paginas.explorar.subpaginas) == 0, (
@@ -2385,7 +2420,7 @@ def test_integracao_adicao_subelementos_novo_croqui(qapp):
         modal.btn_criar.click()
 
     erros_setor = _agendar_interacao_modal(DialogoCriarSetorOuGrupo, _confirmar_setor)
-    widget._executar_adicionar_item(no_virtual_add)
+    widget.tree_view.clicked.emit(no_virtual_add)
     assert not erros_setor, erros_setor[0]
     qapp.processEvents()
 
@@ -2413,7 +2448,7 @@ def test_integracao_adicao_subelementos_novo_croqui(qapp):
 
     erros_esc = _agendar_interacao_modal(DialogoCriarEscalada, _confirmar_escalada)
     no_virtual_esc = widget.tree_model.index(0, 0, escaladas_expando_idx)
-    widget._executar_adicionar_item(no_virtual_esc)
+    widget.tree_view.clicked.emit(no_virtual_esc)
     assert not erros_esc, erros_esc[0]
     qapp.processEvents()
 
@@ -2426,7 +2461,6 @@ def test_integracao_adicao_subelementos_novo_croqui(qapp):
     widget.tree_view.selectionModel().select(
         croqui_node_idx, widget.tree_view.selectionModel().SelectionFlag.ClearAndSelect
     )
-    widget._on_tree_selection_changed(None, None)
     qapp.processEvents()
 
     botoes_cartao = [
@@ -2472,7 +2506,7 @@ def test_integracao_desfazer_refazer_adicao_subelementos(qapp):
         modal.btn_criar.click()
 
     erros = _agendar_interacao_modal(DialogoCriarSetorOuGrupo, _confirmar_grupo)
-    widget._executar_adicionar_item(no_virtual_add)
+    widget.tree_view.clicked.emit(no_virtual_add)
     assert not erros, erros[0]
     qapp.processEvents()
 
@@ -2521,7 +2555,7 @@ def test_menu_contexto_no_estrutural_adicao_filhos(qapp):
     )
     grupo_node_idx = widget.tree_model.index(0, 0, expando_sg_idx)
 
-    menu_grupo = widget._construir_menu_contexto(
+    menu_grupo = widget.construir_menu_contexto(
         widget.tree_view.visualRect(grupo_node_idx).center()
     )
     assert menu_grupo is not None
@@ -2530,7 +2564,7 @@ def test_menu_contexto_no_estrutural_adicao_filhos(qapp):
     assert "Excluir item" in acoes_grupo
 
     # 2. Clica com botão direito no nó do Croqui
-    menu_croqui = widget._construir_menu_contexto(
+    menu_croqui = widget.construir_menu_contexto(
         widget.tree_view.visualRect(croqui_node_idx).center()
     )
     assert menu_croqui is not None
@@ -2545,7 +2579,7 @@ def test_menu_contexto_no_estrutural_adicao_filhos(qapp):
             "Regras"
         )
     )
-    menu_regras = widget._construir_menu_contexto(
+    menu_regras = widget.construir_menu_contexto(
         widget.tree_view.visualRect(regras_node_idx).center()
     )
     assert menu_regras is not None
@@ -2830,7 +2864,7 @@ def test_integracao_adicionar_escalada_em_setores_distintos_foca_escalada_corret
         modal.btn_criar.click()
 
     erros = _agendar_interacao_modal(DialogoCriarEscalada, _confirmar_escalada)
-    widget._executar_adicionar_item(no_virtual_add_b)
+    widget.tree_view.clicked.emit(no_virtual_add_b)
     assert not erros, erros[0]
     qapp.processEvents()
 
@@ -2879,7 +2913,7 @@ def test_integracao_wizard_criar_setor_com_nome_e_arquivo(qapp):
         modal.btn_criar.click()
 
     erros = _agendar_interacao_modal(DialogoCriarSetorOuGrupo, _confirmar_setor)
-    widget._executar_adicionar_item(no_add)
+    widget.tree_view.clicked.emit(no_add)
     assert not erros, erros[0]
     qapp.processEvents()
 
@@ -2976,7 +3010,7 @@ def test_integracao_wizard_criar_botao_com_texto_e_arquivo(qapp):
         modal.btn_criar.click()
 
     erros = _agendar_interacao_modal(DialogoCriarBotao, _confirmar_botao)
-    widget._executar_adicionar_item(no_add_pagina)
+    widget.tree_view.clicked.emit(no_add_pagina)
     assert not erros, erros[0]
     qapp.processEvents()
 
@@ -3033,7 +3067,7 @@ def test_integracao_wizard_criar_escalada_com_nome(qapp):
         modal.btn_criar.click()
 
     erros = _agendar_interacao_modal(DialogoCriarEscalada, _confirmar_escalada)
-    widget._executar_adicionar_item(no_add_esc)
+    widget.tree_view.clicked.emit(no_add_esc)
     assert not erros, erros[0]
     qapp.processEvents()
 
@@ -3164,7 +3198,6 @@ def test_integracao_botao_renderiza_texto_e_markdown_inline_mesma_pagina(qapp):
     widget.tree_view.selectionModel().select(
         pagina_idx, widget.tree_view.selectionModel().SelectionFlag.ClearAndSelect
     )
-    widget._on_tree_selection_changed(None, None)
     qapp.processEvents()
 
     # O formulário padrão deve estar ativo
@@ -3494,28 +3527,36 @@ def test_markdown_editor_autocompletar(qapp, tmp_path):
     assert "via_lactea.webp" in itens
     assert "bloco_central.webp" in itens
 
-    # 2. Testa extração de token sob o cursor
-    md_editor.editor.setPlainText("Veja a foto: ![Setor](imagens/via")
-    cursor = md_editor.editor.textCursor()
-    cursor.movePosition(cursor.MoveOperation.End)
-    md_editor.editor.setTextCursor(cursor)
-
-    token, busca = md_editor.editor._obter_token_sob_cursor()
-    assert token == "imagens/via"
-    assert busca == "via"
-
-    # 3. Testa inserção da completion substituindo o token
-    md_editor.editor._insert_completion("via_lactea.webp")
-    assert md_editor.editor.toPlainText() == "Veja a foto: ![Setor](imagens/via_lactea.webp"
-
-    # 4. Testa acionamento do atalho Ctrl+Space dentro de tag de imagem
     event_ctrl_space = QKeyEvent(
         QKeyEvent.Type.KeyPress,
         Qt.Key.Key_Space,
         Qt.KeyboardModifier.ControlModifier,
     )
+
+    # 2. Testa extração de token e abertura de popup via Ctrl+Space dentro de tag de imagem
+    md_editor.editor.setPlainText("Veja a foto: ![Setor](imagens/via")
+    cursor = md_editor.editor.textCursor()
+    cursor.movePosition(cursor.MoveOperation.End)
+    md_editor.editor.setTextCursor(cursor)
+
     md_editor.editor.keyPressEvent(event_ctrl_space)
     assert md_editor.editor.completer().popup().isVisible() is True
+    assert md_editor.editor.completer().completionPrefix() == "via"
+    md_editor.editor.completer().popup().hide()
+
+    # 3. Testa inserção da completion substituindo o token via sinal público activated
+    md_editor.editor.completer().activated.emit("via_lactea.webp")
+    assert md_editor.editor.toPlainText() == "Veja a foto: ![Setor](imagens/via_lactea.webp"
+
+    # 4. Testa auto-popup ao digitar caractere dentro de tag de imagem
+    md_editor.editor.setPlainText("Veja a foto: ![Setor](imagens/vi")
+    cursor = md_editor.editor.textCursor()
+    cursor.movePosition(cursor.MoveOperation.End)
+    md_editor.editor.setTextCursor(cursor)
+    event_a = QKeyEvent(QKeyEvent.Type.KeyPress, Qt.Key.Key_A, Qt.KeyboardModifier.NoModifier, "a")
+    md_editor.editor.keyPressEvent(event_a)
+    assert md_editor.editor.completer().popup().isVisible() is True
+    assert md_editor.editor.completer().completionPrefix() == "via"
     md_editor.editor.completer().popup().hide()
 
     # 5. Testa que texto comum e links comuns não disparam autocompletar
@@ -3523,9 +3564,6 @@ def test_markdown_editor_autocompletar(qapp, tmp_path):
     cursor = md_editor.editor.textCursor()
     cursor.movePosition(cursor.MoveOperation.End)
     md_editor.editor.setTextCursor(cursor)
-    token_normal, busca_normal = md_editor.editor._obter_token_sob_cursor()
-    assert token_normal == ""
-    assert busca_normal == ""
 
     # Digitação em texto comum não abre popup
     event_char = QKeyEvent(
@@ -3538,25 +3576,19 @@ def test_markdown_editor_autocompletar(qapp, tmp_path):
     md_editor.editor.keyPressEvent(event_ctrl_space)
     assert md_editor.editor.completer().popup().isVisible() is False
 
-    # Link normal [Texto](via...) não abre popup e não extrai token
+    # Link normal [Texto](via...) não abre popup
     md_editor.editor.setPlainText("Veja o [documento](via")
     cursor = md_editor.editor.textCursor()
     cursor.movePosition(cursor.MoveOperation.End)
     md_editor.editor.setTextCursor(cursor)
-    token_link, busca_link = md_editor.editor._obter_token_sob_cursor()
-    assert token_link == ""
-    assert busca_link == ""
     md_editor.editor.keyPressEvent(event_ctrl_space)
     assert md_editor.editor.completer().popup().isVisible() is False
 
-    # Imagem já fechada seguida de texto normal não extrai token
+    # Imagem já fechada seguida de texto normal não abre popup
     md_editor.editor.setPlainText("![Foto](imagens/via_lactea.webp) mais texto sobre a via")
     cursor = md_editor.editor.textCursor()
     cursor.movePosition(cursor.MoveOperation.End)
     md_editor.editor.setTextCursor(cursor)
-    token_fechado, busca_fechado = md_editor.editor._obter_token_sob_cursor()
-    assert token_fechado == ""
-    assert busca_fechado == ""
     md_editor.editor.keyPressEvent(event_ctrl_space)
     assert md_editor.editor.completer().popup().isVisible() is False
 
@@ -3565,18 +3597,20 @@ def test_markdown_editor_autocompletar(qapp, tmp_path):
     cursor = md_editor.editor.textCursor()
     cursor.movePosition(cursor.MoveOperation.End)
     md_editor.editor.setTextCursor(cursor)
-    token_multi, busca_multi = md_editor.editor._obter_token_sob_cursor()
-    assert token_multi == "imagens/via"
-    assert busca_multi == "via"
+    md_editor.editor.keyPressEvent(event_ctrl_space)
+    assert md_editor.editor.completer().popup().isVisible() is True
+    assert md_editor.editor.completer().completionPrefix() == "via"
+    md_editor.editor.completer().popup().hide()
 
     # Multilinha: linha anterior com texto normal e linha atual com imagem
     md_editor.editor.setPlainText("Primeira linha de texto\nSegunda linha com ![Foto](imagens/via")
     cursor = md_editor.editor.textCursor()
     cursor.movePosition(cursor.MoveOperation.End)
     md_editor.editor.setTextCursor(cursor)
-    token_multi_linha, busca_multi_linha = md_editor.editor._obter_token_sob_cursor()
-    assert token_multi_linha == "imagens/via"
-    assert busca_multi_linha == "via"
+    md_editor.editor.keyPressEvent(event_ctrl_space)
+    assert md_editor.editor.completer().popup().isVisible() is True
+    assert md_editor.editor.completer().completionPrefix() == "via"
+    md_editor.editor.completer().popup().hide()
 
     # Cursor posicionado no meio de uma tag existente
     md_editor.editor.setPlainText("Veja: ![Foto](imagens/via_lactea.webp) fim")
@@ -3584,18 +3618,18 @@ def test_markdown_editor_autocompletar(qapp, tmp_path):
     # Posiciona logo após 'imagens/via' (índice 25)
     cursor.setPosition(25)
     md_editor.editor.setTextCursor(cursor)
-    token_meio, busca_meio = md_editor.editor._obter_token_sob_cursor()
-    assert token_meio == "imagens/via"
-    assert busca_meio == "via"
+    md_editor.editor.keyPressEvent(event_ctrl_space)
+    assert md_editor.editor.completer().popup().isVisible() is True
+    assert md_editor.editor.completer().completionPrefix() == "via"
+    md_editor.editor.completer().popup().hide()
 
     # Escape de markdown (\![...](...)) não deve ser considerado tag de imagem
     md_editor.editor.setPlainText(r"Texto com \![Falso](imagens/via")
     cursor = md_editor.editor.textCursor()
     cursor.movePosition(cursor.MoveOperation.End)
     md_editor.editor.setTextCursor(cursor)
-    token_escapado, busca_escapado = md_editor.editor._obter_token_sob_cursor()
-    assert token_escapado == ""
-    assert busca_escapado == ""
+    md_editor.editor.keyPressEvent(event_ctrl_space)
+    assert md_editor.editor.completer().popup().isVisible() is False
 
 
 def test_container_repeated_widget_adicionar_item_trilha(qapp):
@@ -3732,18 +3766,18 @@ def test_widget_editor_markdown_set_conteudo_guarda_igualdade(qapp):
 def test_formulario_on_campo_alterado_instalacao_idempotente_filtro_undo_redo(qapp):
     from PySide6.QtGui import QUndoStack
 
-    from aresta_api.proto.generated.croqui_pb2 import Croqui, Setor
+    from aresta_api.proto.generated.croqui_pb2 import Croqui
     from editor.controllers.croqui_controller import CroquiController
     from editor.models.croqui_model import CroquiModel
     from editor.views.widget_editor_dados import (
         GlobalUndoRedoFilter,
         WidgetEditorDados,
         WidgetEditorMarkdown,
-        _get_id,
     )
 
     croqui = Croqui()
-    setor = Setor()
+    setor = croqui.setores_ou_grupos.add().setor.conteudo
+    setor.nome = "Setor Filtro"
     setor.descricao = "Inicial"
 
     model = CroquiModel(croqui)
@@ -3756,11 +3790,10 @@ def test_formulario_on_campo_alterado_instalacao_idempotente_filtro_undo_redo(qa
         setor, campo_desc, widget_dados.form_padrao, parent=widget_dados.form_padrao
     )
 
-    msg_id = _get_id(setor)
-    # Invoca _on_campo_alterado múltiplas vezes
-    widget_dados.form_padrao._on_campo_alterado(msg_id, "descricao", "Valor 1")
-    widget_dados.form_padrao._on_campo_alterado(msg_id, "descricao", "Valor 2")
-    widget_dados.form_padrao._on_campo_alterado(msg_id, "descricao", "Valor 3")
+    # Dispara múltiplas atualizações reativas reais via controller
+    controller.alterar_primitivo(setor, "descricao", "Inicial", "Valor 1")
+    controller.alterar_primitivo(setor, "descricao", "Valor 1", "Valor 2")
+    controller.alterar_primitivo(setor, "descricao", "Valor 2", "Valor 3")
 
     # Deve ter instalado o filtro no máximo 1 vez, sem duplicatas
     filtros_undo = md_editor.editor.findChildren(GlobalUndoRedoFilter)
@@ -3819,7 +3852,7 @@ def test_mover_setor_permite_edicao_subsequente_sem_erro_de_orfa(qapp):
     widget.tree_view.expand(sog_exp)
 
     s2_idx = modelo.index(1, 0, sog_exp)
-    widget._executar_mover_para_cima(s2_idx)
+    widget.executar_mover_para_cima(s2_idx)
 
     indexes = widget.tree_view.selectionModel().selectedIndexes()
     assert len(indexes) == 1
@@ -3864,7 +3897,7 @@ def test_mover_setor_com_filhos_populados_permite_edicao_de_filhos(qapp):
     ][0]
     widget.tree_view.expand(esc_exp)
 
-    widget._executar_mover_para_cima(s2_idx)
+    widget.executar_mover_para_cima(s2_idx)
 
     novo_s2_idx = modelo.index(0, 0, sog_exp)
     widget.tree_view.expand(novo_s2_idx)
@@ -3917,7 +3950,7 @@ def test_mover_setor_descarrega_temporizador_coalescencia_pendente(qapp):
     w_md.editor.setPlainText("Nova Descrição Digitada")
     assert w_md.temporizador.esta_ativo()
 
-    widget._executar_mover_para_cima(s2_idx)
+    widget.executar_mover_para_cima(s2_idx)
 
     assert not w_md.temporizador.esta_ativo()
     assert croqui.setores_ou_grupos[0].setor.conteudo.descricao == "Nova Descrição Digitada"
@@ -3946,7 +3979,7 @@ def test_undo_redo_mover_repeated_mantem_instancia_editavel(qapp):
     widget.tree_view.expand(sog_exp)
 
     s2_idx = modelo.index(1, 0, sog_exp)
-    widget._executar_mover_para_cima(s2_idx)
+    widget.executar_mover_para_cima(s2_idx)
 
     # 1. Desfazer (Undo) -> Setor 2 volta para índice 1
     stack.undo()
@@ -3969,8 +4002,6 @@ def test_undo_redo_mover_repeated_mantem_instancia_editavel(qapp):
 
 
 def test_undo_redo_mover_repeated_atualiza_formulario_ativo(qapp):
-    from PySide6.QtCore import QItemSelection
-
     from editor.views.widget_editor_dados import WidgetEditorMarkdown
 
     croqui = Croqui(nome="Croqui 1")
@@ -3998,18 +4029,16 @@ def test_undo_redo_mover_repeated_atualiza_formulario_ativo(qapp):
     widget.tree_view.expand(sog_exp)
 
     s2_idx = modelo.index(1, 0, sog_exp)
+    widget.tree_view.selectionModel().clearSelection()
     widget.tree_view.setCurrentIndex(s2_idx)
     widget.tree_view.selectionModel().select(
         s2_idx,
         QItemSelectionModel.SelectionFlag.ClearAndSelect | QItemSelectionModel.SelectionFlag.Rows,
     )
-    widget._on_tree_selection_changed(
-        widget.tree_view.selectionModel().selection(), QItemSelection()
-    )
     qapp.processEvents()
 
     # 1. Move para cima: Setor 2 vai para o índice 0
-    widget._executar_mover_para_cima(s2_idx)
+    widget.executar_mover_para_cima(s2_idx)
     qapp.processEvents()
 
     w_md = widget.form_padrao.currentWidget().findChild(WidgetEditorMarkdown)
@@ -4026,13 +4055,11 @@ def test_undo_redo_mover_repeated_atualiza_formulario_ativo(qapp):
     qapp.processEvents()
 
     s2_idx_undo = modelo.index(1, 0, sog_exp)
+    widget.tree_view.selectionModel().clearSelection()
     widget.tree_view.setCurrentIndex(s2_idx_undo)
     widget.tree_view.selectionModel().select(
         s2_idx_undo,
         QItemSelectionModel.SelectionFlag.ClearAndSelect | QItemSelectionModel.SelectionFlag.Rows,
-    )
-    widget._on_tree_selection_changed(
-        widget.tree_view.selectionModel().selection(), QItemSelection()
     )
     qapp.processEvents()
 
@@ -4050,13 +4077,11 @@ def test_undo_redo_mover_repeated_atualiza_formulario_ativo(qapp):
     qapp.processEvents()
 
     s2_idx_redo = modelo.index(0, 0, sog_exp)
+    widget.tree_view.selectionModel().clearSelection()
     widget.tree_view.setCurrentIndex(s2_idx_redo)
     widget.tree_view.selectionModel().select(
         s2_idx_redo,
         QItemSelectionModel.SelectionFlag.ClearAndSelect | QItemSelectionModel.SelectionFlag.Rows,
-    )
-    widget._on_tree_selection_changed(
-        widget.tree_view.selectionModel().selection(), QItemSelection()
     )
     qapp.processEvents()
 
@@ -4084,15 +4109,13 @@ def test_forcar_consolidacao_pendente_com_foco_e_descarte_cache_guardas(qapp):
     widget.activateWindow()
     qapp.processEvents()
 
-    widget._descartar_cache_recursivo(None)
-
     croqui_idx = widget.tree_model.index(0, 0)
     widget.tree_view.expand(croqui_idx)
+    widget.tree_view.selectionModel().clearSelection()
     widget.tree_view.selectionModel().select(
         croqui_idx,
         QItemSelectionModel.SelectionFlag.ClearAndSelect | QItemSelectionModel.SelectionFlag.Rows,
     )
-    widget._on_tree_selection_changed(None, None)
     qapp.processEvents()
 
     cur_w = widget.form_padrao.currentWidget()
@@ -4112,10 +4135,10 @@ def test_forcar_consolidacao_pendente_com_foco_e_descarte_cache_guardas(qapp):
     ][0]
     widget.tree_view.expand(sog_exp)
     s1_idx = widget.tree_model.index(0, 0, sog_exp)
-    widget._executar_mover_para_cima(s1_idx)
-    widget._executar_mover_para_baixo(s1_idx)
-    widget._executar_mover_para_cima(QModelIndex())
-    widget._executar_mover_para_baixo(QModelIndex())
+    widget.executar_mover_para_cima(s1_idx)
+    widget.executar_mover_para_baixo(s1_idx)
+    widget.executar_mover_para_cima(QModelIndex())
+    widget.executar_mover_para_baixo(QModelIndex())
 
 
 def test_widget_editor_markdown_inserir_imagem_historico_undo_redo(qapp, tmp_path):
@@ -4272,7 +4295,7 @@ def test_arvore_drag_drop_reordenacao_mesma_lista(qapp):
     idx_setor_1 = widget.tree_model.index(0, 0, setores_exp)
     idx_setor_3 = widget.tree_model.index(2, 0, setores_exp)
 
-    sucesso = widget._executar_soltura_arvore(
+    sucesso = widget.executar_soltura_arvore(
         idx_setor_3, idx_setor_1, QAbstractItemView.DropIndicatorPosition.AboveItem
     )
     assert sucesso is True
@@ -4382,7 +4405,7 @@ def test_reordenar_paginas_via_soltura_arvore_com_undo_redo(qapp):
     idx_p3 = widget.tree_model.index(2, 0, secao_explorar)
 
     # Move Como Chegar (2) para cima de Sobre (0)
-    sucesso = widget._executar_soltura_arvore(
+    sucesso = widget.executar_soltura_arvore(
         idx_p3, idx_p1, QAbstractItemView.DropIndicatorPosition.AboveItem
     )
     assert sucesso is True
@@ -4411,7 +4434,7 @@ def test_reordenar_paginas_via_soltura_arvore_com_undo_redo(qapp):
     # Move Como Chegar (0) para baixo de Introdução (agora linha 2)
     idx_chegar = widget.tree_model.index(0, 0, secao_explorar)
     idx_intro = widget.tree_model.index(2, 0, secao_explorar)
-    sucesso2 = widget._executar_soltura_arvore(
+    sucesso2 = widget.executar_soltura_arvore(
         idx_chegar, idx_intro, QAbstractItemView.DropIndicatorPosition.BelowItem
     )
     assert sucesso2 is True
@@ -4446,7 +4469,7 @@ def test_soltura_sobre_no_adicao_move_ao_fim_da_lista(qapp):
     idx_adicao = widget.tree_model.index(3, 0, exp_sg)
     assert idx_adicao.internalPointer().eh_no_adicao is True
 
-    sucesso = widget._executar_soltura_arvore(
+    sucesso = widget.executar_soltura_arvore(
         idx_s1, idx_adicao, QAbstractItemView.DropIndicatorPosition.AboveItem
     )
     assert sucesso is True
@@ -4616,7 +4639,7 @@ def test_arvore_drag_drop_migracao_hierarquica_croqui_para_grupo(qapp):
     idx_setor = widget.tree_model.index(0, 0, setores_exp)
     idx_grupo = widget.tree_model.index(1, 0, setores_exp)
 
-    sucesso = widget._executar_soltura_arvore(
+    sucesso = widget.executar_soltura_arvore(
         idx_setor, idx_grupo, QAbstractItemView.DropIndicatorPosition.OnItem
     )
     assert sucesso is True
@@ -4677,7 +4700,7 @@ def test_arvore_drag_drop_migracao_hierarquica_grupo_para_croqui(qapp):
     )
     idx_setor_interno = widget.tree_model.index(0, 0, setores_grupo_exp)
 
-    sucesso = widget._executar_soltura_arvore(
+    sucesso = widget.executar_soltura_arvore(
         idx_setor_interno, idx_grupo, QAbstractItemView.DropIndicatorPosition.BelowItem
     )
     assert sucesso is True
@@ -4739,7 +4762,7 @@ def test_arvore_drag_drop_migracao_hierarquica_entre_grupos(qapp):
     setores_g1_exp = widget.tree_model.find_expando_index(_get_id(sg_g1.grupo.conteudo), "setores")
     idx_setor = widget.tree_model.index(0, 0, setores_g1_exp)
 
-    sucesso = widget._executar_soltura_arvore(
+    sucesso = widget.executar_soltura_arvore(
         idx_setor, idx_g2, QAbstractItemView.DropIndicatorPosition.OnItem
     )
     assert sucesso is True
@@ -4792,7 +4815,7 @@ def test_arvore_drag_drop_colisao_arquivo_aborta_com_aviso(qapp):
     idx_grupo = widget.tree_model.index(1, 0, setores_exp)
 
     with usar_dialogos_sistema_fake() as dialogos:
-        sucesso = widget._executar_soltura_arvore(
+        sucesso = widget.executar_soltura_arvore(
             idx_setor, idx_grupo, QAbstractItemView.DropIndicatorPosition.OnItem
         )
 
@@ -5384,11 +5407,11 @@ def test_deteccao_campos_avancados_e_verificacao_preenchidos(qapp):
 
 def test_mensagem_sem_campos_avancados_nao_exibe_expando(qapp):
     from PySide6.QtGui import QUndoStack
-    from PySide6.QtWidgets import QVBoxLayout, QWidget
 
     from aresta_api.proto.generated import croqui_pb2
     from editor.controllers.croqui_controller import CroquiController
     from editor.models.croqui_model import CroquiModel
+    from editor.views.tree_view_adapter import ProtobufNode
     from editor.views.widget_editor_dados import WidgetFormularioPadrao, WidgetSecaoAvancada
 
     patrocinador = croqui_pb2.Patrocinador(nome="Aresta Equipamentos")
@@ -5397,21 +5420,24 @@ def test_mensagem_sem_campos_avancados_nao_exibe_expando(qapp):
     controller = CroquiController(model, QUndoStack())
 
     form = WidgetFormularioPadrao(model, controller)
-    container = QWidget()
-    layout = QVBoxLayout(container)
-    form._render_message_fields(patrocinador, layout)
+    node = ProtobufNode(
+        name="Patrocinador", message=patrocinador, descriptor=patrocinador.DESCRIPTOR
+    )
+    form.load_node(node)
 
+    container = form.currentWidget()
+    assert container is not None
     secoes = container.findChildren(WidgetSecaoAvancada)
     assert len(secoes) == 0
 
 
 def test_formulario_campos_avancados_vazios_inicia_colapsado(qapp):
     from PySide6.QtGui import QUndoStack
-    from PySide6.QtWidgets import QVBoxLayout, QWidget
 
     from aresta_api.proto.generated import croqui_pb2
     from editor.controllers.croqui_controller import CroquiController
     from editor.models.croqui_model import CroquiModel
+    from editor.views.tree_view_adapter import ProtobufNode
     from editor.views.widget_editor_dados import WidgetFormularioPadrao, WidgetSecaoAvancada
 
     via = croqui_pb2.ViaEsportiva(nome="Via Teste")
@@ -5421,10 +5447,11 @@ def test_formulario_campos_avancados_vazios_inicia_colapsado(qapp):
 
     form = WidgetFormularioPadrao(model, controller)
     form.definir_estado_avancado_expandido(False)
-    container = QWidget()
-    layout = QVBoxLayout(container)
-    form._render_message_fields(via, layout)
+    node = ProtobufNode(name="ViaEsportiva", message=via, descriptor=via.DESCRIPTOR)
+    form.load_node(node)
 
+    container = form.currentWidget()
+    assert container is not None
     secoes = container.findChildren(WidgetSecaoAvancada)
     assert len(secoes) == 1
     secao = secoes[0]
@@ -5436,11 +5463,11 @@ def test_formulario_campos_avancados_vazios_inicia_colapsado(qapp):
 
 def test_rotulo_expando_indica_campos_preenchidos(qapp):
     from PySide6.QtGui import QUndoStack
-    from PySide6.QtWidgets import QVBoxLayout, QWidget
 
     from aresta_api.proto.generated import croqui_pb2
     from editor.controllers.croqui_controller import CroquiController
     from editor.models.croqui_model import CroquiModel
+    from editor.views.tree_view_adapter import ProtobufNode
     from editor.views.widget_editor_dados import WidgetFormularioPadrao, WidgetSecaoAvancada
 
     via = croqui_pb2.ViaEsportiva(
@@ -5454,10 +5481,11 @@ def test_rotulo_expando_indica_campos_preenchidos(qapp):
 
     form = WidgetFormularioPadrao(model, controller)
     form.definir_estado_avancado_expandido(False)
-    container = QWidget()
-    layout = QVBoxLayout(container)
-    form._render_message_fields(via, layout)
+    node = ProtobufNode(name="ViaEsportiva", message=via, descriptor=via.DESCRIPTOR)
+    form.load_node(node)
 
+    container = form.currentWidget()
+    assert container is not None
     secoes = container.findChildren(WidgetSecaoAvancada)
     assert len(secoes) == 1
     secao = secoes[0]
@@ -5466,11 +5494,11 @@ def test_rotulo_expando_indica_campos_preenchidos(qapp):
 
 def test_alternancia_visibilidade_e_persistencia_sessao_expando(qapp):
     from PySide6.QtGui import QUndoStack
-    from PySide6.QtWidgets import QVBoxLayout, QWidget
 
     from aresta_api.proto.generated import croqui_pb2
     from editor.controllers.croqui_controller import CroquiController
     from editor.models.croqui_model import CroquiModel
+    from editor.views.tree_view_adapter import ProtobufNode
     from editor.views.widget_editor_dados import WidgetFormularioPadrao, WidgetSecaoAvancada
 
     via1 = croqui_pb2.ViaEsportiva(nome="Via 1")
@@ -5482,11 +5510,12 @@ def test_alternancia_visibilidade_e_persistencia_sessao_expando(qapp):
     form = WidgetFormularioPadrao(model, controller)
     form.definir_estado_avancado_expandido(False)
 
-    container1 = QWidget()
-    layout1 = QVBoxLayout(container1)
-    form._render_message_fields(via1, layout1)
+    form.load_node(ProtobufNode(name="Via 1", message=via1, descriptor=via1.DESCRIPTOR))
+    container1 = form.currentWidget()
+    assert container1 is not None
 
     secao1 = container1.findChild(WidgetSecaoAvancada)
+    assert secao1 is not None
     assert not secao1.toggle_button.isChecked()
     assert secao1.content_area.isHidden()
 
@@ -5498,22 +5527,24 @@ def test_alternancia_visibilidade_e_persistencia_sessao_expando(qapp):
     assert form.obter_estado_avancado_expandido() is True
 
     # Renderiza via 2 - deve herdar o estado aberto da sessão
-    container2 = QWidget()
-    layout2 = QVBoxLayout(container2)
-    form._render_message_fields(via2, layout2)
+    form.load_node(ProtobufNode(name="Via 2", message=via2, descriptor=via2.DESCRIPTOR))
+    container2 = form.currentWidget()
+    assert container2 is not None
 
     secao2 = container2.findChild(WidgetSecaoAvancada)
+    assert secao2 is not None
     assert secao2.toggle_button.isChecked()
     assert not secao2.content_area.isHidden()
 
 
 def test_edicao_campo_avancado_suporta_undo_redo(qapp):
     from PySide6.QtGui import QUndoStack
-    from PySide6.QtWidgets import QLineEdit, QVBoxLayout, QWidget
+    from PySide6.QtWidgets import QLineEdit
 
     from aresta_api.proto.generated import croqui_pb2
     from editor.controllers.croqui_controller import CroquiController
     from editor.models.croqui_model import CroquiModel
+    from editor.views.tree_view_adapter import ProtobufNode
     from editor.views.widget_editor_dados import WidgetFormularioPadrao, WidgetSecaoAvancada
 
     via = croqui_pb2.ViaEsportiva(nome="Via Undo Redo")
@@ -5523,11 +5554,12 @@ def test_edicao_campo_avancado_suporta_undo_redo(qapp):
     controller = CroquiController(model, undo_stack)
 
     form = WidgetFormularioPadrao(model, controller)
-    container = QWidget()
-    layout = QVBoxLayout(container)
-    form._render_message_fields(via, layout)
+    form.load_node(ProtobufNode(name="ViaEsportiva", message=via, descriptor=via.DESCRIPTOR))
 
+    container = form.currentWidget()
+    assert container is not None
     secao = container.findChild(WidgetSecaoAvancada)
+    assert secao is not None
     # Localiza o line edit da chave pix dentro da seção avançada
     edit_pix = None
     for edit in secao.findChildren(QLineEdit):
@@ -5612,12 +5644,13 @@ def test_widget_colapsavel_cabecalho_alca_e_lixeira_discreta(qapp):
 def test_renderizar_cartao_subelementos_layout_vertical_e_botao_rodape(qapp):
     """Verifica que o cartão de subelementos exibe layout vertical com contador no topo e botão de ação no rodapé."""
     from PySide6.QtGui import QUndoStack
-    from PySide6.QtWidgets import QFrame, QPushButton, QSizePolicy, QVBoxLayout, QWidget
+    from PySide6.QtWidgets import QFrame, QLabel, QPushButton, QSizePolicy, QVBoxLayout
 
     from aresta_api.proto.generated import croqui_pb2
     from editor.controllers.croqui_controller import CroquiController
     from editor.models.croqui_model import CroquiModel
     from editor.views.estilo import Icones
+    from editor.views.tree_view_adapter import ProtobufNode
     from editor.views.widget_editor_dados import WidgetFormularioPadrao
 
     croqui = croqui_pb2.Croqui(nome="Pico dos Três Irmãos")
@@ -5630,16 +5663,17 @@ def test_renderizar_cartao_subelementos_layout_vertical_e_botao_rodape(qapp):
     model = CroquiModel(croqui)
     controller = CroquiController(model, undo_stack)
     form = WidgetFormularioPadrao(model, controller)
+    form.load_node(ProtobufNode(name="Setor", message=setor, descriptor=setor.DESCRIPTOR))
 
-    container_pai = QWidget()
-    layout_pai = QVBoxLayout(container_pai)
+    container_pai = form.currentWidget()
+    assert container_pai is not None
 
-    campo_escaladas = setor.DESCRIPTOR.fields_by_name["escaladas"]
-    form._renderizar_cartao_subelementos(setor, campo_escaladas, layout_pai)
-
-    cartoes = container_pai.findChildren(QFrame)
-    assert len(cartoes) >= 1
-    cartao = cartoes[0]
+    cartao = next(
+        f
+        for f in container_pai.findChildren(QFrame)
+        if f.frameShape() == QFrame.Shape.StyledPanel
+        and any(lbl.text() == "Escaladas" for lbl in f.findChildren(QLabel))
+    )
 
     card_layout = cartao.layout()
     assert isinstance(card_layout, QVBoxLayout)
@@ -5661,14 +5695,15 @@ def test_renderizar_cartao_subelementos_layout_vertical_e_botao_rodape(qapp):
 
 
 def test_renderizar_cartao_subelementos_com_widget_editor_e_rotulos_especiais(qapp):
-    """Verifica delegação para widget_editor e rótulos para tipos especiais como SetorOuGrupo."""
+    """Verifica delegação para widget_editor e rótulos para tipos especiais como SetorOuGrupo e Grupo."""
     from PySide6.QtGui import QUndoStack
-    from PySide6.QtWidgets import QPushButton, QVBoxLayout, QWidget
+    from PySide6.QtWidgets import QPushButton
 
     from aresta_api.proto.generated import croqui_pb2
     from editor.controllers.croqui_controller import CroquiController
     from editor.models.croqui_model import CroquiModel
     from editor.views.dialogos.dialogo_criar_setor_ou_grupo import DialogoCriarSetorOuGrupo
+    from editor.views.tree_view_adapter import ProtobufNode
     from editor.views.widget_editor_dados import WidgetEditorDados
 
     croqui = croqui_pb2.Croqui(nome="Croqui Lapinha")
@@ -5679,16 +5714,14 @@ def test_renderizar_cartao_subelementos_com_widget_editor_e_rotulos_especiais(qa
     widget_editor = WidgetEditorDados(model, controller)
     form = widget_editor.form_padrao
 
-    container_pai = QWidget()
-    layout_pai = QVBoxLayout(container_pai)
+    container_pai = form.currentWidget()
+    assert container_pai is not None
 
-    campo_sg = croqui.DESCRIPTOR.fields_by_name["setores_ou_grupos"]
-    form._renderizar_cartao_subelementos(croqui, campo_sg, layout_pai)
-
-    botoes = container_pai.findChildren(QPushButton)
-    assert len(botoes) == 1
-    btn_add = botoes[0]
-    assert "+ Adicionar Setor ou Grupo" in btn_add.text()
+    btn_add = next(
+        b
+        for b in container_pai.findChildren(QPushButton)
+        if "+ Adicionar Setor ou Grupo" in b.text()
+    )
 
     def _confirmar_setor(modal: DialogoCriarSetorOuGrupo) -> None:
         modal.radio_setor.setChecked(True)
@@ -5702,18 +5735,26 @@ def test_renderizar_cartao_subelementos_com_widget_editor_e_rotulos_especiais(qa
     assert len(croqui.setores_ou_grupos) == 1
     assert croqui.setores_ou_grupos[0].setor.conteudo.nome == "Setor Delegado"
 
-    campo_creditos = croqui.DESCRIPTOR.fields_by_name["creditos"]
-    container_pai2 = QWidget()
-    layout_pai2 = QVBoxLayout(container_pai2)
-    form._renderizar_cartao_subelementos(croqui, campo_creditos, layout_pai2)
-    botoes2 = container_pai2.findChildren(QPushButton)
-    assert len(botoes2) == 1
-    assert "+ Adicionar" in botoes2[0].text()
+    # Carrega um Grupo para validar o rótulo especial de ArquivoSetor -> "+ Adicionar Setor"
+    grupo = croqui.setores_ou_grupos.add().grupo.conteudo
+    grupo.nome = "Grupo Especial"
+    form.load_node(ProtobufNode(name="Grupo", message=grupo, descriptor=grupo.DESCRIPTOR))
+    container_grupo = form.currentWidget()
+    assert container_grupo is not None
+    cartoes_grupo = [
+        f
+        for f in container_grupo.findChildren(QFrame)
+        if f.frameShape() == QFrame.Shape.StyledPanel
+        and any(b.text() == "+ Adicionar Setor" for b in f.findChildren(QPushButton))
+    ]
+    assert len(cartoes_grupo) == 1
 
 
 def test_calcular_posicao_drop_e_indicador_casos_diversos(qapp):
-    """Testa os cálculos de geometria e posicionamento do drop em diferentes posições da lista."""
-    from PySide6.QtGui import QUndoStack
+    """Testa reordenação por drag-and-drop (vazio, topo, meio e fim) e foco ao pressionar Enter em repeated."""
+    from PySide6.QtCore import QByteArray, QMimeData, QPointF, Qt
+    from PySide6.QtGui import QDragMoveEvent, QDropEvent, QUndoStack
+    from PySide6.QtTest import QTest
 
     from aresta_api.proto.generated import croqui_pb2
     from editor.controllers.croqui_controller import CroquiController
@@ -5729,47 +5770,107 @@ def test_calcular_posicao_drop_e_indicador_casos_diversos(qapp):
     campo_patros = croqui.DESCRIPTOR.fields_by_name["patrocinadores"]
     container = ContainerRepeatedWidget(croqui, campo_patros, form)
 
-    idx, y = container._calcular_posicao_drop_e_indicador(50.0, 0)
-    assert (idx, y) == (0, 0)
+    def _criar_mime(idx_origem: int) -> QMimeData:
+        mime = QMimeData()
+        payload = f"{id(croqui)}:patrocinadores:{idx_origem}".encode()
+        mime.setData("application/x-aresta-repeated-item", QByteArray(payload))
+        return mime
 
-    croqui.patrocinadores.add(nome="P1")
-    croqui.patrocinadores.add(nome="P2")
-    croqui.patrocinadores.add(nome="P3")
-    container._on_item_adicionado(croqui, "patrocinadores", 0)
-    container._on_item_adicionado(croqui, "patrocinadores", 1)
-    container._on_item_adicionado(croqui, "patrocinadores", 2)
+    # Lista vazia: dragMoveEvent aceita e posiciona o indicador no topo (y=0)
+    mime_vazio = _criar_mime(0)
+    evt_vazio = QDragMoveEvent(
+        QPointF(20.0, 50.0),
+        Qt.DropAction.MoveAction,
+        mime_vazio,
+        Qt.MouseButton.LeftButton,
+        Qt.KeyboardModifier.NoModifier,
+    )
+    container.dragMoveEvent(evt_vazio)
+    assert evt_vazio.isAccepted() is True
+
+    controller.adicionar_repeated(croqui, "patrocinadores", 0, croqui_pb2.Patrocinador(nome="P1"))
+    controller.adicionar_repeated(croqui, "patrocinadores", 1, croqui_pb2.Patrocinador(nome="P2"))
+    controller.adicionar_repeated(croqui, "patrocinadores", 2, croqui_pb2.Patrocinador(nome="P3"))
     container.show()
     container.resize(400, 300)
+    qapp.processEvents()
 
-    # Simula mapa de geometrias forçando retorno do mapTo
     w0 = container.items_layout.itemAt(0).widget()
     w1 = container.items_layout.itemAt(1).widget()
     w2 = container.items_layout.itemAt(2).widget()
-
+    assert w0 is not None and w1 is not None and w2 is not None
     w0.setGeometry(0, 10, 400, 30)
     w1.setGeometry(0, 50, 400, 30)
     w2.setGeometry(0, 90, 400, 30)
 
-    # Acima do primeiro item
-    idx, _ = container._calcular_posicao_drop_e_indicador(5.0, 1)
-    assert idx == 0
+    # Acima do primeiro item: move índice 1 (P2) para índice 0 -> [P2, P1, P3]
+    mime_topo = _criar_mime(1)
+    evt_topo = QDropEvent(
+        QPointF(20.0, 5.0),
+        Qt.DropAction.MoveAction,
+        mime_topo,
+        Qt.MouseButton.LeftButton,
+        Qt.KeyboardModifier.NoModifier,
+    )
+    container.dropEvent(evt_topo)
+    assert [p.nome for p in croqui.patrocinadores] == ["P2", "P1", "P3"]
 
-    # Depois do último item
-    idx, _ = container._calcular_posicao_drop_e_indicador(500.0, 0)
-    assert idx == 2
+    # Reaplica geometrias conhecidas após a reordenação
+    for idx_g, y_g in enumerate((10, 50, 90)):
+        wg = container.items_layout.itemAt(idx_g).widget()
+        assert wg is not None
+        wg.setGeometry(0, y_g, 400, 30)
 
-    # Foco no último item
-    container._focar_ultimo_item()
+    # Depois do último item: move índice 0 (P2) para índice 2 -> [P1, P3, P2]
+    mime_fim = _criar_mime(0)
+    evt_fim = QDropEvent(
+        QPointF(20.0, 500.0),
+        Qt.DropAction.MoveAction,
+        mime_fim,
+        Qt.MouseButton.LeftButton,
+        Qt.KeyboardModifier.NoModifier,
+    )
+    container.dropEvent(evt_fim)
+    assert [p.nome for p in croqui.patrocinadores] == ["P1", "P3", "P2"]
+
+    # Entre os itens (metade inferior do item 1): move índice 0 (P1) para índice 1 -> [P3, P1, P2]
+    for idx_g, y_g in enumerate((10, 50, 90)):
+        wg = container.items_layout.itemAt(idx_g).widget()
+        assert wg is not None
+        wg.setGeometry(0, y_g, 400, 30)
+    mime_meio = _criar_mime(0)
+    evt_meio = QDropEvent(
+        QPointF(20.0, 72.0),
+        Qt.DropAction.MoveAction,
+        mime_meio,
+        Qt.MouseButton.LeftButton,
+        Qt.KeyboardModifier.NoModifier,
+    )
+    container.dropEvent(evt_meio)
+    assert [p.nome for p in croqui.patrocinadores] == ["P3", "P1", "P2"]
+
+    # Foco no último item ao pressionar Enter em campo escalar repeated
+    campo_creditos = croqui.DESCRIPTOR.fields_by_name["creditos"]
+    controller.adicionar_repeated(croqui, "creditos", 0, "Crédito 1")
+    container_scalar = ContainerRepeatedWidget(croqui, campo_creditos, form)
+    container_scalar.show()
+    qapp.processEvents()
+    primeiro_edit = container_scalar.items_layout.itemAt(0).widget().findChild(QLineEdit)
+    assert primeiro_edit is not None
+    primeiro_edit.returnPressed.emit()
+    QTest.qWait(80)
+    assert len(croqui.creditos) == 2
+    assert container_scalar.items_layout.count() == 2
 
 
 def test_caminho_imagem_capa_posicionado_no_topo_em_setor_e_grupo(qapp):
     """Garante que caminho_imagem_capa seja posicionado no topo dos campos principais antes de nome."""
     from PySide6.QtGui import QUndoStack
-    from PySide6.QtWidgets import QVBoxLayout, QWidget
 
     from aresta_api.proto.generated.croqui_pb2 import Grupo, Setor
     from editor.controllers.croqui_controller import CroquiController
     from editor.models.croqui_model import CroquiModel
+    from editor.views.tree_view_adapter import ProtobufNode
     from editor.views.widget_editor_dados import WidgetEditorDados, _get_id
 
     for msg in [Setor(), Grupo()]:
@@ -5778,15 +5879,15 @@ def test_caminho_imagem_capa_posicionado_no_topo_em_setor_e_grupo(qapp):
         widget = WidgetEditorDados(model, controller)
         form = widget.form_padrao
 
-        container = QWidget()
-        layout = QVBoxLayout(container)
-        form._render_message_fields(msg, layout)
+        node = ProtobufNode(name=msg.DESCRIPTOR.name, message=msg, descriptor=msg.DESCRIPTOR)
+        form.load_node(node)
 
         container_capa = form.field_containers.get((_get_id(msg), "caminho_imagem_capa"))[1]
         container_nome = form.field_containers.get((_get_id(msg), "nome"))[1]
 
-        idx_capa = layout.indexOf(container_capa)
-        idx_nome = layout.indexOf(container_nome)
+        assert form.form_layout is not None
+        idx_capa = form.form_layout.indexOf(container_capa)
+        idx_nome = form.form_layout.indexOf(container_nome)
 
         assert idx_capa != -1
         assert idx_nome != -1
@@ -5935,7 +6036,7 @@ def test_formulario_coordenada_edicao_apos_undo_poda_submensagem_sem_mensagem_or
 
     # 1. Primeira edição de latitude
     widget_coord.edit_lat.setText("-20.5")
-    widget_coord._confirmar_edicao_lat()
+    widget_coord.edit_lat.editingFinished.emit()
     assert croqui.HasField("localizacao")
     assert croqui.localizacao.latitude == -205000000
 
@@ -5946,7 +6047,7 @@ def test_formulario_coordenada_edicao_apos_undo_poda_submensagem_sem_mensagem_or
 
     # 3. Nova edição no mesmo formulário em cache deve re-resolver a submensagem viva sem ValueError
     widget_coord.edit_lat.setText("-22.0")
-    widget_coord._confirmar_edicao_lat()
+    widget_coord.edit_lat.editingFinished.emit()
     assert croqui.HasField("localizacao")
     assert croqui.localizacao.latitude == -220000000
 
@@ -6103,7 +6204,7 @@ def test_migrar_escalada_entre_setores_via_drag_and_drop_arvore(qapp):
     idx_meio_cubanos = widget.tree_model.index(1, 0, idx_exp_vale)
     idx_bigode_sujo = widget.tree_model.index(1, 0, idx_exp_tunel)
 
-    sucesso = widget._executar_soltura_arvore(
+    sucesso = widget.executar_soltura_arvore(
         idx_meio_cubanos,
         idx_bigode_sujo,
         QAbstractItemView.DropIndicatorPosition.AboveItem,
@@ -6125,7 +6226,7 @@ def test_migrar_escalada_entre_setores_via_drag_and_drop_arvore(qapp):
     # 2. Solta "Meio Cubanos" diretamente sobre o nó do Setor Túnel de Pedra (OnItem)
     idx_meio_cubanos = widget.tree_model.index(1, 0, idx_exp_vale)
     idx_setor_tunel = widget.tree_model.find_index_for_message_id(_get_id(setor_tunel))
-    sucesso_sobre_setor = widget._executar_soltura_arvore(
+    sucesso_sobre_setor = widget.executar_soltura_arvore(
         idx_meio_cubanos,
         idx_setor_tunel,
         QAbstractItemView.DropIndicatorPosition.OnItem,
@@ -6143,7 +6244,7 @@ def test_migrar_escalada_entre_setores_via_drag_and_drop_arvore(qapp):
     idx_exp_tunel = widget.tree_model.find_expando_index(_get_id(setor_tunel), "escaladas")
     idx_meio_cubanos_tunel = widget.tree_model.index(2, 0, idx_exp_tunel)
     idx_exp_vale = widget.tree_model.find_expando_index(_get_id(setor_vale), "escaladas")
-    sucesso_sobre_expando = widget._executar_soltura_arvore(
+    sucesso_sobre_expando = widget.executar_soltura_arvore(
         idx_meio_cubanos_tunel,
         idx_exp_vale,
         QAbstractItemView.DropIndicatorPosition.OnItem,
@@ -6186,7 +6287,7 @@ def test_foco_requisitado_com_campo_alvo_seleciona_no_rola_e_foca_inclusive_no_j
 
     # 1. Foca em url_google_maps no nó Croqui já selecionado
     uri_gmaps = "page:dados/node:root/node:Croqui/campo:url_google_maps"
-    widget._on_foco_requisitado(uri_gmaps)
+    model.notificar_foco_requisitado(uri_gmaps)
     qapp.processEvents()
 
     assert widget.obter_caminho_no_selecionado() == "node:root/node:Croqui"
@@ -6196,7 +6297,7 @@ def test_foco_requisitado_com_campo_alvo_seleciona_no_rola_e_foca_inclusive_no_j
 
     # 2. Com o Croqui já selecionado, navega para o campo localizacao
     uri_loc = "page:dados/node:root/node:Croqui/campo:localizacao"
-    widget._on_foco_requisitado(uri_loc)
+    model.notificar_foco_requisitado(uri_loc)
     qapp.processEvents()
 
     focado_loc = qapp.focusWidget()
@@ -6208,7 +6309,7 @@ def test_foco_requisitado_com_campo_alvo_seleciona_no_rola_e_foca_inclusive_no_j
 
     # 3. Navega para o Setor 0 focando no campo descricao (Markdown)
     uri_desc = "page:dados/node:root/node:Croqui/expando:setores_ou_grupos/item:0/campo:descricao"
-    widget._on_foco_requisitado(uri_desc)
+    model.notificar_foco_requisitado(uri_desc)
     qapp.processEvents()
 
     focado_desc = qapp.focusWidget()
@@ -6255,7 +6356,7 @@ def test_foco_requisitado_em_campo_avancado_expande_opcoes_avancadas_automaticam
     assert secoes_croqui[0].toggle_button.isChecked() is False
 
     # 1. Foca em revisado_manualmente (campo avançado do Croqui)
-    widget._on_foco_requisitado("page:dados/node:root/node:Croqui/campo:revisado_manualmente")
+    model.notificar_foco_requisitado("page:dados/node:root/node:Croqui/campo:revisado_manualmente")
     qapp.processEvents()
 
     assert secoes_croqui[0].toggle_button.isChecked() is True
@@ -6268,7 +6369,7 @@ def test_foco_requisitado_em_campo_avancado_expande_opcoes_avancadas_automaticam
     secoes_croqui[0].toggle_button.setChecked(False)
     assert widget._campos_avancados_expandidos is False
 
-    widget._on_foco_requisitado(
+    model.notificar_foco_requisitado(
         "page:dados/node:root/node:Croqui/expando:setores_ou_grupos/item:0/campo:sinal_de_celular"
     )
     qapp.processEvents()
@@ -6319,7 +6420,7 @@ def test_foco_requisitado_expande_ancestrais_arvore_e_foca_oneof_cartoes_e_betas
         "page:dados/node:root/node:Croqui"
         "/expando:setores_ou_grupos/item:0/expando:escaladas/item:0/campo:destaque"
     )
-    widget._on_foco_requisitado(uri_destaque)
+    model.notificar_foco_requisitado(uri_destaque)
     qapp.processEvents()
 
     assert widget.tree_view.isExpanded(idx_exp_esc) is True
@@ -6335,7 +6436,7 @@ def test_foco_requisitado_expande_ancestrais_arvore_e_foca_oneof_cartoes_e_betas
     assert focado_betas.objectName() == "BtnAdicionarBetaManual"
 
     # 3. Navega para o Croqui focando no cartão de subelementos 'setores_ou_grupos'
-    widget._on_foco_requisitado("page:dados/node:root/node:Croqui/campo:setores_ou_grupos")
+    model.notificar_foco_requisitado("page:dados/node:root/node:Croqui/campo:setores_ou_grupos")
     qapp.processEvents()
     focado_sg = qapp.focusWidget()
     assert isinstance(focado_sg, QPushButton)
@@ -6484,7 +6585,7 @@ def test_remover_ultima_escalada_selecionada_descarta_cache_orfao_e_exibe_empty_
     uri_esc = (
         "page:dados/node:root/node:Croqui/expando:setores_ou_grupos/item:0/expando:escaladas/item:0"
     )
-    widget._on_foco_requisitado(uri_esc)
+    model.notificar_foco_requisitado(uri_esc)
     qapp.processEvents()
 
     id_esc = _get_id(esc)
@@ -6733,7 +6834,7 @@ def test_migrar_pagina_entre_secoes_via_soltura_arvore_preserva_uid_metadados_e_
     idx_chegar = widget.tree_model.index(0, 0, idx_explorar)
 
     # 1. Soltar 'Como Chegar' sobre o nó Comunidade (anexa ao fim de Comunidade)
-    sucesso = widget._executar_soltura_arvore(
+    sucesso = widget.executar_soltura_arvore(
         idx_chegar, idx_comunidade, QAbstractItemView.DropIndicatorPosition.OnItem
     )
     assert sucesso is True
@@ -6776,7 +6877,7 @@ def test_migrar_pagina_entre_secoes_via_soltura_arvore_preserva_uid_metadados_e_
     idx_historia = widget.tree_model.index(0, 0, idx_explorar)
     idx_creditos = widget.tree_model.index(0, 0, idx_comunidade)
 
-    sucesso2 = widget._executar_soltura_arvore(
+    sucesso2 = widget.executar_soltura_arvore(
         idx_historia, idx_creditos, QAbstractItemView.DropIndicatorPosition.AboveItem
     )
     assert sucesso2 is True
@@ -7062,8 +7163,9 @@ def test_secao_paginas_vazia_revincula_arvore_e_markdown_apos_poda_multi_nivel_n
         croqui.paginas.regras, "subpaginas", 0, croqui.paginas.regras.subpaginas[0]
     )
     qapp.processEvents()
-    # Mesmo forçando consolidação no widget da subpágina removida, não levanta ValueError
-    w_md_sub._consolidar_edicao()
+    # Mesmo após edição tardia + consolidação no widget da subpágina removida, não levanta ValueError
+    w_md_sub.editor.setPlainText("# Texto tardio após remoção")
+    w_md_sub.forcar_consolidacao()
 
 
 def test_widget_campo_nome_arquivo_revincula_apos_poda_multi_nivel_em_undo_e_redo(qapp) -> None:
@@ -7405,10 +7507,15 @@ def test_editor_dados_exibe_pilula_traducoes_inline_apenas_em_campos_traduziveis
     assert botoes_croqui[("CrqInlineDad01", "resumo")].text() == "🌐 0/8"
 
     # 2. SecaoPaginas (regras): chave canônica (croqui.uid, 'paginas.regras.conteudo')
-    no_croqui = widget.tree_model.root_node.children[0]
-    no_croqui._populate_children()
-    no_regras = next(n for n in no_croqui.children if getattr(n, "name", "") == "regras")
-    widget.form_padrao.load_node(no_regras)
+    croqui_idx = widget.tree_model.index(0, 0)
+    regras_idx = next(
+        widget.tree_model.index(r, 0, croqui_idx)
+        for r in range(widget.tree_model.rowCount(croqui_idx))
+        if str(widget.tree_model.data(widget.tree_model.index(r, 0, croqui_idx))).startswith(
+            "Regras"
+        )
+    )
+    widget.form_padrao.load_node(regras_idx.internalPointer())
     qapp.processEvents()
     botoes_regras = {
         (b.uid, b.campo): b

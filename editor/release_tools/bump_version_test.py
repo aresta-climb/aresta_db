@@ -12,6 +12,7 @@ from editor.release_tools.bump_version import (
     bump_version_file,
     bump_version_lockfile,
     bump_version_metainfo,
+    compare_semver,
     main,
     sincronizar_versoes,
 )
@@ -456,3 +457,115 @@ def test_sincronizar_versoes_com_uv_lock_pep440_dev0(tmp_path: Path) -> None:
     assert 'VERSION: str = "0.6.10"' in arquivo_version.read_text(encoding="utf-8")
     assert 'version = "0.6.10"' in arquivo_pyproject.read_text(encoding="utf-8")
     assert 'version = "0.6.10"' in arquivo_uv_lock.read_text(encoding="utf-8")
+
+
+def test_compare_semver_pre_releases_e_casos_de_borda() -> None:
+    """Cobre comparações inválidas, iguais, numéricas, textuais e tamanhos distintos de pré-release."""
+    assert compare_semver("invalida", "1.0.0") == 0
+    assert compare_semver("1.0.0", "invalida") == 0
+    assert compare_semver("1.0.0", "1.0.0") == 0
+    assert compare_semver("1.0.0-alpha.1", "1.0.0-alpha.1") == 0
+    assert compare_semver("1.0.0-alpha.2", "1.0.0-alpha.1") == 1
+    assert compare_semver("1.0.0-alpha.1", "1.0.0-alpha.2") == -1
+    assert compare_semver("1.0.0-beta", "1.0.0-alpha") == 1
+    assert compare_semver("1.0.0-alpha", "1.0.0-beta") == -1
+    assert compare_semver("1.0.0-alpha.1", "1.0.0-alpha") == 1
+    assert compare_semver("1.0.0-alpha", "1.0.0-alpha.1") == -1
+
+
+def test_bump_version_file_e_metainfo_casos_de_borda(tmp_path: Path) -> None:
+    """Cobre erros em TOML sem versão, downgrade em version.py, metainfo ausente/duplicado/sem releases."""
+    toml_sem_versao = tmp_path / "pyproject.toml"
+    toml_sem_versao.write_text('[project]\nname = "aresta-db"\n', encoding="utf-8")
+    with pytest.raises(ValueError, match="Padrão version ="):
+        bump_version_file(toml_sem_versao, "1.0.0")
+
+    py_v2 = tmp_path / "version.py"
+    py_v2.write_text('VERSION = "2.0.0"\n', encoding="utf-8")
+    with pytest.raises(SemVerError, match="estritamente maior"):
+        bump_version_file(py_v2, "1.5.0")
+
+    # Metainfo inexistente retorna False
+    assert bump_version_metainfo(tmp_path / "nao_existe.xml", "1.0.0") is False
+
+    # Metainfo sem bloco <releases> cria bloco antes de </component> e evita duplicação
+    xml_sem_releases = tmp_path / "app.metainfo.xml"
+    xml_sem_releases.write_text(
+        '<component type="desktop-application">\n  <id>com.arestaclimb.Editor</id>\n</component>\n',
+        encoding="utf-8",
+    )
+    assert bump_version_metainfo(xml_sem_releases, "1.2.0", data="2026-10-20") is True
+    conteudo_xml = xml_sem_releases.read_text(encoding="utf-8")
+    assert "<releases>" in conteudo_xml and 'version="1.2.0"' in conteudo_xml
+    assert bump_version_metainfo(xml_sem_releases, "1.2.0", data="2026-10-20") is False
+
+    # sincronizar_versoes com metainfo presente e versão -dev não inclui metainfo nos atualizados
+    raiz_vazia = tmp_path / "raiz_dev"
+    pasta_fp = raiz_vazia / "editor" / "flatpak"
+    pasta_fp.mkdir(parents=True)
+    (pasta_fp / "com.arestaclimb.Editor.metainfo.xml").write_text(
+        "<component></component>", encoding="utf-8"
+    )
+    assert sincronizar_versoes("1.3.0-dev", raiz=raiz_vazia) == []
+
+
+def test_main_cli_sincroniza_a_partir_de_pyproject_uv_lock_e_arquivo_avulso(
+    tmp_path: Path,
+) -> None:
+    """Cobre auto-sincronização via main() partindo de pyproject.toml, uv.lock, version.py e arquivo avulso."""
+    # 1. A partir de pyproject.toml com todos os arquivos presentes
+    raiz_toml = tmp_path / "r_toml"
+    (raiz_toml / "editor" / "core").mkdir(parents=True)
+    (raiz_toml / "editor" / "flatpak").mkdir(parents=True)
+    py_t = raiz_toml / "editor" / "core" / "version.py"
+    toml_t = raiz_toml / "pyproject.toml"
+    lock_t = raiz_toml / "uv.lock"
+    meta_t = raiz_toml / "editor" / "flatpak" / "com.arestaclimb.Editor.metainfo.xml"
+    py_t.write_text('VERSION = "1.0.0"\n', encoding="utf-8")
+    toml_t.write_text('[project]\nversion = "1.0.0"\n', encoding="utf-8")
+    lock_t.write_text('[[package]]\nname = "aresta-db"\nversion = "1.0.0"\n', encoding="utf-8")
+    meta_t.write_text("<component>\n  <releases>\n  </releases>\n</component>\n", encoding="utf-8")
+
+    assert main([str(toml_t), "1.1.0"]) == 0
+    assert 'VERSION = "1.1.0"' in py_t.read_text(encoding="utf-8")
+    assert 'version = "1.1.0"' in lock_t.read_text(encoding="utf-8")
+    assert 'version="1.1.0"' in meta_t.read_text(encoding="utf-8")
+
+    # 2. A partir de version.py com todos os arquivos presentes
+    assert main([str(py_t), "1.2.0"]) == 0
+    assert 'version = "1.2.0"' in toml_t.read_text(encoding="utf-8")
+    assert 'version = "1.2.0"' in lock_t.read_text(encoding="utf-8")
+
+    # 3. A partir de uv.lock (via bump_version_file no arquivo lock tratado como arquivo com VERSION)
+    raiz_lock = tmp_path / "r_lock"
+    (raiz_lock / "editor" / "core").mkdir(parents=True)
+    (raiz_lock / "editor" / "flatpak").mkdir(parents=True)
+    py_l = raiz_lock / "editor" / "core" / "version.py"
+    toml_l = raiz_lock / "pyproject.toml"
+    lock_l = raiz_lock / "uv.lock"
+    meta_l = raiz_lock / "editor" / "flatpak" / "com.arestaclimb.Editor.metainfo.xml"
+    py_l.write_text('VERSION = "1.0.0"\n', encoding="utf-8")
+    toml_l.write_text('[project]\nversion = "1.0.0"\n', encoding="utf-8")
+    lock_l.write_text('VERSION = "1.0.0"\n', encoding="utf-8")
+    meta_l.write_text("<component>\n  <releases>\n  </releases>\n</component>\n", encoding="utf-8")
+    assert main([str(lock_l), "1.3.0"]) == 0
+    assert 'VERSION = "1.3.0"' in py_l.read_text(encoding="utf-8")
+    assert 'version = "1.3.0"' in toml_l.read_text(encoding="utf-8")
+    assert 'version="1.3.0"' in meta_l.read_text(encoding="utf-8")
+
+    # 4. Arquivo avulso fora da estrutura padrão (entra no else de dir_raiz)
+    avulso = tmp_path / "outro_arquivo.py"
+    avulso.write_text('VERSION = "1.0.0"\n', encoding="utf-8")
+    assert main([str(avulso), "1.4.0"]) == 0
+    assert 'VERSION = "1.4.0"' in avulso.read_text(encoding="utf-8")
+
+    # 5. pyproject.toml e uv.lock isolados (ramos onde irmãos não existem)
+    toml_solo = tmp_path / "solo_t" / "pyproject.toml"
+    toml_solo.parent.mkdir()
+    toml_solo.write_text('[project]\nversion = "1.0.0"\n', encoding="utf-8")
+    assert main([str(toml_solo), "1.1.0"]) == 0
+
+    lock_solo = tmp_path / "solo_l" / "uv.lock"
+    lock_solo.parent.mkdir()
+    lock_solo.write_text('VERSION = "1.0.0"\n', encoding="utf-8")
+    assert main([str(lock_solo), "1.1.0"]) == 0

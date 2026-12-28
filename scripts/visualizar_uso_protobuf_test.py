@@ -7,7 +7,8 @@ from pathlib import Path
 # Garante que a raiz do projeto (onde a pasta scripts reside) está no PYTHONPATH
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
-from scripts.visualizar_uso_protobuf import inject_instant_tooltips, render_graphviz
+from aresta_api.proto.generated import croqui_pb2, indice_pb2
+from scripts.visualizar_uso_protobuf import inject_instant_tooltips, main, render_graphviz
 
 
 def test_inject_instant_tooltips(tmp_path):
@@ -68,3 +69,39 @@ def test_render_graphviz(tmp_path: Path) -> None:
     render_graphviz(dot_content, "sem_dot", tmp_path, renderizador_svg=_falhar_executavel)
     assert (tmp_path / "sem_dot.dot").exists()
     assert not (tmp_path / "sem_dot.svg").exists()
+
+    # Exercita também o renderizador padrão (sucesso se 'dot' estiver no PATH ou fallback sem erro)
+    render_graphviz(dot_content, "padrao_dot", tmp_path)
+    assert (tmp_path / "padrao_dot.dot").exists()
+
+
+def test_main_gera_quatro_relatorios_dot_e_svg_em_diretorio_temporario(tmp_path: Path) -> None:
+    generated_dir = tmp_path / "generated"
+    generated_dir.mkdir(parents=True)
+
+    # Arquivo solto e pasta sem compilado.binarypb são ignorados na varredura
+    (generated_dir / "arquivos_serving.yaml").write_text("arquivos: []\n", encoding="utf-8")
+    (generated_dir / "pasta_sem_pb").mkdir()
+
+    croqui_dir = generated_dir / "br_mg_teste"
+    croqui_dir.mkdir()
+    croqui = croqui_pb2.Croqui(id="br_mg_teste", nome="Pico Teste", publicar_croqui=True)
+    (croqui_dir / "compilado.binarypb").write_bytes(croqui.SerializeToString())
+
+    indice = indice_pb2.Indice()
+    resumo = indice.croquis.add()
+    resumo.id = "br_mg_teste"
+    resumo.nome = "Pico Teste"
+    (generated_dir / "indice.binarypb").write_bytes(indice.SerializeToString())
+
+    def _renderizar_fake(_dot: str, nome: str, diretorio: Path) -> Path:
+        svg_dest = diretorio / f"{nome}.svg"
+        svg_dest.write_text("<svg></svg>", encoding="utf-8")
+        return svg_dest
+
+    main([], root_dir=tmp_path, renderizador_svg=_renderizar_fake)
+
+    reports_dir = tmp_path / "reports"
+    for nome_rel in ("croqui_completo", "croqui_usado", "indice_completo", "indice_usado"):
+        assert (reports_dir / f"{nome_rel}.dot").is_file()
+        assert (reports_dir / f"{nome_rel}.svg").is_file()

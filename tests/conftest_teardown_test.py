@@ -479,6 +479,8 @@ def test_configurar_diretorio_fontes_offscreen_windows_aponta_para_fonts_quando_
 
 
 def test_stub_windll_nao_usa_unittest_mock() -> None:
-    stub = conftest._WinDLLStub()
+    from conftest import _WinDLLStub
+
+    stub = _WinDLLStub()
     assert stub.kernel32.GetCurrentProcess() == 0
     assert stub.kernel32.TerminateProcess(0, 0) is True

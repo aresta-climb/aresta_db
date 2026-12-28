@@ -3,6 +3,7 @@
 
 import json
 import threading
+from collections.abc import Callable
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from typing import Any
 from urllib.parse import parse_qs, urlparse
@@ -159,9 +160,18 @@ class ServidorCallbackOAuth(QObject):
 
     tokens_recebidos: Signal = Signal(dict)
 
-    def __init__(self, parent: QObject | None = None) -> None:
+    def __init__(
+        self,
+        parent: QObject | None = None,
+        *,
+        fabrica_servidor_http: Callable[[tuple[str, int], type[BaseHTTPRequestHandler]], Any]
+        | None = None,
+    ) -> None:
         super().__init__(parent)
-        self._servidor_http: HTTPServer | None = None
+        self._fabrica_servidor_http: Callable[
+            [tuple[str, int], type[BaseHTTPRequestHandler]], Any
+        ] = fabrica_servidor_http or HTTPServer
+        self._servidor_http: Any | None = None
         self._thread: threading.Thread | None = None
         self._porta: int = 0
         self._evento_conclusao: threading.Event = threading.Event()
@@ -169,9 +179,11 @@ class ServidorCallbackOAuth(QObject):
 
     def iniciar_escuta(self) -> int:
         """Inicia o servidor em uma porta dinâmica livre alocada pelo SO."""
-        self._servidor_http = HTTPServer(("127.0.0.1", 0), ManipuladorRequisicaoOAuth)
+        self._servidor_http = self._fabrica_servidor_http(
+            ("127.0.0.1", 0), ManipuladorRequisicaoOAuth
+        )
         setattr(self._servidor_http, "servidor_oauth", self)
-        self._porta = self._servidor_http.server_port
+        self._porta = int(self._servidor_http.server_port)
 
         self._thread = threading.Thread(target=self._servidor_http.serve_forever, daemon=True)
         self._thread.start()

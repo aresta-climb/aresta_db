@@ -2613,3 +2613,98 @@ def test_migracoes_e_lote_preservam_traducoes_e_exclusao_poda_com_undo_redo(qapp
     assert "EscCtrlTrad001" in en_disco.entidades
     assert "PagCtrlTrad001" in en_disco.entidades
     assert "PatKeepTrad001" in en_disco.entidades
+
+
+def test_alterar_campo_imagem_normalizacao_prefixo_relativo_e_sem_bytes(qapp, tmp_path) -> None:
+    """Cobre normalização './' em caminhos antigo/novo, igualdade pós-normalização e ausência de bytes."""
+    from aresta_api.proto.generated import croqui_pb2
+
+    croqui = croqui_pb2.Croqui(
+        uid="crq_norm_img",
+        nome="Teste Norm",
+        caminho_thumbnail="./imagens/mesma.webp",
+    )
+    model = CroquiModel(croqui)
+    model.definir_caminho_db(tmp_path)
+    undo_stack = QUndoStack()
+    controller = CroquiController(model, undo_stack)
+
+    # 1. './imagens/mesma.webp' -> 'imagens/mesma.webp': caminhos equivalentes após normalizar './'
+    controller.alterar_campo_imagem(
+        croqui,
+        "caminho_thumbnail",
+        "./imagens/mesma.webp",
+        None,
+        "./imagens/mesma.webp",
+        None,
+    )
+    controller.alterar_campo_imagem(
+        croqui,
+        "caminho_thumbnail",
+        "./imagens/mesma.webp",
+        None,
+        "imagens/mesma.webp",
+        None,
+    )
+    assert "imagens/mesma.webp" not in model.obter_imagens_removidas()
+
+    # 2. Caminho antigo diferente mas sem bytes em RAM ou disco -> não cria CmdAlterarImagem de órfã
+    controller.alterar_campo_imagem(
+        croqui,
+        "caminho_thumbnail",
+        "imagens/fantasma.webp",
+        None,
+        "./imagens/nova.webp",
+        b"bytes_nova",
+    )
+    assert "imagens/fantasma.webp" not in model.obter_imagens_removidas()
+    assert croqui.caminho_thumbnail == "./imagens/nova.webp"
+
+
+def test_aprovar_e_rejeitar_betas_ignoram_escalada_orfa_e_filtro_nao_correspondente(qapp) -> None:
+    """Cobre descarte de entradas órfãs em curadoria_betas e filtro por escalada_uid na rejeição."""
+    from aresta_api.proto.generated import beta_pb2, croqui_pb2
+
+    croqui = croqui_pb2.Croqui(uid="crq_cur_borda", nome="Borda Curadoria")
+    setor = croqui.setores_ou_grupos.add().setor.conteudo
+    setor.uid = "set_cur_borda"
+    esc1 = setor.escaladas.add(uid="esc_real_1")
+    esc1.via_esportiva.nome = "Via Real 1"
+    esc2 = setor.escaladas.add(uid="esc_real_2")
+    esc2.via_esportiva.nome = "Via Real 2"
+
+    # Entrada órfã (UID inexistente no croqui)
+    cur_orfa = croqui.curadoria_betas.conteudo.escaladas.add(escalada_uid="uid_orfao_inexistente")
+    c_orfa = cur_orfa.betas_nao_revisados.add()
+    c_orfa.midia.url = "https://yt.com/orfa"
+    c_orfa.midia.fonte = beta_pb2.FonteMidia.YOUTUBE
+    c_orfa.resultado_llm.llm_confidence_score = 95
+
+    # Entrada real 1 (score baixo) e real 2 (score baixo)
+    cur1 = croqui.curadoria_betas.conteudo.escaladas.add(escalada_uid="esc_real_1")
+    c1 = cur1.betas_nao_revisados.add()
+    c1.midia.url = "https://yt.com/r1"
+    c1.midia.fonte = beta_pb2.FonteMidia.YOUTUBE
+    c1.resultado_llm.llm_confidence_score = 10
+
+    cur2 = croqui.curadoria_betas.conteudo.escaladas.add(escalada_uid="esc_real_2")
+    c2 = cur2.betas_nao_revisados.add()
+    c2.midia.url = "https://yt.com/r2"
+    c2.midia.fonte = beta_pb2.FonteMidia.YOUTUBE
+    c2.resultado_llm.llm_confidence_score = 15
+
+    model = CroquiModel(croqui)
+    undo_stack = QUndoStack()
+    controller = CroquiController(model, undo_stack)
+
+    # Aprovação pula entrada órfã e retorna 0
+    assert controller.aprovar_betas_nao_revisados_por_score(80) == 0
+
+    # Rejeição com filtro de escalada_uid pula esc_real_2 e entrada órfã
+    rejeitados = controller.rejeitar_betas_nao_revisados_por_score(30, escalada_uid="esc_real_1")
+    assert rejeitados == 1
+    assert len(cur1.betas_rejeitados) == 1
+    assert len(cur2.betas_nao_revisados) == 1
+    # Rejeição sem filtro também pula entrada órfã e rejeita esc_real_2
+    assert controller.rejeitar_betas_nao_revisados_por_score(30) == 1
+    assert len(cur2.betas_rejeitados) == 1

@@ -13,6 +13,7 @@ import pytest
 from editor.plataforma.windows.servico_loja_fake import (
     AssinaturaPacoteFake,
     AtualizacaoPacoteStoreFake,
+    CarregadorModulosWinrtFake,
     ContextoLojaWinrtFake,
     EstadoUpdateStoreFake,
     IdPacoteFake,
@@ -125,3 +126,21 @@ def test_contexto_e_provedores_winrt_e_ui_fake() -> None:
     assert ui.urls_abertas == ["ms-windows-store://pdp/?ProductId=9N6CQNH78WN8"]
     ui.encerrar_aplicacao()
     assert ui.encerramentos == 1
+
+
+def test_carregador_modulos_winrt_fake_contrato_completo() -> None:
+    """Valida o carregador de módulos WinRT em memória para testes cross-platform."""
+    pacote = PacoteWinrtFake()
+    ctx = ContextoLojaWinrtFake()
+    carregador = CarregadorModulosWinrtFake(pacote_atual=pacote, contexto_loja=ctx)
+    assert carregador("winrt.windows.applicationmodel").Package.current is pacote
+    assert carregador("winrt.windows.services.store").StoreContext.get_default() is ctx
+    carregador("winrt.runtime.interop").initialize_with_window(ctx, 100)
+    assert carregador.inicializacoes_janela == [(ctx, 100)]
+
+    carregador_erro = CarregadorModulosWinrtFake(erro_pacote=OSError("sem msix"))
+    with pytest.raises(OSError, match="sem msix"):
+        _ = carregador_erro("winrt.windows.applicationmodel").Package.current
+
+    with pytest.raises(ModuleNotFoundError):
+        carregador("winrt.desconhecido")

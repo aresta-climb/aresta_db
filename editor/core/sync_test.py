@@ -212,13 +212,13 @@ def test_callbacks_credenciais_e_progresso(tmp_path: Path) -> None:
     """Deve fornecer credenciais UserPass quando houver token, Passthrough sem token e reportar progresso."""
     progresso_valores: list[float] = []
     gerenciador_com_token = GerenciadorSincronizacao(tmp_path / "repo", token="token-secreto")
-    callbacks = gerenciador_com_token._obter_callbacks(lambda p: progresso_valores.append(p))
+    callbacks = gerenciador_com_token.criar_callbacks_remotos(lambda p: progresso_valores.append(p))
 
     cred = callbacks.credentials("https://github.com", "git", 0)
     assert isinstance(cred, pygit2.UserPass)
 
     gerenciador_sem_token = GerenciadorSincronizacao(tmp_path / "repo", token=None)
-    callbacks_sem_token = gerenciador_sem_token._obter_callbacks()
+    callbacks_sem_token = gerenciador_sem_token.criar_callbacks_remotos()
     with pytest.raises(pygit2.Passthrough):
         callbacks_sem_token.credentials("https://github.com", "git", 0)
 

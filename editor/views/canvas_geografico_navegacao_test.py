@@ -179,11 +179,10 @@ def test_projecao_hierarquia_camadas_e_alcas_intermediarias_ocultas_em_repouso(
     c2.definir_provedor_satelite(sat_fake)
     c2.definir_visibilidade_camadas(satelite=True)
     c2.enquadrar_tudo()
-    c3 = CanvasGeograficoNavegacao(
-        NavegacaoController(CroquiModel(croqui_pb2.Croqui(id="vazio")), QUndoStack())
-    )
+    ctrl3 = NavegacaoController(CroquiModel(croqui_pb2.Croqui(id="vazio")), QUndoStack())
+    c3 = CanvasGeograficoNavegacao(ctrl3)
     qtbot.addWidget(c3)
-    assert c3._listar_catalogo_seguro() == []
+    assert ctrl3.listar_entidades_catalogo() == []
 
     ev_roda = QWheelEvent(
         QPointF(100.0, 100.0),
@@ -456,6 +455,30 @@ def test_decluttering_zoom_hover_e_menus_de_contexto_completos(qtbot: Any) -> No
         QContextMenuEvent(QContextMenuEvent.Reason.Mouse, pos_dest_v, pos_dest_v)
     )
     assert ctrl.obter_mapa_navegacao().destinos[0].alvo_uid == "setorMicos00002"
+
+    # Menu de contexto via executor nativo padrão (QMenu.exec fechado via QTimer sem travar)
+    from PySide6.QtCore import QTimer
+    from PySide6.QtWidgets import QApplication
+
+    menu_nativo_visto = {"ok": False}
+    timer_menu = QTimer()
+    timer_menu.setInterval(10)
+
+    def _fechar_menu_popup() -> None:
+        popup = QApplication.activePopupWidget()
+        if isinstance(popup, QMenu):
+            timer_menu.stop()
+            menu_nativo_visto["ok"] = True
+            popup.close()
+
+    canvas.definir_executor_menu_contexto(None)
+    timer_menu.timeout.connect(_fechar_menu_popup)
+    timer_menu.start()
+    try:
+        assert canvas.abrir_menu_contexto_em(pos_dest_v) is True
+    finally:
+        timer_menu.stop()
+    assert menu_nativo_visto["ok"] is True
 
     # Menu de contexto em Estacionamento -> muda tipo de acesso para 4x4
     canvas.definir_executor_menu_contexto(_escolher_acao_contendo("4x4"))

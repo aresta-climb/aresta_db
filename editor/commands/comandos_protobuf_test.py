@@ -1007,17 +1007,17 @@ def test_mensagem_alvo_nao_encontrada_error_e_msg_cache(caplog):
     # 2. Quando _msg_cache é None e o caminho não existe no modelo:
     cmd._msg_cache = None
     with pytest.raises(MensagemAlvoNaoEncontradaError):
-        cmd._obter_msg(levantar_se_nao_encontrado=True)
+        cmd.resolver_msg(levantar_se_nao_encontrado=True)
 
     with caplog.at_level(logging.ERROR):
         assert cmd.msg is None
 
     # 3. Casos de borda: caminho_msg ou model None
     cmd._caminho_msg = None
-    assert cmd._obter_msg() is None
+    assert cmd.msg is None
 
     cmd.model = None
-    assert cmd._obter_msg() is None
+    assert cmd.msg is None
 
 
 def test_comando_editor_metodos_base_e_validacao():
@@ -1031,7 +1031,7 @@ def test_comando_editor_metodos_base_e_validacao():
     # Métodos da classe base ComandoEditor
     cmd = ComandoEditor()
     assert cmd.caminho_msg is None
-    assert cmd._obter_msg() is None
+    assert cmd.msg is None
 
     # msg.setter atualiza cache
     cmd.msg = "objeto_cache"
@@ -1039,7 +1039,7 @@ def test_comando_editor_metodos_base_e_validacao():
 
     # Quando model existe mas caminho_msg é None, retorna cache
     cmd.model = model
-    assert cmd._obter_msg() == "objeto_cache"
+    assert cmd.msg == "objeto_cache"
 
     # Métodos abstratos levantam NotImplementedError
     with pytest.raises(NotImplementedError):

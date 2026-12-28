@@ -11,6 +11,7 @@ from __future__ import annotations
 import json
 import os
 import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -29,6 +30,8 @@ from serving.integrador_pr_lib import (
     commitar_e_enviar_alteracoes,
     configurar_identidade_git_bot,
     executar_cli,
+    executar_deploy_generated_padrao,
+    executar_subprocesso_padrao,
     obter_pastas_alteradas_pr,
     realizar_merge_com_ressincronizacao,
     sincronizar_branch_com_base,
@@ -1500,3 +1503,48 @@ def test_cli_arquivos_alterados_diff_vazio_head_ref_explicito_e_sem_blobs(tmp_pa
     conteudo_head = arq_head.read_text(encoding="utf-8")
     assert "any_changed=true\n" in conteudo_head
     assert "all_changed_files=database/croqui_a\n" in conteudo_head
+
+
+def test_executores_padrao_e_instanciamento_padrao_cliente_gh_na_cli(tmp_path: Path) -> None:
+    """Valida executores padrão de subprocesso/deploy e criação padrão de `ClienteGhIntegrador` na CLI."""
+    res = executar_subprocesso_padrao([sys.executable, "-c", "print('ok_integrador')"])
+    assert res.returncode == 0
+    assert res.stdout.strip() == "ok_integrador"
+
+    repo_falso = tmp_path / "repo_deploy"
+    (repo_falso / "scripts").mkdir(parents=True)
+    arq_args = repo_falso / "args.json"
+    (repo_falso / "scripts" / "deploy_generated.py").write_text(
+        "import json, sys\n"
+        "from pathlib import Path\n"
+        f"Path({str(arq_args)!r}).write_text(json.dumps(sys.argv[1:]), encoding='utf-8')\n",
+        encoding="utf-8",
+    )
+    executar_deploy_generated_padrao(["database/croqui_a", "database/croqui_b"], repo_falso)
+    assert json.loads(arq_args.read_text(encoding="utf-8")) == [
+        "--target",
+        "database/croqui_a",
+        "database/croqui_b",
+    ]
+
+    # Exercita `cliente_gh is None` na CLI em comentário comum (sem chamar rede/gh)
+    arq_out = tmp_path / "gatilho_padrao.txt"
+    rc = executar_cli(
+        [
+            "validar-gatilho",
+            "--evento",
+            "issue_comment",
+            "--autor",
+            "visitante",
+            "--corpo",
+            "Comentário sem comando de aprovação",
+            "--pr",
+            "42",
+            "--repo",
+            "aresta-climb/aresta_db",
+            "--github-output",
+            str(arq_out),
+        ]
+    )
+    assert rc == 0
+    assert "autorizado=false\n" in arq_out.read_text(encoding="utf-8")

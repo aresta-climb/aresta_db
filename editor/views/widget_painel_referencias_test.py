@@ -1,8 +1,6 @@
 # SPDX-License-Identifier: MPL-2.0
 # Copyright (C) 2026 Aresta Climb Contributors
 
-import pytest
-
 from aresta_api.proto.generated import croqui_pb2
 from editor.views.widget_painel_referencias import PainelReferencias
 
@@ -17,17 +15,12 @@ def test_painel_referencias_sem_controller(qapp):
 
     painel.carregar_mapa(mapa)
 
-    # Simula clicar em adicionar (não deve falhar, simplesmente ignora)
-    try:
-        painel._ao_clicar_adicionar()
-    except Exception as e:
-        pytest.fail(f"_ao_clicar_adicionar() disparou exceção com controller None: {e}")
+    # Simula clicar em adicionar via botão real (não deve falhar, simplesmente ignora)
+    painel.btn_add.click()
 
-    # Simula clicar em remover (não deve falhar, simplesmente ignora)
-    try:
-        painel._confirmar_remover(0)
-    except Exception as e:
-        pytest.fail(f"_confirmar_remover() disparou exceção com controller None: {e}")
+    # Simula clicar em remover via botão real (não deve falhar, simplesmente ignora)
+    card = painel.layout_cards.itemAt(0).widget()
+    card.btn_remover.click()
 
     assert painel.layout_cards.count() == 1
 
@@ -433,14 +426,18 @@ def test_inversao_ids_reversibilidade_undo_redo(qapp):
 
 
 def test_ao_clicar_inverter_ids_sem_controller(qapp):
-    """Verifica que _ao_clicar_inverter_ids não lança exceção quando controller ou proxy são None."""
+    """Verifica que clicar em Inverter Ordem sem controller não lança exceção nem altera a lista."""
     from editor.views.widget_painel_referencias import PainelReferencias
 
     painel = PainelReferencias(None)
-    ref = croqui_pb2.Mapa.Referencia()
-    ref.pontos_uids.append("seg_1")
-    # Não deve lançar exceção
-    painel._ao_clicar_inverter_ids(0, ref)
+    mapa = croqui_pb2.Mapa()
+    ref = mapa.referencias.add()
+    ref.pontos_uids.extend(["seg_1", "seg_2"])
+    painel.carregar_mapa(mapa)
+
+    card = painel.layout_cards.itemAt(0).widget()
+    card.btn_inverter.click()
+    assert list(mapa.referencias[0].pontos_uids) == ["seg_1", "seg_2"]
 
 
 def test_card_referencia_possui_estilo_qtooltip(qapp):
@@ -659,12 +656,12 @@ def test_confirmar_remover_ajusta_indice_selecionado(qapp):
     painel.selecionar_referencia(2)
     assert painel.idx_card_selecionado == 2
 
-    # Remove o card 0 (anterior ao selecionado)
-    painel._confirmar_remover(0)
+    # Remove o card 0 (anterior ao selecionado) via clique no botão da lixeira
+    painel.layout_cards.itemAt(0).widget().btn_remover.click()
     assert painel.idx_card_selecionado == 1
 
-    # Remove o próprio card selecionado (agora no índice 1)
-    painel._confirmar_remover(1)
+    # Remove o próprio card selecionado (agora no índice 1) via clique no botão da lixeira
+    painel.layout_cards.itemAt(1).widget().btn_remover.click()
     assert painel.idx_card_selecionado is None
 
 
@@ -922,3 +919,137 @@ def test_referenciar_escalada_setor_e_grupo_recem_adicionados_sem_salvar(qapp):
     assert "Vale Oculto > Parede Sul > Fenda Nova" in textos_cards[0]
     assert "Vale Oculto > Parede Sul" in textos_cards[1]
     assert "Vale Oculto" in textos_cards[2]
+
+
+def test_painel_referencias_hover_out_camera_adicionar_sucesso_e_resolucao_hierarquia(qapp):
+    """Exercita leaveEvent, adição bem-sucedida, modo câmera/forcar_parada_camera e resolução de croqui pai."""
+    from PySide6.QtCore import QEvent, QTimer
+    from PySide6.QtGui import QUndoStack
+    from PySide6.QtWidgets import QApplication, QWidget
+
+    from editor.controllers.mapas_controller import MapasController
+    from editor.models.croqui_model import CroquiModel
+    from editor.views.dialogos.dialogo_busca_referencia import DialogoBuscaReferencia
+
+    croqui = croqui_pb2.Croqui(nome="Croqui Completo")
+    setor = croqui.setores_ou_grupos.add().setor.conteudo
+    setor.nome = "Setor Norte"
+    setor.uid = "uid_norte"
+    mapa = setor.mapas.add()
+    ref0 = mapa.referencias.add(alvo_uid="uid_norte")
+
+    model = CroquiModel(croqui)
+    controller = MapasController(model, QUndoStack())
+
+    # 1. Hover out emite remover_destaque_pois e editar alvo sem controller é no-op seguro
+    painel_sem_ctrl = PainelReferencias(None)
+    painel_sem_ctrl.carregar_mapa(mapa)
+    saidas_hover: list[bool] = []
+    painel_sem_ctrl.remover_destaque_pois.connect(lambda: saidas_hover.append(True))
+    card_sem_ctrl = painel_sem_ctrl.layout_cards.itemAt(0).widget()
+    card_sem_ctrl.leaveEvent(QEvent(QEvent.Type.Leave))
+    assert saidas_hover == [True]
+    card_sem_ctrl.btn_editar_alvo.click()  # no-op sem controller
+
+    # 2. Modo câmera: alternar liga/desliga, preservar em atualizar_cards, forcar_parada_camera e trocar para vincular
+    sinais_cam: list[str] = []
+    painel_sem_ctrl.iniciar_modo_camera.connect(lambda idx, _r: sinais_cam.append(f"iniciar:{idx}"))
+    painel_sem_ctrl.parar_modo_camera.connect(lambda: sinais_cam.append("parar"))
+    card_sem_ctrl.btn_camera.setChecked(True)
+    assert painel_sem_ctrl.btn_ativo_camera is card_sem_ctrl.btn_camera
+    assert not card_sem_ctrl.btn_salvar_camera.isHidden()
+
+    painel_sem_ctrl.atualizar_cards()
+    card_rec = painel_sem_ctrl.layout_cards.itemAt(0).widget()
+    assert card_rec.btn_camera.isChecked() is True
+    assert not card_rec.btn_salvar_camera.isHidden()
+
+    # Desmarcar câmera diretamente emite parar_modo_camera
+    card_rec.btn_camera.setChecked(False)
+    assert "parar" in sinais_cam
+
+    # Reativar câmera e então ativar vincular desativa câmera ativa via _limpar_modos_ativos
+    card_rec.btn_camera.setChecked(True)
+    card_rec.btn_vincular.setChecked(True)
+    assert card_rec.btn_camera.isChecked() is False
+
+    # Reativa câmera e força parada programática
+    card_rec.btn_camera.setChecked(True)
+    painel_sem_ctrl.forcar_parada_camera()
+    assert card_rec.btn_camera.isChecked() is False
+    assert card_rec.btn_salvar_camera.isHidden()
+    assert painel_sem_ctrl.btn_ativo_camera is None
+
+    # 3. Adicionar nova referência via botão + DialogoBuscaReferencia (incluindo referência existente sem alvo_uid)
+    setor2 = croqui.setores_ou_grupos.add().setor.conteudo
+    setor2.nome = "Setor Leste"
+    setor2.uid = "uid_leste"
+    mapa.referencias.add(alvo_uid="")
+    painel = PainelReferencias(controller)
+    painel.carregar_mapa(model.obter_croqui_readonly().setores_ou_grupos[0].setor.conteudo.mapas[0])
+
+    def _aceitar_setor_leste() -> None:
+        modal = QApplication.activeModalWidget()
+        if isinstance(modal, DialogoBuscaReferencia):
+            for i in range(modal.lista_resultados.count()):
+                if "Setor Leste" in modal.lista_resultados.item(i).text():
+                    modal.lista_resultados.setCurrentRow(i)
+                    break
+            modal.accept()
+
+    QTimer.singleShot(15, _aceitar_setor_leste)
+    painel.btn_add.click()
+    assert len(mapa.referencias) == 3
+    assert mapa.referencias[2].alvo_uid == "uid_leste"
+
+    # Reatribuir mapas_controller para None e limpar croqui_model mantendo controller
+    painel.croqui_model = None
+    painel.atualizar_previews()
+    painel.mapas_controller = None
+    assert painel.layout_cards.count() == 3
+
+    # 4. Resolução do croqui via widget pai (croqui_model, mapas_controller) e modelo simples sem indice_uids
+    pai_com_model = QWidget()
+    pai_com_model.croqui_model = model  # type: ignore[attr-defined]
+    painel_filho_m = PainelReferencias(None, parent=pai_com_model)
+    painel_filho_m.carregar_mapa(mapa)
+    assert "Setor Norte" in painel_filho_m.layout_cards.itemAt(0).widget().label_titulo.text()
+
+    pai_com_ctrl = QWidget()
+    pai_com_ctrl.mapas_controller = controller  # type: ignore[attr-defined]
+    painel_filho_c = PainelReferencias(None, parent=pai_com_ctrl)
+    painel_filho_c.carregar_mapa(mapa)
+    assert "Setor Norte" in painel_filho_c.layout_cards.itemAt(0).widget().label_titulo.text()
+
+    class _ModeloReadOnlySimples:
+        def obter_croqui_readonly(self):
+            return croqui
+
+    painel_ro = PainelReferencias(None)
+    painel_ro.croqui_model = _ModeloReadOnlySimples()
+    painel_ro.carregar_mapa(mapa)
+    assert "Setor Norte" in painel_ro.layout_cards.itemAt(0).widget().label_titulo.text()
+
+    class _ModeloAtributoCroqui:
+        def __init__(self, c):
+            self.croqui = c
+
+    painel_attr = PainelReferencias(None)
+    painel_attr.croqui_model = _ModeloAtributoCroqui(croqui)
+    painel_attr.carregar_mapa(mapa)
+    assert "Setor Norte" in painel_attr.layout_cards.itemAt(0).widget().label_titulo.text()
+
+    # Modelo com indice_uids defeituoso registra warning sem falhar
+    class _SinalQuebrado:
+        def connect(self, _slot):
+            raise RuntimeError("sinal indisponivel")
+
+    class _IndiceQuebrado:
+        indice_alterado = _SinalQuebrado()
+
+    class _ModeloIndiceQuebrado:
+        indice_uids = _IndiceQuebrado()
+
+    painel_quebrado = PainelReferencias(None)
+    painel_quebrado.croqui_model = _ModeloIndiceQuebrado()
+    assert ref0.alvo_uid == "uid_norte"

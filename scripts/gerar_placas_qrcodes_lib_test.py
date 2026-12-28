@@ -764,3 +764,30 @@ def test_extrair_e_gerar_placas_com_limite_e_raiz_padrao(tmp_path: Path) -> None
     )
     assert len(gerados) == 1
     assert (saida / "placa_pico_pico_lim.png").exists()
+
+    # Cobertura de exportar_placas_pico com raiz_projeto=None e boulder em setor de grupo com incluir_vias=True
+    with pytest.raises(FileNotFoundError):
+        exportar_placas_pico(
+            pico_id="pico_inexistente_para_teste_raiz_padrao",
+            diretorio_saida=tmp_path / "saida_inexistente",
+        )
+
+    from aresta_api.proto.generated import croqui_pb2
+
+    croqui_b = croqui_pb2.Croqui(id="pico_boulder", nome="Pico Boulder")
+    grp = croqui_b.setores_ou_grupos.add().grupo.conteudo
+    grp.nome = "Grupo Blocos"
+    setor_b = grp.setores.add().conteudo
+    setor_b.nome = "Setor Blocos"
+    esc_b = setor_b.escaladas.add()
+    esc_b.boulder.nome = "Teto Cristal"
+    esc_b.boulder.dificuldade = croqui_pb2.GrauBoulder.V5
+    dir_gen = tmp_path / "generated" / "pico_boulder"
+    dir_gen.mkdir(parents=True)
+    (dir_gen / "compilado.binarypb").write_bytes(croqui_b.SerializeToString())
+
+    itens_b = extrair_itens_croqui("pico_boulder", raiz_projeto=tmp_path, incluir_vias=True)
+    vias_b = [it for it in itens_b if it["tipo"] == "via"]
+    assert len(vias_b) == 1
+    assert vias_b[0]["titulo"] == "Teto Cristal"
+    assert "V5" in vias_b[0]["subtitulo"]

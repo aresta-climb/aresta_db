@@ -725,11 +725,16 @@ def test_cmd_migrar_setor():
     cmd_borda.executar_redo()
 
     cmd_borda.model = None
-    assert cmd_borda._obter_pai(None, "_cache") is None
+    cmd_borda.caminho_msg_origem = None
+    assert cmd_borda.pai_origem is None
 
     # Raiz vazia ("")
-    cmd_borda.model = model
-    assert cmd_borda._obter_pai("", "_cache_raiz") == croqui
+    cmd_raiz = CmdMigrarSetor(
+        model=model,
+        caminho_msg_origem="",
+        caminho_msg_destino="",
+    )
+    assert cmd_raiz.pai_origem == croqui
 
     # Construtor com origem e destino vazios (linhas 441 e 450)
     cmd_sem_pais = CmdMigrarSetor(

@@ -4,11 +4,14 @@
 """Gera o relatório STATUS_CROQUIS.md como dump direto do Painel de Qualidade."""
 
 import argparse
+import logging
 import sys
 from collections.abc import Mapping, Sequence
 from datetime import datetime
 from pathlib import Path
 from typing import Any
+
+logger = logging.getLogger(__name__)
 
 # Adiciona o diretório raiz do projeto ao sys.path para importar a lib utilitária
 sys.path.append(str(Path(__file__).resolve().parent.parent))
@@ -81,7 +84,8 @@ def _carregar_dados_yaml(
         conteudo = yaml_path.read_text(encoding="utf-8")
         data = carregar_yaml(conteudo)
         return True, (data if isinstance(data, dict) else {}), False
-    except Exception:
+    except Exception as exc:
+        logger.warning("Falha ao carregar %s na avaliação de saúde: %s", yaml_path, exc)
         return True, None, True
 
 

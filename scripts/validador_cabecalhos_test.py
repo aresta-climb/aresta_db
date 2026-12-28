@@ -4,6 +4,7 @@
 from pathlib import Path
 
 from scripts.validador_cabecalhos import (
+    obter_raiz_repositorio,
     validar_todos_cabecalhos_e_licencas,
     verificar_gpl_residual_py,
     verificar_odbl_e_copyright_database,
@@ -114,3 +115,46 @@ def test_validar_todos_cabecalhos_e_licencas_integracao(tmp_path: Path):
 
     erros = validar_todos_cabecalhos_e_licencas(tmp_path)
     assert len(erros) == 0
+
+
+def test_validador_cabecalhos_borda_raiz_padrao_arquivos_ilegivel_e_database_vazia(
+    tmp_path: Path,
+) -> None:
+    # obter_raiz_repositorio sem argumento aponta para a raiz real do projeto
+    raiz_real = obter_raiz_repositorio()
+    assert (raiz_real / "pyproject.toml").is_file()
+
+    # Diretório database/ ausente
+    erros_sem_db = verificar_odbl_e_copyright_database(tmp_path)
+    assert any("Diretório database/ não encontrado" in e for e in erros_sem_db)
+
+    # Diretório database/ vazio (ou só com arquivo sem frontmatter e arquivo ilegível)
+    db_dir = tmp_path / "database" / "pico_borda"
+    db_dir.mkdir(parents=True)
+    (db_dir / "binario.yaml").write_bytes(b"\xff\xfe\xfd")
+    (db_dir / "nota.md").write_text("# Sem frontmatter\n", encoding="utf-8")
+    (db_dir / "imagem.webp").write_bytes(b"RIFF")
+    erros_db_vazia = verificar_odbl_e_copyright_database(tmp_path)
+    assert any("Nenhum arquivo de database encontrado" in e for e in erros_db_vazia)
+
+    # Arquivo database com ODbL mas sem Copyright
+    (db_dir / "sem_copy.yaml").write_text(
+        "# SPDX-License-Identifier: ODbL-1.0\nid: teste\n", encoding="utf-8"
+    )
+    erros_sem_copy = verificar_odbl_e_copyright_database(tmp_path)
+    assert any("sem Copyright correto" in e for e in erros_sem_copy)
+
+    # Arquivo .py ilegível (UTF-8 inválido) ignorado nas duas validações de código
+    (tmp_path / "ilegivel.py").write_bytes(b"\xff\xfe\xfd")
+    (tmp_path / "validador_cabecalhos.py").write_text(
+        "# SPDX-License-Identifier: MPL-2.0\n# Copyright (C) 2026 Aresta Climb Contributors\n# GPL ignorado\n",
+        encoding="utf-8",
+    )
+    (tmp_path / ".git").mkdir()
+    (tmp_path / ".git" / "ignorado.py").write_text("# GPL ignorado\n", encoding="utf-8")
+    (tmp_path / "ok.py").write_text(
+        "# SPDX-License-Identifier: MPL-2.0\n# Copyright (C) 2026 Aresta Climb Contributors\n",
+        encoding="utf-8",
+    )
+    assert verificar_spdx_e_copyright_py(tmp_path) == []
+    assert verificar_gpl_residual_py(tmp_path) == []

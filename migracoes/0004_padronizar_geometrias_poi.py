@@ -1,10 +1,13 @@
 # SPDX-License-Identifier: MPL-2.0
 # Copyright (C) 2026 Aresta Climb Contributors
 
+import logging
 from pathlib import Path
 
 from editor.core.geometrias_poi import GeometriaPOI
 from scripts.markdown_frontmatter_lib import parse_md_com_frontmatter, salvar_md_com_frontmatter
+
+logger = logging.getLogger(__name__)
 
 
 def migrar(pico_path: Path) -> None:
@@ -19,7 +22,8 @@ def migrar(pico_path: Path) -> None:
 
         try:
             frontmatter, corpo = parse_md_com_frontmatter(md_path)
-        except Exception:
+        except Exception as exc:
+            logger.warning("Ignorando Markdown inválido %s na migração 0004: %s", md_path.name, exc)
             continue
 
         if not frontmatter:

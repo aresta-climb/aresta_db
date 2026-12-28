@@ -96,3 +96,78 @@ def test_converter_md_texto_para_mapas_com_mapas_existentes():
     assert len(novo_frontmatter["mapas"]) == 2
     assert novo_frontmatter["mapas"][0]["caminho_imagem_mapa"] == "imagens/mapa1.webp"
     assert novo_frontmatter["mapas"][1]["caminho_imagem_mapa"] == "imagens/mapa2.webp"
+
+
+def test_migracao_0003_casos_de_borda(tmp_path):
+    # Sem croqui.yaml é no-op
+    pasta_vazia = tmp_path / "sem_yaml"
+    pasta_vazia.mkdir()
+    migracao_0003.migrar(pasta_vazia)
+
+    # converter_md_texto_para_mapas sem imagens nem mapas existentes mantém frontmatter limpo
+    fm_sem_img, corpo_sem_img = migracao_0003.converter_md_texto_para_mapas(
+        {"titulo": "X"}, "sem img"
+    )
+    assert "mapas" not in fm_sem_img
+    assert corpo_sem_img == "sem img"
+
+    # Botão único mapas_gerais sem arquivo MD existente e pico já contendo mapas_gerais
+    pico_path = tmp_path / "pico_borda"
+    pico_path.mkdir()
+    croqui_yaml_path = pico_path / "croqui.yaml"
+    with open(croqui_yaml_path, "w", encoding="utf-8") as f:
+        serializar_yaml(
+            {
+                "botoes": [
+                    {"texto": "Sem Caminho", "destino": {"secao_textual": {}}},
+                    {"texto": "Outro", "destino": {"secao_textual": {"caminho": "outro.md"}}},
+                ],
+                "picos": [],
+            },
+            f,
+        )
+    migracao_0003.migrar(pico_path)
+    dados_pos = carregar_yaml(croqui_yaml_path.read_text(encoding="utf-8"))
+    assert len(dados_pos["botoes"]) == 2
+
+    # Botão único mapas_gerais apaga lista botoes vazia, tolera picos vazio e md ausente
+    pico_sem_picos = tmp_path / "pico_sem_picos"
+    pico_sem_picos.mkdir()
+    yaml_sem_picos = pico_sem_picos / "croqui.yaml"
+    with open(yaml_sem_picos, "w", encoding="utf-8") as f:
+        serializar_yaml(
+            {
+                "botoes": [
+                    {
+                        "texto": "Mapas Gerais",
+                        "destino": {"secao_textual": {"caminho": "mapas_gerais.md"}},
+                    }
+                ],
+                "picos": [],
+            },
+            f,
+        )
+    migracao_0003.migrar(pico_sem_picos)
+    dados_sem_picos = carregar_yaml(yaml_sem_picos.read_text(encoding="utf-8"))
+    assert "botoes" not in dados_sem_picos
+
+    # Pico que já possui mapas_gerais não sobrescreve
+    pico_ja_tem = tmp_path / "pico_ja_tem"
+    pico_ja_tem.mkdir()
+    yaml_ja_tem = pico_ja_tem / "croqui.yaml"
+    with open(yaml_ja_tem, "w", encoding="utf-8") as f:
+        serializar_yaml(
+            {
+                "botoes": [
+                    {
+                        "texto": "Mapas Gerais",
+                        "destino": {"secao_textual": {"caminho": "mapas_gerais_novo.md"}},
+                    }
+                ],
+                "picos": [{"nome": "P1", "mapas_gerais": {"caminho": "original.md"}}],
+            },
+            f,
+        )
+    migracao_0003.migrar(pico_ja_tem)
+    dados_ja_tem = carregar_yaml(yaml_ja_tem.read_text(encoding="utf-8"))
+    assert dados_ja_tem["picos"][0]["mapas_gerais"]["caminho"] == "original.md"

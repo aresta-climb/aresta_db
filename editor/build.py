@@ -17,9 +17,18 @@ from typing import Any, Protocol, runtime_checkable
 import pytest
 from PIL import Image
 
+
+def garantir_raiz_no_sys_path(raiz: str, caminhos: list[str] | None = None) -> bool:
+    """Garante que o diretório raiz do repositório esteja no início de `caminhos` (ou `sys.path`)."""
+    alvo = sys.path if caminhos is None else caminhos
+    if raiz not in alvo:
+        alvo.insert(0, raiz)
+        return True
+    return False
+
+
 _raiz_repositorio = str(Path(__file__).resolve().parents[1])
-if _raiz_repositorio not in sys.path:  # pragma: no cover
-    sys.path.insert(0, _raiz_repositorio)
+garantir_raiz_no_sys_path(_raiz_repositorio)
 
 from editor.mcp.skills_dominio import SKILLS_DOMINIO_CROQUI
 

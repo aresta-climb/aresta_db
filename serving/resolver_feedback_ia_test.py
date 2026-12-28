@@ -19,7 +19,11 @@ from PIL import Image
 from aresta_api.src.triagem_github_bot import ItemFilaTriagem
 from serving.agente_feedback.cliente_github_feedback import DadosIssueOuPr
 from serving.agente_feedback.cliente_github_feedback_fake import ClienteGithubFeedbackFake
-from serving.resolver_feedback_ia import executar_cli, executar_commit_e_push_git
+from serving.resolver_feedback_ia import (
+    executar_cli,
+    executar_commit_e_push_git,
+    obter_token_github_ambiente,
+)
 
 
 def _criar_croqui_compilavel(pasta_db: Path) -> Path:
@@ -542,3 +546,114 @@ def test_reconciliacao_pr_merge_fast_forward_invariantes_e_round_trip_editor(
             cliente_github=fake_gh,
             diretorio_repo=work,
         )
+
+
+def test_obter_token_github_ambiente_e_defaults_cli_github_e_git_real(
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """Cobre emissão de token por ambiente, cliente HTTP padrão via loopback e push Git padrão via CLI."""
+    import http.server
+    import threading
+
+    assert (
+        obter_token_github_ambiente({"GH_TOKEN": "tok_direto"}, "aresta-climb/aresta_db")
+        == "tok_direto"
+    )
+    token_bot = obter_token_github_ambiente(
+        {
+            "ARESTA_CLIMB_BOT_GITHUB_APP_CLIENT_ID": "Iv1.teste",
+            "ARESTA_CLIMB_BOT_GITHUB_APP_PRIVATE_KEY": "PEM_FAKE",
+            "ARESTA_CLIMB_BOT_GITHUB_APP_INSTALLATION_ID": "999",
+        },
+        "aresta-climb/aresta_db",
+        emissor_token=lambda creds, repo: f"{creds.client_id}:{creds.installation_id}:{repo}",
+    )
+    assert token_bot == "Iv1.teste:999:aresta-climb/aresta_db"
+
+    # Servidor HTTP loopback respondendo lista vazia para listar-pendentes com ClienteGithubFeedback real
+    class _HandlerVazio(http.server.BaseHTTPRequestHandler):
+        def do_GET(self) -> None:
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.end_headers()
+            self.wfile.write(b"[]")
+
+        def log_message(self, _fmt: str, *_args: object) -> None:
+            return
+
+    servidor = http.server.HTTPServer(("127.0.0.1", 0), _HandlerVazio)
+    porta = servidor.server_address[1]
+    thread_srv = threading.Thread(target=servidor.serve_forever, daemon=True)
+    thread_srv.start()
+
+    remoto = tmp_path / "remoto_cli.git"
+    subprocess.run(["git", "init", "--bare", str(remoto)], check=True, capture_output=True)
+    clone = tmp_path / "clone_cli"
+    subprocess.run(["git", "clone", str(remoto), str(clone)], check=True, capture_output=True)
+    subprocess.run(["git", "config", "user.name", "Aresta Bot"], cwd=clone, check=True)
+    subprocess.run(["git", "config", "user.email", "bot@arestaclimb.com"], cwd=clone, check=True)
+    pasta_db = clone / "database"
+    pasta_croqui = _criar_croqui_compilavel(pasta_db)
+    subprocess.run(["git", "add", "."], cwd=clone, check=True)
+    subprocess.run(
+        ["git", "commit", "-s", "-m", "base"], cwd=clone, check=True, capture_output=True
+    )
+    subprocess.run(
+        ["git", "push", "-u", "origin", "HEAD"], cwd=clone, check=True, capture_output=True
+    )
+
+    try:
+        rc_http = executar_cli(
+            ["--diretorio-database", str(pasta_db), "listar-pendentes"],
+            ambiente={
+                "GH_TOKEN": "tok_loopback",
+                "GITHUB_API_URL": f"http://127.0.0.1:{porta}",
+            },
+            diretorio_repo=clone,
+        )
+        assert rc_http == 0
+        assert json.loads(capsys.readouterr().out) == {"itens": []}
+    finally:
+        servidor.shutdown()
+        thread_srv.join(timeout=2.0)
+        servidor.server_close()
+
+    # Exercita executor_git padrão (executar_commit_e_push_git) em validar-e-publicar via CLI
+    setor_md = pasta_croqui / "setor_a.md"
+    setor_md.write_text(
+        setor_md.read_text(encoding="utf-8").replace("BR_7C", "BR_8A"),
+        encoding="utf-8",
+    )
+    fake_gh = ClienteGithubFeedbackFake()
+    fake_gh.registrar_issue_ou_pr(
+        DadosIssueOuPr(
+            numero=199,
+            titulo="[Croqui | br_mg_teste] Grau",
+            corpo="## Descrição\nExcalibur é 8a",
+            labels=["feedback:croqui"],
+            eh_pull_request=False,
+            branch_head=None,
+        )
+    )
+    rc_push = executar_cli(
+        [
+            "--diretorio-database",
+            str(pasta_db),
+            "validar-e-publicar",
+            "--numero",
+            "199",
+            "--croqui-id",
+            "br_mg_teste",
+            "--titulo-pr",
+            "fix(br_mg_teste): grau 8a",
+            "--resumo",
+            "Corrige grau via git padrão.",
+        ],
+        cliente_github=fake_gh,
+        diretorio_repo=clone,
+    )
+    assert rc_push == 0
+    assert json.loads(capsys.readouterr().out)["status"] == "pr_criada"
+    refs = subprocess.check_output(["git", "show-ref"], cwd=remoto, text=True)
+    assert "refs/heads/ai-fix/issue-199" in refs

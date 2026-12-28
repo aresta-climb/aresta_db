@@ -21,26 +21,6 @@ O sistema SHALL validar estaticamente via AST, na execução padrão do Pytest, 
 - **WHEN** um novo arquivo `.py` de produção ou `*_fake.py` for adicionado sem o correspondente `<nome>_test.py` no mesmo diretório
 - **THEN** o guardião AST SHALL falhar indicando exatamente os arquivos descobertos
 
-### Requirement: Ratchet Auto-Apertável para Mocks, Monkeypatch, Chamadas Privadas, Pragma e Except Silencioso
-O sistema SHALL manter um arquivo de baseline versionado com as contagens legadas por arquivo para:
-1. Ocorrências de `unittest.mock` (`MagicMock`, `Mock`, `AsyncMock`, `NonCallableMock`, `NonCallableMagicMock`, `PropertyMock`, `create_autospec`, `patch`, `patch.object`, `patch.dict`, `patch.multiple`) e `pytest-mock` (`mocker`);
-2. Ocorrências de `monkeypatch.setattr`, `monkeypatch.delattr`, `monkeypatch.setitem` e `monkeypatch.delitem` (permanecendo permitidos apenas `monkeypatch.setenv`, `monkeypatch.delenv` e `monkeypatch.chdir` para isolamento de variáveis de ambiente e diretório de trabalho);
-3. Chamadas diretas a métodos privados `._*()` em arquivos de teste (exceto `self._*`, `cls._*` e métodos mutadores `_set_*` / mutadores de modelo em `editor/models/*_test.py`);
-4. Marcadores `# pragma: no cover` (excluindo blocos já cobertos por `exclude_lines` do `.coveragerc`);
-5. Blocos `except` amplos silenciosos fora de `editor/` e `coleta_de_betas/curadoria/`.
-
-#### Scenario: Novo arquivo viola política anti-mocking ou anti-monkeypatch
-- **WHEN** qualquer arquivo não listado no baseline introduzir `unittest.mock`, `mocker` ou `monkeypatch.setattr`/`delattr`/`setitem`/`delitem`
-- **THEN** o guardião AST SHALL falhar imediatamente exigindo o uso de implementações reais ou Fakes determinísticos (`*_fake.py`)
-
-#### Scenario: Regressão em arquivo legado listado no baseline
-- **WHEN** um arquivo legado listado no baseline aumentar sua contagem acima do teto registrado
-- **THEN** o guardião AST SHALL falhar reportando o arquivo, a métrica, o teto congelado e o valor atual
-
-#### Scenario: Auto-aperto obrigatório quando a dívida diminui
-- **WHEN** uma alteração reduzir a contagem real de qualquer métrica abaixo do teto listado no baseline (ou remover um arquivo listado)
-- **THEN** o guardião AST SHALL falhar solicitando a redução do teto (ou remoção da entrada) no baseline na mesma PR, garantindo que o teto nunca afrouxe
-
 ### Requirement: Validação de Cobertura Linha e Branch em Modo Ratchet Auto-Apertável
 O sistema SHALL medir cobertura de linha e branch (`branch = True`) sobre todos os pacotes de produção e bibliotecas `*_fake.py` (`editor`, `scripts`, `serving`, `coleta_de_betas`, `geoespacial`, `migracoes` e `build.py`), exigindo:
 1. **100% de cobertura de linha** para todo arquivo novo e para todos os arquivos não listados no baseline legado de cobertura;
@@ -83,3 +63,14 @@ O guardião AST em `tests/governanca_testes.py` SHALL proibir de forma absoluta 
 #### Scenario: Introdução de monkeypatch.setattr/delattr/setitem/delitem
 - **WHEN** qualquer arquivo de teste invocar `monkeypatch.setattr`, `monkeypatch.delattr`, `monkeypatch.setitem` ou `monkeypatch.delitem`
 - **THEN** o guardião AST em `tests/governanca_testes_test.py` SHALL falhar imediatamente orientando o uso de injeção de dependência explícita ou Fakes determinísticos (`*_fake.py`)
+
+### Requirement: Tolerância Zero Absoluta para Chamadas Privadas, Pragma No Cover e Except Silencioso
+O guardião AST em `tests/governanca_testes.py` SHALL exigir contagem estritamente zero (sem arquivo de baseline legado) em toda a base Python para: chamadas a métodos privados `._*()` em testes (exceto `self._*`, `cls._*` e mutadores de modelo em `editor/models/*_test.py`), comentários `# pragma: no cover` fora dos blocos excluídos pelo `.coveragerc`, e blocos `except` amplos silenciosos fora de `editor/` e `coleta_de_betas/curadoria/`.
+
+#### Scenario: Teste invoca método privado de objeto externo
+- **WHEN** qualquer arquivo de teste fora de `editor/models/` chamar `obj._metodo_interno()` (onde `obj` não é `self` nem `cls`)
+- **THEN** o guardião AST em `tests/governanca_testes_test.py` SHALL falhar imediatamente exigindo validação via API pública e comportamento observável
+
+#### Scenario: Introdução de comentário `# pragma: no cover` ou `except` silencioso fora de `editor/`
+- **WHEN** qualquer arquivo Python incluir comentário `# pragma: no cover` (detectado via tokenização, ignorando strings literais) ou bloco `except Exception:`/`except:` silencioso fora de `editor/`
+- **THEN** o guardião AST SHALL falhar imediatamente sem aceitar cadastro em baseline

@@ -12,8 +12,7 @@ import sys
 from pathlib import Path
 
 _RAIZ = str(Path(__file__).resolve().parent.parent)
-if _RAIZ not in sys.path:
-    sys.path.insert(0, _RAIZ)  # pragma: no cover
+sys.path[:] = list(dict.fromkeys([*sys.path, _RAIZ]))
 
 from scripts.gerar_placas_qrcodes_lib import (
     exportar_placas_pico,
@@ -359,4 +358,4 @@ def main(
 
 
 if __name__ == "__main__":
-    sys.exit(main())  # pragma: no cover
+    sys.exit(main())

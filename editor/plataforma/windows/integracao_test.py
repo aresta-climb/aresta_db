@@ -16,6 +16,7 @@ from editor.core.configuracao_canal import obter_configuracao_canal
 from editor.plataforma.contrato import ResultadoAtualizacao, StatusAtualizacao
 from editor.plataforma.windows.api_win32_fake import (
     ApiWin32Fake,
+    CarregadorModulosWin32Fake,
     ProvedorKeyringWindowsFake,
     ServicoLojaWindowsFake,
 )
@@ -128,6 +129,9 @@ def test_adaptador_windows_fachada_completa(tmp_path: Path) -> None:
     try:
         adaptador.configurar_ambiente_plataforma()
         assert os.environ.get("QT_QPA_PLATFORM") == "windows:darkmode=0"
+        os.environ.pop("QT_QPA_PLATFORM", None)
+        AdaptadorWindows(servico_loja=loja, provedor_keyring=cofre).configurar_ambiente_plataforma()
+        assert os.environ.get("QT_QPA_PLATFORM") == "windows:darkmode=0"
     finally:
         os.environ.pop("QT_QPA_PLATFORM", None)
         if qt_qpa_antigo is not None:
@@ -208,6 +212,63 @@ def test_adaptador_windows_fachada_completa(tmp_path: Path) -> None:
         MODULOS_WINRT_OBRIGATORIOS
     )
     assert importados == list(MODULOS_WINRT_OBRIGATORIOS)
+
+
+def test_api_win32_sistema_e_keyring_deterministico_cross_platform(tmp_path: Path) -> None:
+    """
+    Exercita 100% da lógica de `_ApiWin32Sistema` e `_ProvedorKeyringWindowsSistema`
+    em qualquer sistema operacional (Windows, Ubuntu CI e macOS) usando módulos injetados.
+    """
+    carregador = CarregadorModulosWin32Fake(
+        resultado_msix=0,
+        hresult_aumid=0,
+        carregar_icone_ok=True,
+    )
+    prefixo = r"Software\Classes\AppUserModelId\_TesteCrossPlatform"
+    api_win = _ApiWin32Sistema(
+        prefixo_registro_aumid=prefixo,
+        plataforma="win32",
+        carregador_modulo=carregador,
+    )
+    assert api_win.plataforma_eh_windows() is True
+    assert api_win.esta_em_pacote_msix() is True
+    assert api_win.definir_app_user_model_id("aresta.editor.v1") is True
+    assert carregador.aumid_definido == "aresta.editor.v1"
+
+    assert api_win.registrar_metadados_aumid_usuario("app.a", "Aresta", "C:\\logo.ico") is True
+    assert carregador.registro[f"{prefixo}\\app.a"] == {
+        "DisplayName": "Aresta",
+        "IconUri": "C:\\logo.ico",
+    }
+    assert api_win.registrar_metadados_aumid_usuario("app.vazio", "", "") is True
+    assert carregador.registro[f"{prefixo}\\app.vazio"] == {}
+
+    api_win.definir_estilo_janela(42, INDICE_ESTILO_ESTENDIDO, ESTILO_ESTENDIDO_APPWINDOW)
+    assert api_win.obter_estilo_janela(42, INDICE_ESTILO_ESTENDIDO) == ESTILO_ESTENDIDO_APPWINDOW
+    api_win.atualizar_moldura_janela(42)
+    assert carregador.posicoes_definidas == [42]
+
+    icone = tmp_path / "logo.ico"
+    icone.write_bytes(b"ico-valido")
+    assert api_win.aplicar_icone_hwnd(42, str(icone)) is True
+    assert len(carregador.mensagens_enviadas) == 2
+    assert api_win.aplicar_icone_hwnd(42, "") is False
+
+    carregador_sem_ico = CarregadorModulosWin32Fake(carregar_icone_ok=False)
+    api_sem_ico = _ApiWin32Sistema(plataforma="win32", carregador_modulo=carregador_sem_ico)
+    assert api_sem_ico.aplicar_icone_hwnd(42, str(icone)) is False
+
+    api_win.restaurar_e_focar_janela(42)
+    assert carregador.janelas_mostradas == [(42, 9)]
+    assert carregador.janelas_focadas == [42]
+
+    api_linux = _ApiWin32Sistema(plataforma="linux", carregador_modulo=carregador)
+    assert api_linux.plataforma_eh_windows() is False
+
+    provedor_kr = _ProvedorKeyringWindowsSistema(carregador_modulo=carregador)
+    assert provedor_kr.backend_atual_eh_operacional() is False
+    provedor_kr.instalar_win_vault_keyring()
+    assert provedor_kr.backend_atual_eh_operacional() is True
 
 
 def test_integracao_real_subsistema_win32_e_keyring(qtbot, tmp_path: Path) -> None:

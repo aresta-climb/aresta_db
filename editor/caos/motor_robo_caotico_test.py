@@ -326,25 +326,12 @@ def test_motor_robo_caotico_ciclo_completo_mutacao_estrutural_salvar_recarregar_
     ]
 
     # Garante que os passos novos existem e são realmente executados (não caem em noop_fallback)
-    motor._preparar_ambiente()
-    try:
-        with (
-            motor.oraculos.monitorar_excecoes(),
-            motor.vigiar_dialogos_modais(),
-        ):
-            motor._iniciar_janela_principal_direta()
-            tipos_reais = []
-            for p in passos:
-                exec_p = motor._executar_acao_fase_b(
-                    p.indice, p.tipo_acao, parametros_fixos=p.parametros
-                )
-                tipos_reais.append(exec_p.tipo_acao)
-                assert motor._verificar_todos_oraculos(exec_p) is None
-            assert "alterar_estrutura_arvore" in tipos_reais
-            assert "recarregar_sessao_croqui" in tipos_reais
-            assert "noop_fallback" not in tipos_reais
-    finally:
-        motor._encerrar_instancias_qt()
+    passos_executados, falha = motor.executar_sequencia_fase_b(passos)
+    assert falha is None
+    tipos_reais = [p.tipo_acao for p in passos_executados]
+    assert "alterar_estrutura_arvore" in tipos_reais
+    assert "recarregar_sessao_croqui" in tipos_reais
+    assert "noop_fallback" not in tipos_reais
 
 
 def test_motor_robo_caotico_exercita_aba_traducoes_rtl_undo_redo_e_diario(
@@ -462,23 +449,60 @@ def test_motor_robo_caotico_exercita_aba_traducoes_rtl_undo_redo_e_diario(
         ),
     ]
 
-    motor._preparar_ambiente()
-    try:
-        with (
-            motor.oraculos.monitorar_excecoes(),
-            motor.vigiar_dialogos_modais(),
-        ):
-            motor._iniciar_janela_principal_direta()
-            tipos_reais = []
-            for p in passos:
-                exec_p = motor._executar_acao_fase_b(
-                    p.indice, p.tipo_acao, parametros_fixos=p.parametros
-                )
-                tipos_reais.append(exec_p.tipo_acao)
-                assert motor._verificar_todos_oraculos(exec_p) is None
-            assert "interagir_editor_traducoes" in tipos_reais
-            assert "noop_fallback" not in tipos_reais
-            assert motor.janela is not None
-            assert motor.janela.pagina_traducoes.tem_editor_instanciado() is True
-    finally:
-        motor._encerrar_instancias_qt()
+    estado_inspecionado: list[bool] = []
+
+    def _inspecionar_traducoes(m: MotorRoboCaoticoQt) -> None:
+        assert m.janela is not None
+        estado_inspecionado.append(m.janela.pagina_traducoes.tem_editor_instanciado())
+
+    passos_executados, falha = motor.executar_sequencia_fase_b(
+        passos, inspecionar_antes_encerrar=_inspecionar_traducoes
+    )
+    assert falha is None
+    tipos_reais = [p.tipo_acao for p in passos_executados]
+    assert "interagir_editor_traducoes" in tipos_reais
+    assert "noop_fallback" not in tipos_reais
+    assert estado_inspecionado == [True]
+
+
+def test_motor_robo_caotico_inicializa_qapplication_quando_ausente(tmp_path: Path) -> None:
+    """Garante que o construtor do motor cria QApplication se nenhuma instância estiver ativa."""
+    criacoes: list[list[str]] = []
+    cfg = ConfiguracaoSessaoCaos(seed=7, max_passos=1, dataset="normal", escopo="janela_principal")
+    motor = MotorRoboCaoticoQt(
+        tmp_path / "sem_app",
+        cfg,
+        obter_instancia_app=lambda: None,
+        fabrica_app=lambda argv: criacoes.append(list(argv)),
+    )
+    assert motor.config.seed == 7
+    assert len(criacoes) == 1
+
+    # Cobre interrupção precoce de executar_sequencia_fase_b quando uma falha é injetada no passo 1
+    cfg_falha = ConfiguracaoSessaoCaos(
+        seed=8,
+        max_passos=2,
+        dataset="normal",
+        escopo="janela_principal",
+        injetar_falha_no_passo=1,
+    )
+    motor_falha = MotorRoboCaoticoQt(tmp_path / "falha_seq", cfg_falha)
+    passos_falha = [
+        PassoRobo(
+            indice=1,
+            tipo_acao="injecao_falha_teste",
+            seletor=SeletorAlvoQt(estrategia="teste", valor="falha"),
+            parametros={},
+            mutou_estado=False,
+        ),
+        PassoRobo(
+            indice=2,
+            tipo_acao="trocar_aba",
+            seletor=SeletorAlvoQt(estrategia="barra_lateral", valor="pagina:0"),
+            parametros={"indice": 0},
+            mutou_estado=False,
+        ),
+    ]
+    executados_falha, falha_capturada = motor_falha.executar_sequencia_fase_b(passos_falha)
+    assert falha_capturada is not None
+    assert len(executados_falha) == 1

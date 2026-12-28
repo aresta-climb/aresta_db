@@ -503,7 +503,7 @@ def test_tela_de_carregamento_possui_botao_conectar_mcp_e_abre_croqui_via_mcp(qt
 
     pasta_croqui = tmp_path / "croqui_mcp_teste"
     pasta_croqui.mkdir()
-    res = tela._abrir_croqui_via_mcp(pasta_croqui)
+    res = tela.abrir_croqui_via_mcp(pasta_croqui)
     assert res["janela_aberta"] is True
     assert tela.caminho_croqui_selecionado == pasta_croqui
 
@@ -1068,3 +1068,90 @@ def test_tela_de_carregamento_bloqueia_importar_oficial_quando_base_incompativel
     assert str(versao_futura) in mensagens2[0][1]
     assert tela2.caminho_croqui_selecionado is None
     tela2.close()
+
+
+def test_tela_de_carregamento_instancia_gerenciador_ia_proprio_e_resolve_uid_perfil(
+    qtbot, tmp_path
+) -> None:
+    """
+    Cobre criação/encerramento de GerenciadorAgenteIa próprio (via storage e diretorio_sessao_mcp),
+    callback MCP do botão do painel IA, closeEvent e resolução de user_id ausente ao alterar perfil.
+    """
+    from editor.core.cliente_auth_supabase_fake import ClienteAuthSupabaseFake
+    from editor.core.flags_experimentais import FlagsExperimentais
+    from editor.core.gerenciador_sessao import SessaoUsuario
+    from editor.core.gerenciador_sessao_fake import GerenciadorSessaoFake
+    from editor.views.dialogos.dialogo_perfil_autor import DialogoPerfilAutor
+
+    # 1. Criação de GerenciadorAgenteIa próprio a partir de storage + encerramento via close()
+    storage_real = GerenciadorCaminhos()
+    storage_real.obter_diretorio_base = lambda: tmp_path / "app_ia_proprio"  # type: ignore[method-assign]
+    storage_real.inicializar_diretorios()
+
+    tela_ia_storage = TelaDeCarregamento(
+        storage=storage_real,
+        flags_experimentais=FlagsExperimentais(acp=True),
+        carregar_catalogo_ia_automatico=False,
+    )
+    qtbot.addWidget(tela_ia_storage)
+    painel = tela_ia_storage.ao_clicar_criar_com_ia(iniciar_rede_mcp=False)
+    assert painel is not None
+    assert tela_ia_storage._gerenciador_agente_ia_proprio is True
+    # Aciona botão de modo MCP no painel (dispara _garantir_servidor_mcp_para_painel_ia)
+    painel.btn_modo_mcp.click()
+    assert painel.paginas_modo.currentIndex() == 1
+    # Também testa o clique pelo botão principal da toolbar e o closeEvent via show()+close()
+    tela_ia_storage.show()
+    tela_ia_storage.btn_criar_com_ia.click()
+    assert tela_ia_storage.container_agente_ia.isHidden() is True
+    tela_ia_storage.close()
+
+    # 2. Criação de GerenciadorAgenteIa próprio usando diretorio_sessao_mcp quando storage=None + handoff via MCP
+    tela_ia_dir = TelaDeCarregamento(
+        storage=None,
+        diretorio_sessao_mcp=tmp_path / "dir_mcp_ia",
+        flags_experimentais=FlagsExperimentais(acp=True),
+        carregar_catalogo_ia_automatico=False,
+    )
+    qtbot.addWidget(tela_ia_dir)
+    painel2 = tela_ia_dir.ao_clicar_criar_com_ia(iniciar_rede_mcp=False)
+    assert painel2 is not None
+    pasta_mcp = tmp_path / "croqui_handoff_mcp"
+    pasta_mcp.mkdir()
+    assert tela_ia_dir.abrir_croqui_via_mcp(pasta_mcp) == {"janela_aberta": True}
+    tela_ia_dir.close()
+
+    # 3. Alterar nome quando sessao.user_id está vazio busca uid via cliente_auth.obter_usuario_atual
+    cliente_auth = ClienteAuthSupabaseFake(nome_autor_inicial="Antigo Nome")
+    cliente_auth.solicitar_codigo_otp("escalador@teste.com")
+    dados_auth = cliente_auth.verificar_codigo_otp("escalador@teste.com", "123456")
+    sessao_sem_uid = SessaoUsuario(
+        email="escalador@teste.com",
+        nome_completo="Antigo Nome",
+        jwt_supabase=str(dados_auth["access_token"]),
+        token_atualizacao=str(dados_auth["refresh_token"]),
+        user_id="",
+    )
+    ger_sessao = GerenciadorSessaoFake(sessao_inicial=sessao_sem_uid)
+    tela_perfil = TelaDeCarregamento(
+        storage=None,
+        usuario="Antigo Nome",
+        gerenciador_sessao=ger_sessao,
+        cliente_auth=cliente_auth,
+    )
+    qtbot.addWidget(tela_perfil)
+
+    def _confirmar_perfil(modal: QWidget) -> None:
+        assert isinstance(modal, DialogoPerfilAutor)
+        modal.edit_nome.setText("Novo Nome Público")
+        modal.usar_avatar_padrao()
+        modal.confirmar_e_fechar()
+
+    _interagir_com_modal_ativo(tela_perfil, _confirmar_perfil)
+    tela_perfil.ao_clicar_alterar_nome()
+
+    sessao_pos = ger_sessao.obter_sessao()
+    assert sessao_pos is not None
+    assert sessao_pos.nome_completo == "Novo Nome Público"
+    assert sessao_pos.user_id != ""
+    tela_perfil.close()

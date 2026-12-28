@@ -2,21 +2,22 @@
 # Copyright (C) 2026 Aresta Climb Contributors
 
 """
-Biblioteca de análise estática (AST) para governança da suíte de testes do `aresta_db`.
+Biblioteca de análise estática (AST) para governança absoluta da suíte de testes do `aresta_db`.
 
-Valida proibições absolutas (isolamento de `*_fake.py` fora de produção, espelhamento 1:1,
-ausência de prefixo legado `test_*.py` e ausência de `.py` em `database/`) e mantém
-mecanismo de ratchet auto-apertável para dívida legada de mocks, `monkeypatch`,
-chamadas privadas em testes, `# pragma: no cover` e blocos `except` silenciosos fora de `editor/`.
+Valida com tolerância zero (sem baseline legado) o isolamento de `*_fake.py` fora de produção,
+espelhamento 1:1, ausência de prefixo legado `test_*.py`, ausência de `.py` em `database/`,
+proibição de `unittest.mock`/`pytest-mock`, `monkeypatch` mutável (`setattr`/`delattr`/`setitem`/`delitem`),
+chamadas diretas a métodos privados `._*()` em testes, comentários `# pragma: no cover`
+e blocos `except` amplos silenciosos fora de `editor/`.
 """
 
 from __future__ import annotations
 
 import ast
-import json
+import io
+import tokenize
 from dataclasses import asdict, dataclass
 from pathlib import Path
-from typing import Any
 
 DIRETORIOS_IGNORADOS: frozenset[str] = frozenset(
     {
@@ -71,13 +72,6 @@ METODOS_MONKEYPATCH_PROIBIDOS: frozenset[str] = frozenset(
         "delattr",
         "setitem",
         "delitem",
-    }
-)
-
-METRICAS_PROIBICAO_ABSOLUTA: frozenset[str] = frozenset(
-    {
-        "unittest_mock",
-        "monkeypatch_mutacao",
     }
 )
 
@@ -252,6 +246,19 @@ def _deve_ignorar_pragma_linha(linha: str) -> bool:
     )
 
 
+def _contar_comentarios_pragma_no_cover(conteudo: str) -> int:
+    """Conta apenas comentários reais `# pragma: no cover`, ignorando strings literais e blocos excluídos."""
+    total = 0
+    for token in tokenize.generate_tokens(io.StringIO(conteudo).readline):
+        if (
+            token.type == tokenize.COMMENT
+            and "pragma: no cover" in token.string
+            and not _deve_ignorar_pragma_linha(token.line)
+        ):
+            total += 1
+    return total
+
+
 def analisar_arquivo_governanca(
     caminho: Path,
     *,
@@ -269,11 +276,7 @@ def analisar_arquivo_governanca(
     chamadas_privadas = 0
     except_silencioso = 0
 
-    pragma_no_cover = sum(
-        1
-        for linha in conteudo.splitlines()
-        if "pragma: no cover" in linha and not _deve_ignorar_pragma_linha(linha)
-    )
+    pragma_no_cover = _contar_comentarios_pragma_no_cover(conteudo)
 
     eh_teste_model = eh_teste and rel_posix.startswith("editor/models/")
     eh_producao_fora_editor = (
@@ -357,79 +360,27 @@ def coletar_metricas_repositorio(raiz: Path) -> dict[str, MetricasArquivoGoverna
     return resultado
 
 
-def gerar_dicionario_baseline_governanca(
+def validar_governanca_zero(
     medido: dict[str, MetricasArquivoGovernanca],
-) -> dict[str, dict[str, int]]:
-    """Serializa apenas os arquivos com pelo menos uma métrica positiva, ordenados por caminho."""
-    saida: dict[str, dict[str, int]] = {}
-    for caminho in sorted(medido):
-        nao_zero = medido[caminho].para_dicionario_nao_zero()
-        if nao_zero:
-            saida[caminho] = nao_zero
-    return saida
-
-
-def carregar_baseline_governanca(caminho: Path) -> dict[str, dict[str, int]]:
-    """Carrega e valida a estrutura do arquivo JSON de baseline de governança."""
-    bruto: Any = json.loads(caminho.read_text(encoding="utf-8"))
-    if not isinstance(bruto, dict):
-        raise ValueError(f"Baseline de governança em {caminho} deve ser um dicionário JSON.")
-    return {
-        str(arq): {str(k): int(v) for k, v in metricas.items()}
-        for arq, metricas in bruto.items()
-        if isinstance(metricas, dict)
-    }
-
-
-def validar_ratchet_governanca(
-    medido: dict[str, MetricasArquivoGovernanca],
-    baseline: dict[str, dict[str, int]],
 ) -> list[str]:
     """
-    Compara métricas atuais com o baseline congelado aplicando:
-    - Proibição absoluta (teto 0, nunca aceita no baseline) para `unittest_mock` e `monkeypatch_mutacao`;
-    - Teto 0 para arquivos e métricas não listados;
-    - Proibição de regressão acima do teto;
-    - Auto-aperto obrigatório quando uma contagem diminuir ou um arquivo desaparecer.
+    Valida tolerância zero absoluta em todas as métricas AST de governança da suíte:
+    nenhum arquivo pode conter `unittest_mock`, `monkeypatch_mutacao`, `chamadas_privadas`,
+    `pragma_no_cover` ou `except_silencioso_fora_editor`.
     """
+    orientacoes: dict[str, str] = {
+        "unittest_mock": "use implementações reais ou Fakes determinísticos (*_fake.py).",
+        "monkeypatch_mutacao": "use injeção de dependência explícita ou Fake determinístico (*_fake.py).",
+        "chamadas_privadas": "exercite o comportamento pela API pública, sinais ou estado observável.",
+        "pragma_no_cover": "cubra o caminho via teste comportamental ou remova o código morto.",
+        "except_silencioso_fora_editor": "registre observabilidade explícita (log.warning/error) ou propague fail-fast.",
+    }
     violacoes: list[str] = []
-
-    for caminho in sorted(set(medido) | set(baseline)):
-        atual_dict = medido[caminho].para_dicionario_nao_zero() if caminho in medido else {}
-        teto_dict = baseline.get(caminho, {})
-
-        if caminho in baseline and caminho not in medido:
+    for caminho in sorted(medido):
+        nao_zero = medido[caminho].para_dicionario_nao_zero()
+        for metrica, valor in sorted(nao_zero.items()):
+            orientacao = orientacoes[metrica]
             violacoes.append(
-                f"[Auto-aperto] {caminho}: arquivo removido/renomeado — remova a entrada do baseline."
+                f"[Proibição absoluta] {caminho} ({metrica}): encontrado {valor} — {orientacao}"
             )
-            continue
-
-        for metrica in sorted(set(atual_dict) | set(teto_dict)):
-            atual = atual_dict.get(metrica, 0)
-            teto = teto_dict.get(metrica, 0)
-            if metrica in METRICAS_PROIBICAO_ABSOLUTA:
-                if atual > 0:
-                    violacoes.append(
-                        f"[Proibição absoluta] {caminho} ({metrica}): encontrado {atual} "
-                        f"— use injeção de dependência explícita ou Fake determinístico (*_fake.py)."
-                    )
-                if teto > 0:
-                    violacoes.append(
-                        f"[Proibição absoluta] {caminho} ({metrica}): entrada no baseline ({teto}) "
-                        f"não é permitida — remova do baseline."
-                    )
-                continue
-            if teto == 0 and atual > 0:
-                violacoes.append(
-                    f"[Novo não permitido] {caminho} ({metrica}): encontrado {atual} (teto permitido: 0)."
-                )
-            elif atual > teto:
-                violacoes.append(
-                    f"[Regressão] {caminho} ({metrica}): atual {atual} > teto congelado {teto}."
-                )
-            elif atual < teto:
-                violacoes.append(
-                    f"[Auto-aperto] {caminho} ({metrica}): atual {atual} < teto {teto} — atualize o baseline para {atual}."
-                )
-
     return violacoes

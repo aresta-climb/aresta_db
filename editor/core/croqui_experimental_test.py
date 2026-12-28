@@ -66,7 +66,7 @@ def test_criar_novo_croqui_experimental(gerenciador, storage_temp):
 
 
 def test_abrir_croqui(gerenciador, storage_temp):
-    caminho_croqui = gerenciador._criar_estrutura_croqui("br_es_abrir", "A")
+    caminho_croqui = gerenciador.criar_estrutura_croqui("br_es_abrir", "A")
     gerenciador.abrir_croqui(caminho_croqui, "B")
 
     yaml_path = caminho_croqui / "croqui_experimental.yaml"
@@ -104,7 +104,7 @@ def test_excluir_croqui_com_arquivos_somente_leitura(gerenciador, tmp_path):
 def test_compilar_croqui_sucesso(gerenciador, storage_temp):
     """Verifica se a compilação gera os arquivos corretamente sem criar repositório git local."""
     # DADO um croqui com arquivos válidos
-    caminho_croqui = gerenciador._criar_estrutura_croqui("br_mg_compilar", "User")
+    caminho_croqui = gerenciador.criar_estrutura_croqui("br_mg_compilar", "User")
     (caminho_croqui / "database" / "croqui.yaml").write_text(
         "id: br_mg_compilar\nnome: Teste\nestado: MG\nultima_migracao: 7\n",
         encoding="utf-8",
@@ -124,7 +124,7 @@ def test_compilar_croqui_compacta_saida_diretamente_em_compilado(gerenciador, st
     """Garante que compilar_croqui move os arquivos compilados para a raiz de compilado/ sem subpasta redundante."""
     from PIL import Image
 
-    caminho_croqui = gerenciador._criar_estrutura_croqui("br_mg_compacto", "User")
+    caminho_croqui = gerenciador.criar_estrutura_croqui("br_mg_compacto", "User")
     pasta_db = caminho_croqui / "database"
     (pasta_db / "imagens").mkdir(parents=True, exist_ok=True)
     Image.new("RGB", (20, 20), color="blue").save(pasta_db / "imagens" / "foto.webp", "WEBP")
@@ -183,7 +183,7 @@ def test_compilar_croqui_compacta_saida_diretamente_em_compilado(gerenciador, st
 def test_compilar_croqui_falha_sem_yaml(gerenciador, storage_temp):
     """Verifica se falha ao compilar um croqui sem croqui.yaml."""
     # DADO um croqui sem croqui.yaml na database
-    caminho_croqui = gerenciador._criar_estrutura_croqui("br_mg_erro", "User")
+    caminho_croqui = gerenciador.criar_estrutura_croqui("br_mg_erro", "User")
 
     # QUANDO tentar compilar, deve levantar RuntimeError
     with pytest.raises(RuntimeError) as excinfo:
@@ -488,7 +488,7 @@ def test_compilar_croqui_remove_pasta_git_legada_se_existir(gerenciador, storage
     """Garante que compilar_croqui limpa eventual pasta .git legada existente no croqui experimental."""
     import stat
 
-    caminho_exp = gerenciador._criar_estrutura_croqui("br_mg_legado_git", "Usuario")
+    caminho_exp = gerenciador.criar_estrutura_croqui("br_mg_legado_git", "Usuario")
     (caminho_exp / "database" / "croqui.yaml").write_text(
         "id: br_mg_legado_git\nnome: Legado Git\nultima_migracao: 5\n"
         "picos:\n  - nome: Legado Git\n    estado: MG\n",
@@ -550,7 +550,7 @@ def test_compilar_croqui_preserva_erro_validacao_e_nao_mascara_erro_interno(
     from scripts.migrador import obter_ultima_versao_migracao
 
     # 1. Erro genuíno de validação (PNG proibido) -> ErroValidacaoCompilacao
-    pasta_png = gerenciador._criar_estrutura_croqui("br_mg_png", "User")
+    pasta_png = gerenciador.criar_estrutura_croqui("br_mg_png", "User")
     (pasta_png / "database" / "croqui.yaml").write_text(
         f"uid: {gerar_uid()}\n"
         "id: br_mg_png\n"
@@ -564,7 +564,7 @@ def test_compilar_croqui_preserva_erro_validacao_e_nao_mascara_erro_interno(
     assert "Erro durante a compilação" in str(exc_val.value)
 
     # 2. Erro interno (vazamento de Shadow State) -> RuntimeError comum (NÃO ErroValidacaoCompilacao)
-    pasta_shadow = gerenciador._criar_estrutura_croqui("br_mg_shadow", "User")
+    pasta_shadow = gerenciador.criar_estrutura_croqui("br_mg_shadow", "User")
     (pasta_shadow / "database" / "croqui.yaml").write_text(
         f"uid: {gerar_uid()}\n"
         "id: br_mg_shadow\n"

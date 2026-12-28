@@ -8,12 +8,12 @@ from __future__ import annotations
 import importlib
 from pathlib import Path
 
+from scripts.gerenciar_uids_lib import validar_uid
 from scripts.helpers_migracao import (
     carregar_markdown_migrado,
     carregar_yaml_migrado,
     configurar_croqui_teste,
 )
-from scripts.gerenciar_uids_lib import validar_uid
 
 
 def test_migracao_0007_declara_afeta_versao_serving_falso_e_id_7() -> None:
@@ -102,7 +102,12 @@ def test_migracao_0007_achata_pico_mantem_nome_croqui_e_extrai_descricao_relevan
 
     # Ordem ergonômica das chaves principais no croqui.yaml
     chaves = list(migrado.keys())
-    assert chaves.index("nome") < chaves.index("cidade") < chaves.index("estado") < chaves.index("resumo")
+    assert (
+        chaves.index("nome")
+        < chaves.index("cidade")
+        < chaves.index("estado")
+        < chaves.index("resumo")
+    )
 
     # Botão criado com desambiguação sobre_o_local_2.md e cabeçalho SPDX ODbL-1.0
     assert len(migrado["botoes"]) == 2

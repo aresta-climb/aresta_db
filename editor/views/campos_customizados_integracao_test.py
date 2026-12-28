@@ -56,7 +56,7 @@ class TestCamposCustomizadosIntegracao:
 
         # Simula alteração do valor pelo widget
         widget_coord.edit_lat.setText("-20.1234567")
-        widget_coord._confirmar_edicao_lat()
+        widget_coord.edit_lat.editingFinished.emit()
 
         assert croqui.localizacao.latitude == -201234567
         assert undo_stack.canUndo() is True
@@ -146,7 +146,7 @@ class TestCamposCustomizadosIntegracao:
 
         # Digita 0 (Equador)
         widget_coord.edit_lat.setText("0")
-        widget_coord._confirmar_edicao_lat()
+        widget_coord.edit_lat.editingFinished.emit()
 
         assert croqui.localizacao.latitude == 0
         assert widget_coord.obter_latitude_e7() == 0
@@ -154,7 +154,7 @@ class TestCamposCustomizadosIntegracao:
 
         # Apaga o texto (vazio / opcional)
         widget_coord.edit_lat.setText("")
-        widget_coord._confirmar_edicao_lat()
+        widget_coord.edit_lat.editingFinished.emit()
 
         assert not croqui.localizacao.HasField("latitude")
         assert widget_coord.obter_latitude_e7() is None

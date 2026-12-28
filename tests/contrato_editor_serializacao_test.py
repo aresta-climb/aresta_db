@@ -163,8 +163,12 @@ def test_contrato_editor_serializacao_preserva_uids_existentes(qapp, tmp_path: P
     pasta_destino = tmp_path / "croqui_existente"
     pasta_destino.mkdir()
 
-    # Modifica o nome da via antes de salvar
-    model._set_primitivo(esc.via_esportiva, "nome", "Via Renomeada")
+    # Modifica o nome da via antes de salvar via CroquiController (contrato público MVC)
+    from PySide6.QtGui import QUndoStack
+
+    from editor.controllers.croqui_controller import CroquiController
+
+    CroquiController(model, QUndoStack()).alterar_campo(esc.via_esportiva, "nome", "Via Renomeada")
 
     uid_pagina_original = gerar_uid()
     pag = croqui.paginas.regras.subpaginas.add(titulo="Regras", uid=uid_pagina_original)

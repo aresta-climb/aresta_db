@@ -45,6 +45,7 @@ import contextlib
 import copy
 import datetime
 import hashlib
+import logging
 import re
 import shutil
 from collections import defaultdict
@@ -52,6 +53,8 @@ from collections.abc import Iterator, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, NoReturn
+
+logger = logging.getLogger(__name__)
 
 from PIL import Image, ImageDraw, ImageEnhance, ImageFilter
 
@@ -110,17 +113,17 @@ _ULTIMOS_DADOS_MEMORIA_SAUDE: dict[str, tuple[dict[str, Any], CacheMd]] = {}
 _CACHE_SNAPSHOT_DISCO: dict[Path, tuple[int, int, Any, str | None]] = {}
 
 
-def _estruturas_identicas_com_ordem(a: Any, b: Any) -> bool:
+def estruturas_identicas_com_ordem(a: Any, b: Any) -> bool:
     """Compara dois objetos recursivamente exigindo a mesma ordem de chaves em dicionários."""
     if type(a) is not type(b):
         return False
     if isinstance(a, dict):
         return len(a) == len(b) and all(
-            k1 == k2 and _estruturas_identicas_com_ordem(v1, v2)
+            k1 == k2 and estruturas_identicas_com_ordem(v1, v2)
             for (k1, v1), (k2, v2) in zip(a.items(), b.items())
         )
     if isinstance(a, list):
-        return len(a) == len(b) and all(_estruturas_identicas_com_ordem(x, y) for x, y in zip(a, b))
+        return len(a) == len(b) and all(estruturas_identicas_com_ordem(x, y) for x, y in zip(a, b))
     return bool(a == b)
 
 
@@ -141,7 +144,7 @@ def registrar_snapshot_disco_arquivo(
         )
 
 
-def _arquivo_inalterado_no_snapshot(
+def arquivo_inalterado_no_snapshot(
     caminho: Path,
     dados: Any,
     corpo_bruto: str | None = None,
@@ -157,7 +160,7 @@ def _arquivo_inalterado_no_snapshot(
         st.st_mtime_ns == mtime_ns
         and st.st_size == tamanho
         and corpo_bruto == corpo_cache
-        and _estruturas_identicas_com_ordem(dados, dados_cache)
+        and estruturas_identicas_com_ordem(dados, dados_cache)
     )
 
 
@@ -220,7 +223,7 @@ def persistir_contexto_memoria_no_disco(
 
     croqui_dir_path = Path(croqui_dir)
     caminho_yaml = croqui_dir_path / "croqui.yaml"
-    if not _arquivo_inalterado_no_snapshot(caminho_yaml, contexto.croqui_data, None):
+    if not arquivo_inalterado_no_snapshot(caminho_yaml, contexto.croqui_data, None):
         escrever_texto_se_modificado(
             caminho_yaml,
             serializar_yaml(contexto.croqui_data, incluir_cabecalho_spdx=True),
@@ -232,7 +235,7 @@ def persistir_contexto_memoria_no_disco(
         bruto = contexto.corpos_brutos_md.get(chave_rel)
         if fm is not None:
             if chave_rel.endswith(".yaml"):
-                if not _arquivo_inalterado_no_snapshot(caminho_md, fm, None):
+                if not arquivo_inalterado_no_snapshot(caminho_md, fm, None):
                     bloco_yaml = serializar_yaml(fm, incluir_cabecalho_spdx=True).replace(
                         "\r\n", "\n"
                     )
@@ -241,7 +244,7 @@ def persistir_contexto_memoria_no_disco(
                 continue
             eh_bruto_preservado = bruto is not None and bruto.strip() == corpo.strip()
             corpo_snapshot = bruto if eh_bruto_preservado else corpo
-            if not _arquivo_inalterado_no_snapshot(caminho_md, fm, corpo_snapshot):
+            if not arquivo_inalterado_no_snapshot(caminho_md, fm, corpo_snapshot):
                 bloco_yaml = serializar_yaml(fm, incluir_cabecalho_spdx=True).replace("\r\n", "\n")
                 if eh_bruto_preservado:
                     texto_md = f"---\n{bloco_yaml}---\n{bruto}"
@@ -486,7 +489,8 @@ def carregar_um_croqui(caminho: Path) -> dict[str, Any] | None:
         if not isinstance(croqui_data, dict) or not croqui_data.get("id"):
             return None
         return croqui_data
-    except Exception:
+    except Exception as exc:
+        logger.warning("Falha ao carregar croqui em %s: %s", caminho, exc)
         return None
 
 
@@ -919,11 +923,12 @@ def carregar_hashes_externos_anteriores(dest_pb: Path) -> dict[str, str]:
             for ext in croqui_anterior.arquivos_externos
             if ext.caminho and ext.checksum_sha256
         }
-    except Exception:
+    except Exception as exc:
+        logger.warning("Falha ao ler hashes externos anteriores de %s: %s", dest_pb, exc)
         return {}
 
 
-def _sincronizar_arquivo_individual(
+def sincronizar_arquivo_individual(
     src_file: Path,
     dest_file: Path,
     caminho_rel: str,
@@ -998,7 +1003,7 @@ def sincronizar_imagens_exportaveis(
     for img_src in imgs_src:
         caminho_rel = f"imagens/{img_src.name}"
         img_dest = dest_imagens / img_src.name
-        checksum = _sincronizar_arquivo_individual(
+        checksum = sincronizar_arquivo_individual(
             img_src,
             img_dest,
             caminho_rel,
@@ -1037,7 +1042,7 @@ def sincronizar_anexos_exportaveis(
         rel = arq_src.relative_to(src_anexos).as_posix()
         caminho_rel = f"anexos/{rel}"
         arq_dest = dest_anexos / rel
-        checksum = _sincronizar_arquivo_individual(
+        checksum = sincronizar_arquivo_individual(
             arq_src, arq_dest, caminho_rel, hashes_anteriores, force
         )
         arquivos_externos.append({"caminho": caminho_rel, "checksum_sha256": checksum})
@@ -1740,7 +1745,12 @@ def passo_d_gerar_manifesto_serving(
                     if "/" in rel and not rel.startswith("thumbnails/"):
                         cid = rel.split("/", 1)[0]
                         entradas_anteriores_por_croqui[cid].append((rel, chk))
-        except Exception:
+        except Exception as exc:
+            logger.warning(
+                "Falha ao ler manifesto anterior %s; reconstruindo do zero: %s",
+                caminho_manifesto,
+                exc,
+            )
             entradas_anteriores_por_croqui.clear()
 
     mapa_novos_memoria: dict[str, list[dict[str, str]]] = {}

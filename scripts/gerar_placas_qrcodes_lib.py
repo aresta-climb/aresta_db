@@ -8,6 +8,7 @@ de alta resolução e SVG vetorial para impressão, adesivos e corte a laser.
 """
 
 import base64
+import logging
 import re
 import sys
 import unicodedata
@@ -17,8 +18,9 @@ from pathlib import Path
 from typing import Any, cast
 
 _RAIZ = str(Path(__file__).resolve().parent.parent)
-if _RAIZ not in sys.path:
-    sys.path.insert(0, _RAIZ)  # pragma: no cover
+sys.path[:] = list(dict.fromkeys([*sys.path, _RAIZ]))
+
+logger = logging.getLogger(__name__)
 
 import qrcode
 import qrcode.constants
@@ -197,8 +199,8 @@ def gerar_qrcode_com_logo(
             pos_x = (imagem_qr.size[0] - largura_total) // 2
             pos_y = (imagem_qr.size[1] - largura_total) // 2
             imagem_qr.paste(fundo, (pos_x, pos_y), fundo)
-        except Exception:
-            pass
+        except Exception as exc:
+            logger.warning("Falha ao sobrepor logo %s no QR Code: %s", logo_path, exc)
 
     if imagem_qr.size != (tamanho_px, tamanho_px):
         imagem_qr = imagem_qr.resize((tamanho_px, tamanho_px), Image.Resampling.LANCZOS)
@@ -241,13 +243,15 @@ def carregar_imagem_topo(caminho: Path | str | None, dpi: int = 300) -> Image.Im
             pix = page.get_pixmap(dpi=dpi, alpha=True)
             img = Image.frombytes("RGBA", (pix.width, pix.height), pix.samples)
             return recortar_bordas_vazias(img)
-        except Exception:
+        except Exception as exc:
+            logger.warning("Falha ao carregar PDF de topo %s: %s", path, exc)
             return None
 
     try:
         img = Image.open(path).convert("RGBA")
         return recortar_bordas_vazias(img)
-    except Exception:
+    except Exception as exc:
+        logger.warning("Falha ao carregar imagem de topo %s: %s", path, exc)
         return None
 
 
@@ -387,7 +391,8 @@ def _renderizar_icone_svg(svg_str: str, largura: int, altura: int) -> Image.Imag
         mat = fitz.Matrix(largura / page.rect.width, altura / page.rect.height)
         pix = page.get_pixmap(matrix=mat, alpha=True)
         return Image.frombytes("RGBA", (pix.width, pix.height), pix.samples)
-    except Exception:
+    except Exception as exc:
+        logger.warning("Falha ao renderizar ícone SVG via PyMuPDF; usando fallback: %s", exc)
         fallback = Image.new("RGBA", (largura, altura), (0, 0, 0, 0))
         d = ImageDraw.Draw(fallback)
         d.ellipse(
@@ -789,8 +794,8 @@ def gerar_placa_svg(
       </clipPath>
       <image href="data:image/png;base64,{b64_logo}" x="{pos_inner:.2f}" y="{pos_inner:.2f}" width="{tam_inner}" height="{tam_inner}" clip-path="url(#logo-inner-clip)" />
 """
-        except Exception:
-            pass
+        except Exception as exc:
+            logger.warning("Falha ao embutir logo %s na placa SVG: %s", logo_path, exc)
 
     def escapar(t: str) -> str:
         return (

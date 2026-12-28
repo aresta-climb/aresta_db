@@ -2998,7 +2998,7 @@ class WidgetFormularioPadrao(QStackedWidget):
         # Determina o rótulo amigável do botão de adição
         if field.name == "subpaginas" and msg.DESCRIPTOR.name == "SecaoPaginas":
             label_tipo = "Subpágina"
-        elif hasattr(field, "message_type") and field.message_type:
+        else:
             nome_tipo = field.message_type.name
             if nome_tipo.startswith("Arquivo") and len(nome_tipo) > 7:
                 nome_tipo = nome_tipo[7:]
@@ -3011,8 +3011,6 @@ class WidgetFormularioPadrao(QStackedWidget):
                 label_tipo = re.sub(
                     r"(?<=[a-z\u00e0-\u00fa])(?=[A-Z\u00c0-\u00da])", " ", nome_tipo
                 )
-        else:
-            label_tipo = titulo_colecao
 
         btn_adicionar = QPushButton(f"+ Adicionar {label_tipo}")
         btn_adicionar.setStyleSheet(Icones.QSS_BOTAO_RODAPE_ADICIONAR)
@@ -3912,7 +3910,7 @@ class ArvoreDadosTreeView(QTreeView):
                     if node.is_expando:
                         self.setExpanded(index, not self.isExpanded(index))
                     else:
-                        self.widget_editor._executar_adicionar_item(index)
+                        self.widget_editor.executar_adicionar_item(index)
                 event.accept()
                 return
         super().mousePressEvent(event)
@@ -4053,7 +4051,7 @@ class ArvoreDadosTreeView(QTreeView):
         posicao_drop = self.dropIndicatorPosition()
         idx_origem = self._obter_idx_origem(event)
 
-        if self.widget_editor._executar_soltura_arvore(idx_origem, idx_destino, posicao_drop):
+        if self.widget_editor.executar_soltura_arvore(idx_origem, idx_destino, posicao_drop):
             event.acceptProposedAction()
         else:
             event.ignore()
@@ -4139,7 +4137,7 @@ class WidgetEditorDados(QWidget):
         if not node:
             return
         if node.eh_no_adicao:
-            self._executar_adicionar_item(index)
+            self.executar_adicionar_item(index)
         elif node.is_expando:
             # Expando puro não é selecionável: clique simples apenas expande/recolhe
             self.tree_view.setExpanded(index, not self.tree_view.isExpanded(index))
@@ -4546,7 +4544,7 @@ class WidgetEditorDados(QWidget):
                     self.stacked_widget.setCurrentIndex(0)
                     self.form_padrao.load_node(novo_node)
 
-    def _executar_adicionar_item(self, index: QModelIndex) -> None:
+    def executar_adicionar_item(self, index: QModelIndex) -> None:
         """Adiciona novo item na coleção referenciada pelo nó expando, SecaoPaginas ou nó virtual."""
         node = index.internalPointer()
         if node is None:
@@ -4575,7 +4573,7 @@ class WidgetEditorDados(QWidget):
 
         self.executar_adicionar_subelemento(msg_pai, campo.name)
 
-    def _executar_remover_item(self, index: QModelIndex) -> None:
+    def executar_remover_item(self, index: QModelIndex) -> None:
         """Remove o item referenciado pelo índice da coleção Protobuf."""
         expando_node, campo, repeated_container, idx_no_pai = (
             self._encontrar_parent_expando_e_campo(index)
@@ -4610,7 +4608,7 @@ class WidgetEditorDados(QWidget):
         self.stacked_widget.setCurrentIndex(0)
         self.form_padrao.load_node(None)
 
-    def _executar_mover_para_cima(self, index: QModelIndex) -> None:
+    def executar_mover_para_cima(self, index: QModelIndex) -> None:
         """Move o item selecionado uma posição para cima na coleção."""
         if hasattr(self, "form_padrao") and self.form_padrao:
             self.form_padrao.forcar_consolidacao_pendente()
@@ -4653,7 +4651,7 @@ class WidgetEditorDados(QWidget):
                 self.stacked_widget.setCurrentIndex(0)
                 self.form_padrao.load_node(novo_node)
 
-    def _executar_mover_para_baixo(self, index: QModelIndex) -> None:
+    def executar_mover_para_baixo(self, index: QModelIndex) -> None:
         """Move o item selecionado uma posição para baixo na coleção."""
         if hasattr(self, "form_padrao") and self.form_padrao:
             self.form_padrao.forcar_consolidacao_pendente()
@@ -4697,7 +4695,7 @@ class WidgetEditorDados(QWidget):
                 self.stacked_widget.setCurrentIndex(0)
                 self.form_padrao.load_node(novo_node)
 
-    def _construir_menu_contexto(self, posicao: Any) -> QMenu | None:
+    def construir_menu_contexto(self, posicao: Any) -> QMenu | None:
         """Constrói e retorna a instância de QMenu para a posição da árvore especificada."""
         index = self.tree_view.indexAt(posicao)
         if not index.isValid():
@@ -4720,7 +4718,7 @@ class WidgetEditorDados(QWidget):
                         break
                 acao_add_dir = menu.addAction(f"Adicionar {label_adicao}...")
                 acao_add_dir.triggered.connect(
-                    lambda checked=False, idx=index: self._executar_adicionar_item(idx)
+                    lambda checked=False, idx=index: self.executar_adicionar_item(idx)
                 )
             for r in range(len(node.children)):
                 child = node.children[r]
@@ -4734,7 +4732,7 @@ class WidgetEditorDados(QWidget):
                             break
                     acao_add_filho = menu.addAction(f"Adicionar {label_adicao}...")
                     acao_add_filho.triggered.connect(
-                        lambda checked=False, c_idx=child_idx: self._executar_adicionar_item(c_idx)
+                        lambda checked=False, c_idx=child_idx: self.executar_adicionar_item(c_idx)
                     )
 
         # 2. Se for um nó expando direto: ação de adicionar
@@ -4747,7 +4745,7 @@ class WidgetEditorDados(QWidget):
                     break
             acao_add = menu.addAction(f"Adicionar {label_adicao}...")
             acao_add.triggered.connect(
-                lambda checked=False, idx=index: self._executar_adicionar_item(idx)
+                lambda checked=False, idx=index: self.executar_adicionar_item(idx)
             )
 
         # 3. Se for um nó filho pertencente a um expando ou SecaoPaginas: ações de excluir e mover
@@ -4763,26 +4761,26 @@ class WidgetEditorDados(QWidget):
             if repeated_container is not None:
                 acao_remover = menu.addAction("Excluir item")
                 acao_remover.triggered.connect(
-                    lambda checked=False, idx=index: self._executar_remover_item(idx)
+                    lambda checked=False, idx=index: self.executar_remover_item(idx)
                 )
 
                 if idx_no_pai is not None and idx_no_pai > 0:
                     acao_cima = menu.addAction("Mover para Cima")
                     acao_cima.triggered.connect(
-                        lambda checked=False, idx=index: self._executar_mover_para_cima(idx)
+                        lambda checked=False, idx=index: self.executar_mover_para_cima(idx)
                     )
 
                 if idx_no_pai is not None and idx_no_pai < len(repeated_container) - 1:
                     acao_baixo = menu.addAction("Mover para Baixo")
                     acao_baixo.triggered.connect(
-                        lambda checked=False, idx=index: self._executar_mover_para_baixo(idx)
+                        lambda checked=False, idx=index: self.executar_mover_para_baixo(idx)
                     )
 
         return menu
 
     def _exibir_menu_contexto(self, posicao: Any) -> None:
         """Exibe o menu de contexto ao clicar com botão direito na árvore."""
-        menu = self._construir_menu_contexto(posicao)
+        menu = self.construir_menu_contexto(posicao)
         if menu and not menu.isEmpty():
             menu.exec(self.tree_view.viewport().mapToGlobal(posicao))
 
@@ -4900,8 +4898,6 @@ class WidgetEditorDados(QWidget):
 
     def _descartar_cache_recursivo(self, node: Any) -> None:
         """Descarta recursivamente o cache de formulários para um nó e seus descendentes."""
-        if not node or not hasattr(self, "form_padrao") or not self.form_padrao:
-            return
         if getattr(node, "message", None) and not getattr(node, "is_expando", False):
             self.form_padrao.descartar_cache_formulario(_get_id(node.message))
         for child in getattr(node, "children", []):
@@ -5020,7 +5016,7 @@ class WidgetEditorDados(QWidget):
                 )
         return caminhos
 
-    def _executar_soltura_arvore(
+    def executar_soltura_arvore(
         self,
         idx_origem: QModelIndex,
         idx_destino: QModelIndex,

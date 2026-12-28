@@ -9,6 +9,7 @@ ampliado (Pico + Cidade + Croqui), fronteira estrita de tokens, desambiguação 
 blocklist de agregadores e extração leve de vídeos embutidos em páginas BLOG aprovadas.
 """
 
+import logging
 import re
 import threading
 import time
@@ -18,6 +19,8 @@ from dataclasses import dataclass
 from difflib import SequenceMatcher
 from typing import Any, cast
 from urllib.parse import parse_qs, urlparse
+
+logger = logging.getLogger(__name__)
 
 import primp
 from ddgs import DDGS
@@ -605,6 +608,12 @@ class _BuscadorDuckDuckGoPadrao:
                 except Exception as e:
                     if "no results found" in str(e).lower():
                         return []
+                    logger.warning(
+                        "Falha transitória na busca web (backend=%s, tentativa=%d): %s",
+                        backend_atual,
+                        tentativa + 1,
+                        e,
+                    )
                     self._descartar_sessao_thread()
                     ultimo_erro = e
                     if tentativa == 0 and self._backoff_retry_s > 0:
@@ -642,7 +651,8 @@ def montar_bases_queries_geograficas(
     return bases
 
 
-def _criar_cliente_http_blog_padrao() -> ClienteHttpProtocolo:
+def criar_cliente_http_blog_padrao() -> ClienteHttpProtocolo:
+    """Cria o cliente HTTP padrão (`primp`) utilizado na extração de embeds de blogs."""
     return cast(
         ClienteHttpProtocolo,
         primp.Client(
@@ -670,7 +680,7 @@ class ExtratorBlog:
     ) -> None:
         self._buscador: BuscadorWebProtocolo = buscador or _BuscadorDuckDuckGoPadrao()
         self._cliente_http_fixo = cliente_http
-        self._fabrica_cliente_http = fabrica_cliente_http or _criar_cliente_http_blog_padrao
+        self._fabrica_cliente_http = fabrica_cliente_http or criar_cliente_http_blog_padrao
         self._local = threading.local()
 
     def _obter_cliente_http(self) -> ClienteHttpProtocolo:
@@ -735,7 +745,13 @@ class ExtratorBlog:
             try:
                 resposta = self._obter_cliente_http().get(url_blog, timeout=6)
                 break
-            except Exception:
+            except Exception as exc:
+                logger.warning(
+                    "Falha ao obter HTML de %s para extração de embeds (tentativa %d): %s",
+                    url_blog,
+                    tentativa + 1,
+                    exc,
+                )
                 self._descartar_cliente_http_thread()
                 if tentativa == 1:
                     return []

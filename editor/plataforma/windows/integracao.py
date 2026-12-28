@@ -68,28 +68,30 @@ class ProvedorKeyringWindows(Protocol):
     def instalar_win_vault_keyring(self) -> Any: ...
 
 
-def _obter_user32() -> Any:
+def _obter_user32(
+    carregador_modulo: Callable[[str], Any] = importlib.import_module,
+) -> Any:
     """Retorna a biblioteca user32 do Win32 configurada com os tipos de chamada."""
-    import ctypes
-    from ctypes import wintypes
+    mod_ctypes: Any = carregador_modulo("ctypes")
+    wintypes: Any = carregador_modulo("ctypes.wintypes")
 
-    windll: Any = getattr(ctypes, "windll")
+    windll: Any = getattr(mod_ctypes, "windll")
     user32 = windll.user32
-    user32.GetWindowLongW.argtypes = [wintypes.HWND, ctypes.c_int]
+    user32.GetWindowLongW.argtypes = [wintypes.HWND, mod_ctypes.c_int]
     user32.GetWindowLongW.restype = wintypes.LONG
-    user32.SetWindowLongW.argtypes = [wintypes.HWND, ctypes.c_int, wintypes.LONG]
+    user32.SetWindowLongW.argtypes = [wintypes.HWND, mod_ctypes.c_int, wintypes.LONG]
     user32.SetWindowLongW.restype = wintypes.LONG
-    user32.ShowWindow.argtypes = [wintypes.HWND, ctypes.c_int]
+    user32.ShowWindow.argtypes = [wintypes.HWND, mod_ctypes.c_int]
     user32.ShowWindow.restype = wintypes.BOOL
     user32.SetForegroundWindow.argtypes = [wintypes.HWND]
     user32.SetForegroundWindow.restype = wintypes.BOOL
     user32.SetWindowPos.argtypes = [
         wintypes.HWND,
         wintypes.HWND,
-        ctypes.c_int,
-        ctypes.c_int,
-        ctypes.c_int,
-        ctypes.c_int,
+        mod_ctypes.c_int,
+        mod_ctypes.c_int,
+        mod_ctypes.c_int,
+        mod_ctypes.c_int,
         wintypes.UINT,
     ]
     user32.SetWindowPos.restype = wintypes.BOOL
@@ -97,8 +99,8 @@ def _obter_user32() -> Any:
         wintypes.HINSTANCE,
         wintypes.LPCWSTR,
         wintypes.UINT,
-        ctypes.c_int,
-        ctypes.c_int,
+        mod_ctypes.c_int,
+        mod_ctypes.c_int,
         wintypes.UINT,
     ]
     user32.LoadImageW.restype = wintypes.HANDLE
@@ -115,29 +117,37 @@ def _obter_user32() -> Any:
 class _ApiWin32Sistema:
     """Implementação real das operações Win32 sobre `ctypes.windll` e `winreg`."""
 
-    def __init__(self, prefixo_registro_aumid: str = r"Software\Classes\AppUserModelId") -> None:
+    def __init__(
+        self,
+        prefixo_registro_aumid: str = r"Software\Classes\AppUserModelId",
+        *,
+        plataforma: str | None = None,
+        carregador_modulo: Callable[[str], Any] = importlib.import_module,
+    ) -> None:
         self.prefixo_registro_aumid = prefixo_registro_aumid
+        self._plataforma: str = plataforma if plataforma is not None else sys.platform
+        self._carregador_modulo: Callable[[str], Any] = carregador_modulo
 
     def plataforma_eh_windows(self) -> bool:
-        return sys.platform == "win32"
+        return self._plataforma == "win32"
 
     def esta_em_pacote_msix(self) -> bool:
-        import ctypes
-        from ctypes import wintypes
+        mod_ctypes: Any = self._carregador_modulo("ctypes")
+        wintypes: Any = self._carregador_modulo("ctypes.wintypes")
 
-        windll: Any = getattr(ctypes, "windll")
+        windll: Any = getattr(mod_ctypes, "windll")
         kernel32 = windll.kernel32
         comprimento = wintypes.UINT(0)
-        resultado = kernel32.GetCurrentPackageFamilyName(ctypes.byref(comprimento), None)
+        resultado = kernel32.GetCurrentPackageFamilyName(mod_ctypes.byref(comprimento), None)
         return bool(resultado == 0)
 
     def definir_app_user_model_id(self, app_id: str) -> bool:
-        import ctypes
+        mod_ctypes: Any = self._carregador_modulo("ctypes")
 
-        windll: Any = getattr(ctypes, "windll")
+        windll: Any = getattr(mod_ctypes, "windll")
         shell32 = windll.shell32
-        shell32.SetCurrentProcessExplicitAppUserModelID.argtypes = [ctypes.c_wchar_p]
-        shell32.SetCurrentProcessExplicitAppUserModelID.restype = ctypes.c_long
+        shell32.SetCurrentProcessExplicitAppUserModelID.argtypes = [mod_ctypes.c_wchar_p]
+        shell32.SetCurrentProcessExplicitAppUserModelID.restype = mod_ctypes.c_long
         resultado_hresult = shell32.SetCurrentProcessExplicitAppUserModelID(app_id)
         return bool(resultado_hresult == 0)
 
@@ -147,9 +157,7 @@ class _ApiWin32Sistema:
         nome_exibicao: str,
         caminho_icone: str,
     ) -> bool:
-        import importlib
-
-        winreg_mod: Any = importlib.import_module("winreg")
+        winreg_mod: Any = self._carregador_modulo("winreg")
         caminho_chave = f"{self.prefixo_registro_aumid}\\{app_id}"
         with winreg_mod.CreateKeyEx(
             winreg_mod.HKEY_CURRENT_USER,
@@ -164,20 +172,26 @@ class _ApiWin32Sistema:
         return True
 
     def obter_estilo_janela(self, identificador_janela: int, indice: int) -> int:
-        return int(_obter_user32().GetWindowLongW(identificador_janela, indice))
+        return int(
+            _obter_user32(self._carregador_modulo).GetWindowLongW(identificador_janela, indice)
+        )
 
     def definir_estilo_janela(
         self, identificador_janela: int, indice: int, novo_estilo: int
     ) -> None:
-        _obter_user32().SetWindowLongW(identificador_janela, indice, novo_estilo)
+        _obter_user32(self._carregador_modulo).SetWindowLongW(
+            identificador_janela, indice, novo_estilo
+        )
 
     def atualizar_moldura_janela(self, identificador_janela: int) -> None:
-        _obter_user32().SetWindowPos(identificador_janela, 0, 0, 0, 0, 0, SWP_ATUALIZAR_MOLDURA)
+        _obter_user32(self._carregador_modulo).SetWindowPos(
+            identificador_janela, 0, 0, 0, 0, 0, SWP_ATUALIZAR_MOLDURA
+        )
 
     def aplicar_icone_hwnd(self, identificador_janela: int, caminho_icone: str) -> bool:
         if not caminho_icone or not Path(caminho_icone).is_file():
             return False
-        user32 = _obter_user32()
+        user32 = _obter_user32(self._carregador_modulo)
         flags_icone = 0x00000010 | 0x00008000  # LR_LOADFROMFILE | LR_SHARED
         hicon_pequeno = int(user32.LoadImageW(None, caminho_icone, 1, 16, 16, flags_icone) or 0)
         hicon_grande = int(user32.LoadImageW(None, caminho_icone, 1, 32, 32, flags_icone) or 0)
@@ -189,7 +203,7 @@ class _ApiWin32Sistema:
         return True
 
     def restaurar_e_focar_janela(self, identificador_janela: int) -> None:
-        user32 = _obter_user32()
+        user32 = _obter_user32(self._carregador_modulo)
         user32.ShowWindow(identificador_janela, 9)
         user32.SetForegroundWindow(identificador_janela)
 
@@ -197,18 +211,25 @@ class _ApiWin32Sistema:
 class _ProvedorKeyringWindowsSistema:
     """Implementação real do provedor de cofre Windows usando `keyring`."""
 
-    def backend_atual_eh_operacional(self) -> bool:
-        import keyring
-        from keyring.backends import fail
+    def __init__(
+        self,
+        *,
+        carregador_modulo: Callable[[str], Any] = importlib.import_module,
+    ) -> None:
+        self._carregador_modulo: Callable[[str], Any] = carregador_modulo
 
-        return not isinstance(keyring.get_keyring(), fail.Keyring)
+    def backend_atual_eh_operacional(self) -> bool:
+        keyring_mod: Any = self._carregador_modulo("keyring")
+        fail_mod: Any = self._carregador_modulo("keyring.backends.fail")
+
+        return not isinstance(keyring_mod.get_keyring(), fail_mod.Keyring)
 
     def instalar_win_vault_keyring(self) -> Any:
-        import keyring
-        from keyring.backends import Windows
+        keyring_mod: Any = self._carregador_modulo("keyring")
+        windows_mod: Any = self._carregador_modulo("keyring.backends.Windows")
 
-        instancia = Windows.WinVaultKeyring()  # type: ignore[no-untyped-call]
-        keyring.set_keyring(instancia)
+        instancia = windows_mod.WinVaultKeyring()
+        keyring_mod.set_keyring(instancia)
         return instancia
 
 
@@ -359,7 +380,7 @@ class AdaptadorWindows(AdaptadorPlataforma):
         provedor_keyring: ProvedorKeyringWindows | None = None,
     ) -> None:
         self.servico_loja: Any = servico_loja or ServicoLoja()
-        self._api_win32_injetada = api_win32
+        self._api_win32_injetada: ProvedorApiWin32 | None = api_win32
         self._api_win32: ProvedorApiWin32 = api_win32 or _ApiWin32Sistema()
         self._provedor_keyring: ProvedorKeyringWindows = (
             provedor_keyring or _ProvedorKeyringWindowsSistema()

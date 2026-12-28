@@ -159,9 +159,9 @@ class TestDialogoAdicionarMapa:
         assert "já existe na memória RAM" in dialogo.rotulo_aviso.text()
         assert dialogo.btn_ok.isEnabled() is False
 
-        # Ao remover da memória RAM e revalidar
+        # Ao remover da memória RAM e revalidar via sinal Qt do campo de nome
         model.remover_imagem_memoria("imagens/mapa_temporario.webp")
-        dialogo._validar_estado()
+        dialogo.input_nome.textChanged.emit(dialogo.input_nome.text())
 
         assert dialogo.rotulo_aviso.text() == ""
         assert dialogo.btn_ok.isEnabled() is True

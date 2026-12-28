@@ -4,7 +4,7 @@
 import sys
 import unittest
 
-from PySide6.QtWidgets import QApplication
+from PySide6.QtWidgets import QApplication, QDialog
 
 from aresta_api.proto.generated import croqui_pb2
 from editor.models.croqui_model import CroquiModel
@@ -101,16 +101,41 @@ class DialogoBuscaReferenciaTest(unittest.TestCase):
         self.dialogo.todas_entidades = novas
         self.assertEqual(self.dialogo.todas_entidades, novas)
 
-    def test_on_entidade_ativada_chama_accept(self):
-        chamou_accept = False
+    def test_duplo_clique_em_entidade_aceita_dialogo_e_retorna_referencia(self):
+        self.dialogo.input_busca.setText("Via")
+        item = self.dialogo.lista_resultados.item(0)
+        self.dialogo.lista_resultados.itemDoubleClicked.emit(item)
+        self.assertEqual(self.dialogo.result(), QDialog.DialogCode.Accepted)
+        ref = self.dialogo.obter_referencia()
+        self.assertIsNotNone(ref)
+        self.assertEqual(ref.alvo_uid, "esc_1")
 
-        def mock_accept():
-            nonlocal chamou_accept
-            chamou_accept = True
+    def test_accept_resolve_uid_do_objeto_quando_chave_uid_ausente(self):
+        via_obj = croqui_pb2.Escalada(uid="esc_via_obj")
+        self.dialogo.todas_entidades = [
+            {
+                "tipo": "Escalada",
+                "display": "🧗 Via: Fallback Obj",
+                "escalada_obj": via_obj,
+            },
+            {
+                "tipo": "Escalada",
+                "display": "🧗 Via: Sem Uid",
+            },
+        ]
+        self.dialogo.input_busca.setText("Fallback Obj")
+        self.dialogo.lista_resultados.setCurrentRow(0)
+        self.dialogo.accept()
+        ref = self.dialogo.obter_referencia()
+        self.assertIsNotNone(ref)
+        self.assertEqual(ref.alvo_uid, "esc_via_obj")
 
-        self.dialogo.accept = mock_accept
-        self.dialogo._on_entidade_ativada({})
-        self.assertTrue(chamou_accept)
+        self.dialogo.input_busca.setText("Sem Uid")
+        self.dialogo.lista_resultados.setCurrentRow(0)
+        self.dialogo.accept()
+        ref_sem_uid = self.dialogo.obter_referencia()
+        self.assertIsNotNone(ref_sem_uid)
+        self.assertEqual(ref_sem_uid.alvo_uid, "")
 
     def test_accept_sem_dados_selecionados_retorna_sem_erro(self):
         self.dialogo.lista_resultados.clearSelection()

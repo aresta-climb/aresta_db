@@ -148,11 +148,16 @@ class MotorRoboCaoticoQt:
         self,
         raiz_tmp: Path,
         config: ConfiguracaoSessaoCaos,
+        *,
+        obter_instancia_app: Callable[[], Any] | None = None,
+        fabrica_app: Callable[[list[str]], Any] | None = None,
     ) -> None:
-        if QApplication.instance() is None:
+        consultar_app = obter_instancia_app or QApplication.instance
+        if consultar_app() is None:
             import sys
 
-            QApplication(sys.argv)
+            criar_app = fabrica_app or QApplication
+            criar_app(sys.argv)
         self.raiz_tmp = Path(raiz_tmp)
         self.config = config
         self._rng = random.Random(config.seed)
@@ -524,7 +529,7 @@ class MotorRoboCaoticoQt:
                 if parametros_fixos and "aba" in parametros_fixos
                 else self._rng.choice([0, 0, 1, 2, 3, 7])
             )
-            janela._trocar_pagina(aba)
+            janela.trocar_pagina(aba)
             _bombear_eventos_qt(2)
             return PassoRobo(
                 indice=indice_passo,
@@ -535,7 +540,7 @@ class MotorRoboCaoticoQt:
             )
 
         if tipo_acao == "selecionar_no_arvore":
-            janela._trocar_pagina(1)
+            janela.trocar_pagina(1)
             editor_dados = getattr(janela.pagina_dados, "editor_dados", None)
             tree_view = getattr(editor_dados, "tree_view", None)
             if isinstance(tree_view, QTreeView):
@@ -564,7 +569,7 @@ class MotorRoboCaoticoQt:
                     )
 
         if tipo_acao == "editar_campo_linha":
-            janela._trocar_pagina(1)
+            janela.trocar_pagina(1)
             editor_dados = getattr(janela.pagina_dados, "editor_dados", None)
             if editor_dados is not None:
                 edits = [
@@ -603,7 +608,7 @@ class MotorRoboCaoticoQt:
                     )
 
         if tipo_acao == "editar_campo_texto":
-            janela._trocar_pagina(1)
+            janela.trocar_pagina(1)
             editor_dados = getattr(janela.pagina_dados, "editor_dados", None)
             if editor_dados is not None:
                 txts = [
@@ -643,7 +648,7 @@ class MotorRoboCaoticoQt:
                     )
 
         if tipo_acao == "alterar_combo_box":
-            janela._trocar_pagina(1)
+            janela.trocar_pagina(1)
             editor_dados = getattr(janela.pagina_dados, "editor_dados", None)
             if editor_dados is not None:
                 combos = [
@@ -679,7 +684,7 @@ class MotorRoboCaoticoQt:
                     )
 
         if tipo_acao == "interagir_editor_mapas":
-            janela._trocar_pagina(3)
+            janela.trocar_pagina(3)
             ed_mapas = janela.pagina_mapas.garantir_editor_criado()
             if ed_mapas is not None:
                 if ed_mapas.list_widget.count() > 0 and ed_mapas.list_widget.currentRow() < 0:
@@ -723,7 +728,7 @@ class MotorRoboCaoticoQt:
                 )
 
         if tipo_acao == "interagir_editor_imagens":
-            janela._trocar_pagina(2)
+            janela.trocar_pagina(2)
             ed_img = janela.pagina_imagens.editor
             if hasattr(ed_img, "list_widget") and isinstance(ed_img.list_widget, QListWidget):
                 if ed_img.list_widget.count() > 0:
@@ -741,7 +746,7 @@ class MotorRoboCaoticoQt:
             )
 
         if tipo_acao == "interagir_painel_betas":
-            janela._trocar_pagina(janela.stack.indexOf(janela.pagina_betas))
+            janela.trocar_pagina(janela.stack.indexOf(janela.pagina_betas))
             painel = janela.pagina_betas.garantir_painel_criado()
             if painel is not None and hasattr(painel, "btn_aprovar_lote_score"):
                 painel.btn_aprovar_lote_score.click()
@@ -758,7 +763,7 @@ class MotorRoboCaoticoQt:
             )
 
         if tipo_acao == "interagir_editor_traducoes":
-            janela._trocar_pagina(janela.stack.indexOf(janela.pagina_traducoes))
+            janela.trocar_pagina(janela.stack.indexOf(janela.pagina_traducoes))
             ed_trad = janela.pagina_traducoes.garantir_editor_criado()
             sub_op = (
                 str(parametros_fixos["sub_op"])
@@ -989,7 +994,7 @@ class MotorRoboCaoticoQt:
             )
 
         # Fallback determinístico caso a ação sorteada não tenha alvo visível no momento
-        janela._trocar_pagina(1)
+        janela.trocar_pagina(1)
         _bombear_eventos_qt(1)
         return PassoRobo(
             indice=indice_passo,
@@ -1018,8 +1023,8 @@ class MotorRoboCaoticoQt:
         if self.janela is not None:
             _aguardar_thread_se_ativa(getattr(self.janela, "_worker_salvar", None))
             _aguardar_thread_se_ativa(getattr(self.janela, "_tarefa_sincronizacao", None))
-            if hasattr(self.janela, "_encerrar_servidor_celular"):
-                self.janela._encerrar_servidor_celular()
+            if hasattr(self.janela, "encerrar_servidor_celular"):
+                self.janela.encerrar_servidor_celular()
             self.janela._forcar_fechamento = True
             self.janela.close()
             self.janela.deleteLater()
@@ -1107,6 +1112,42 @@ class MotorRoboCaoticoQt:
                 return None
         finally:
             motor_replay._encerrar_instancias_qt()
+
+    def executar_sequencia_fase_b(
+        self,
+        passos: Sequence[PassoRobo],
+        *,
+        inspecionar_antes_encerrar: Callable[["MotorRoboCaoticoQt"], None] | None = None,
+    ) -> tuple[list[PassoRobo], FalhaCapturadaRobo | None]:
+        """
+        Prepara o ambiente, abre a JanelaPrincipal diretamente e executa uma sequência
+        determinística de passos da Fase B auditada por todos os oráculos, encerrando
+        as instâncias Qt no final.
+        """
+        self._preparar_ambiente()
+        executados: list[PassoRobo] = []
+        falha_encontrada: FalhaCapturadaRobo | None = None
+        try:
+            with (
+                self.oraculos.monitorar_excecoes(),
+                self.vigiar_dialogos_modais(),
+            ):
+                self._iniciar_janela_principal_direta()
+                for passo in passos:
+                    exec_p = self._executar_acao_fase_b(
+                        passo.indice,
+                        passo.tipo_acao,
+                        parametros_fixos=passo.parametros,
+                    )
+                    executados.append(exec_p)
+                    falha_encontrada = self._verificar_todos_oraculos(exec_p)
+                    if falha_encontrada is not None:
+                        break
+                if inspecionar_antes_encerrar is not None:
+                    inspecionar_antes_encerrar(self)
+        finally:
+            self._encerrar_instancias_qt()
+        return executados, falha_encontrada
 
     @classmethod
     def executar_campanha(
