@@ -28,7 +28,7 @@ O **Aresta** nasceu para resolver isso. Nós extraímos essas informações perd
 
 Encontrou um grau errado, uma via nova, ou quer ajudar a melhorar as descrições? Sinta-se livre para contribuir! O Aresta é feito pela comunidade e para a comunidade. Temos ferramentas dedicadas para facilitar e agilizar o envio das suas correções.
 
-👉 **[Acesse o Portal Unificado de Contribuição (arestaclimb.com/contribuir)](https://arestaclimb.com/contribuir)** ou **[Leia o Guia de Contribuição de Croquis](./CONTRIBUINDO.md)** para entender como enviar sugestões de croquis, ideias, **Propostas de Evolução do Aresta (PEAs)** e código.
+👉 **[Acesse o Portal Unificado de Contribuição (arestaclimb.com/contribuir)](https://arestaclimb.com/contribuir)** ou **[Leia o Guia de Contribuição de Croquis](./CONTRIBUINDO.md)** para entender como enviar sugestões de croquis, ideias, **Propostas de Melhoria do Aresta (PMAs)** e código.
 
 ## 👑 Para Autores de Croquis Originais
 
