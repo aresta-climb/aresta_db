@@ -572,8 +572,8 @@
     "missing_lines": 0
   },
   "scripts/gerar_placas_qrcodes_lib.py": {
-    "missing_branches": 17,
-    "missing_lines": 8
+    "missing_branches": 18,
+    "missing_lines": 9
   },
   "scripts/gerenciar_uids_lib.py": {
     "missing_branches": 26,
@@ -592,8 +592,8 @@
     "missing_lines": 2
   },
   "scripts/preparar_submissao_lib.py": {
-    "missing_branches": 229,
-    "missing_lines": 172
+    "missing_branches": 230,
+    "missing_lines": 173
   },
   "scripts/recalcular_coordenadas.py": {
     "missing_branches": 6,
