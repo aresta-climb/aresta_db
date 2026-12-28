@@ -86,7 +86,7 @@ dev = [
     "pytest-mock",
     "pytest-qt",
     "moto[s3]",
-    "moto",
+    "responses",
     "mypy>=1.15.0",
     "mypy-protobuf>=3.6.0",
     "types-requests",

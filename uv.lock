@@ -117,6 +117,7 @@ dev = [
     { name = "pytest-qt" },
     { name = "pytest-testmon" },
     { name = "pytest-xdist" },
+    { name = "responses" },
     { name = "ruff" },
     { name = "types-nanoid" },
     { name = "types-protobuf" },
@@ -246,7 +247,6 @@ deploy = [
 ]
 dev = [
     { name = "jeepney" },
-    { name = "moto" },
     { name = "moto", extras = ["s3"] },
     { name = "mypy", specifier = ">=1.15.0" },
     { name = "mypy-protobuf", specifier = ">=3.6.0" },
@@ -256,6 +256,7 @@ dev = [
     { name = "pytest-qt" },
     { name = "pytest-testmon" },
     { name = "pytest-xdist" },
+    { name = "responses" },
     { name = "ruff" },
     { name = "types-nanoid", specifier = ">=2.0.0.20260508" },
     { name = "types-protobuf" },

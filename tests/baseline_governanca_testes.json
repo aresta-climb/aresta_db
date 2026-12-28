@@ -1,0 +1,431 @@
+{
+  "build_test.py": {
+    "unittest_mock": 31
+  },
+  "coleta_de_betas/curadoria/dialogo_coletar_betas_test.py": {
+    "chamadas_privadas": 7
+  },
+  "coleta_de_betas/curadoria/painel_curadoria_test.py": {
+    "chamadas_privadas": 3
+  },
+  "coleta_de_betas/extratores/blog.py": {
+    "except_silencioso_fora_editor": 2
+  },
+  "coleta_de_betas/extratores/blog_test.py": {
+    "chamadas_privadas": 1,
+    "pragma_no_cover": 1
+  },
+  "coleta_de_betas/extratores/coordenador_coleta.py": {
+    "except_silencioso_fora_editor": 1
+  },
+  "coleta_de_betas/extratores/coordenador_coleta_test.py": {
+    "pragma_no_cover": 2
+  },
+  "coleta_de_betas/extratores/youtube.py": {
+    "pragma_no_cover": 1
+  },
+  "coleta_de_betas/extratores/youtube_test.py": {
+    "chamadas_privadas": 1,
+    "pragma_no_cover": 2
+  },
+  "conftest.py": {
+    "chamadas_privadas": 1
+  },
+  "editor/build.py": {
+    "pragma_no_cover": 1
+  },
+  "editor/caos/motor_robo_caotico_test.py": {
+    "chamadas_privadas": 10
+  },
+  "editor/commands/comandos_legados_test.py": {
+    "chamadas_privadas": 2
+  },
+  "editor/commands/comandos_protobuf_test.py": {
+    "chamadas_privadas": 5
+  },
+  "editor/controllers/compilacao_controller_test.py": {
+    "chamadas_privadas": 2,
+    "unittest_mock": 9
+  },
+  "editor/controllers/publish_controller_test.py": {
+    "chamadas_privadas": 60,
+    "unittest_mock": 78
+  },
+  "editor/core/configuracao_canal_test.py": {
+    "unittest_mock": 16
+  },
+  "editor/core/croqui_experimental_test.py": {
+    "chamadas_privadas": 7
+  },
+  "editor/core/diario_test.py": {
+    "chamadas_privadas": 1
+  },
+  "editor/core/gerenciador_sessao_test.py": {
+    "chamadas_privadas": 5,
+    "unittest_mock": 16
+  },
+  "editor/core/historico_test.py": {
+    "chamadas_privadas": 21
+  },
+  "editor/core/integracao_submissao_proxy_test.py": {
+    "unittest_mock": 3
+  },
+  "editor/core/processamento_imagem_campo.py": {
+    "pragma_no_cover": 1
+  },
+  "editor/core/processamento_imagem_campo_test.py": {
+    "monkeypatch_mutacao": 3
+  },
+  "editor/core/servico_submissao_test.py": {
+    "chamadas_privadas": 11,
+    "unittest_mock": 66
+  },
+  "editor/core/servidor_celular_test.py": {
+    "chamadas_privadas": 2,
+    "monkeypatch_mutacao": 2,
+    "unittest_mock": 9
+  },
+  "editor/core/sincronizacao_pr_integracao_test.py": {
+    "unittest_mock": 12
+  },
+  "editor/core/storage_test.py": {
+    "monkeypatch_mutacao": 3
+  },
+  "editor/core/sync_test.py": {
+    "chamadas_privadas": 2
+  },
+  "editor/core/temporizador_coalescencia_test.py": {
+    "unittest_mock": 7
+  },
+  "editor/core/transformacoes_imagem_test.py": {
+    "monkeypatch_mutacao": 2
+  },
+  "editor/core/tunel_retransmissor_test.py": {
+    "chamadas_privadas": 20,
+    "unittest_mock": 8
+  },
+  "editor/core/worker_test.py": {
+    "unittest_mock": 80
+  },
+  "editor/ia/catalogo_acp.py": {
+    "pragma_no_cover": 3
+  },
+  "editor/legacy_views/area_principal_conexao_test.py": {
+    "chamadas_privadas": 2,
+    "monkeypatch_mutacao": 2
+  },
+  "editor/legacy_views/area_principal_historico_test.py": {
+    "chamadas_privadas": 2,
+    "unittest_mock": 6
+  },
+  "editor/legacy_views/area_principal_imagens_integracao_test.py": {
+    "chamadas_privadas": 9,
+    "monkeypatch_mutacao": 4
+  },
+  "editor/legacy_views/area_principal_test.py": {
+    "chamadas_privadas": 84,
+    "unittest_mock": 193
+  },
+  "editor/legacy_views/mapas_imagens_integracao_test.py": {
+    "chamadas_privadas": 3,
+    "monkeypatch_mutacao": 4
+  },
+  "editor/legacy_views/tela_de_carregamento_test.py": {
+    "chamadas_privadas": 1
+  },
+  "editor/legacy_views/widget_editor_imagens_substituicao_test.py": {
+    "monkeypatch_mutacao": 3
+  },
+  "editor/legacy_views/widget_editor_imagens_test.py": {
+    "chamadas_privadas": 1
+  },
+  "editor/main.py": {
+    "pragma_no_cover": 1
+  },
+  "editor/main_test.py": {
+    "chamadas_privadas": 2,
+    "monkeypatch_mutacao": 7,
+    "unittest_mock": 8
+  },
+  "editor/mcp/servidor_test.py": {
+    "chamadas_privadas": 1,
+    "monkeypatch_mutacao": 2
+  },
+  "editor/mcp/sessao_headless.py": {
+    "pragma_no_cover": 2
+  },
+  "editor/models/croqui_model_test.py": {
+    "unittest_mock": 10
+  },
+  "editor/plataforma/__init___test.py": {
+    "monkeypatch_mutacao": 2
+  },
+  "editor/plataforma/linux/integracao_test.py": {
+    "unittest_mock": 66
+  },
+  "editor/plataforma/linux/portal_keyring_test.py": {
+    "chamadas_privadas": 9,
+    "unittest_mock": 60
+  },
+  "editor/plataforma/macos/integracao_test.py": {
+    "unittest_mock": 42
+  },
+  "editor/plataforma/macos/sparkle_test.py": {
+    "unittest_mock": 37
+  },
+  "editor/release_tools/bump_version_test.py": {
+    "monkeypatch_mutacao": 1
+  },
+  "editor/release_tools/calculate_release_version.py": {
+    "pragma_no_cover": 1
+  },
+  "editor/release_tools/calculate_release_version_test.py": {
+    "unittest_mock": 4
+  },
+  "editor/release_tools/configurar_certificado_macos_test.py": {
+    "unittest_mock": 22
+  },
+  "editor/release_tools/empacotar_macos_dmg_test.py": {
+    "unittest_mock": 52
+  },
+  "editor/release_tools/gerar_feed_sparkle_cli_test.py": {
+    "monkeypatch_mutacao": 2,
+    "unittest_mock": 3
+  },
+  "editor/release_tools/integracao_distribuicao_beta_test.py": {
+    "unittest_mock": 4
+  },
+  "editor/release_tools/publicador_r2_beta_test.py": {
+    "unittest_mock": 18
+  },
+  "editor/release_tools/publicador_r2_macos_test.py": {
+    "unittest_mock": 22
+  },
+  "editor/release_tools/publicar_beta_cli_test.py": {
+    "unittest_mock": 12
+  },
+  "editor/release_tools/publicar_flatpak_cli_test.py": {
+    "unittest_mock": 20
+  },
+  "editor/release_tools/publicar_flatpak_r2_test.py": {
+    "unittest_mock": 28
+  },
+  "editor/release_tools/publicar_macos_cli_test.py": {
+    "monkeypatch_mutacao": 2,
+    "unittest_mock": 9
+  },
+  "editor/release_tools/smoke_test_pacote.py": {
+    "pragma_no_cover": 1
+  },
+  "editor/views/campos_customizados_integracao_test.py": {
+    "chamadas_privadas": 3
+  },
+  "editor/views/canvas_geografico_navegacao.py": {
+    "pragma_no_cover": 2
+  },
+  "editor/views/canvas_geografico_navegacao_test.py": {
+    "chamadas_privadas": 1
+  },
+  "editor/views/componentes/area_drop_imagem_test.py": {
+    "monkeypatch_mutacao": 5
+  },
+  "editor/views/componentes/widget_card_mapa_test.py": {
+    "monkeypatch_mutacao": 2
+  },
+  "editor/views/dialogo_erro_salvamento_test.py": {
+    "monkeypatch_mutacao": 1
+  },
+  "editor/views/dialogos/componentes_dialogo_imagem_test.py": {
+    "monkeypatch_mutacao": 3
+  },
+  "editor/views/dialogos/dialogo_adicionar_mapa_test.py": {
+    "chamadas_privadas": 5,
+    "monkeypatch_mutacao": 11
+  },
+  "editor/views/dialogos/dialogo_busca_referencia_test.py": {
+    "chamadas_privadas": 1
+  },
+  "editor/views/dialogos/dialogo_criar_escalada_test.py": {
+    "monkeypatch_mutacao": 2
+  },
+  "editor/views/dialogos/dialogo_inserir_botao_markdown_test.py": {
+    "chamadas_privadas": 3,
+    "monkeypatch_mutacao": 2
+  },
+  "editor/views/dialogos/dialogo_inserir_imagem_markdown_test.py": {
+    "chamadas_privadas": 4,
+    "monkeypatch_mutacao": 14
+  },
+  "editor/views/dialogos/dialogo_nova_rota_mapa_test.py": {
+    "chamadas_privadas": 5,
+    "monkeypatch_mutacao": 3
+  },
+  "editor/views/dialogos/dialogo_perfil_autor_test.py": {
+    "unittest_mock": 6
+  },
+  "editor/views/dialogos/dialogo_progresso_base_navegacao_test.py": {
+    "chamadas_privadas": 3
+  },
+  "editor/views/dialogos/widget_busca_entidades_test.py": {
+    "chamadas_privadas": 2
+  },
+  "editor/views/jornada_rotas_integracao_test.py": {
+    "chamadas_privadas": 1
+  },
+  "editor/views/painel_agente_ia.py": {
+    "pragma_no_cover": 2
+  },
+  "editor/views/tela_de_abertura_test.py": {
+    "chamadas_privadas": 17,
+    "unittest_mock": 14
+  },
+  "editor/views/tree_view_adapter_test.py": {
+    "chamadas_privadas": 19
+  },
+  "editor/views/widget_campo_coordenada_e7_test.py": {
+    "monkeypatch_mutacao": 6
+  },
+  "editor/views/widget_campo_imagem_test.py": {
+    "monkeypatch_mutacao": 5
+  },
+  "editor/views/widget_editor_dados_historico_test.py": {
+    "chamadas_privadas": 3
+  },
+  "editor/views/widget_editor_dados_mapas_test.py": {
+    "monkeypatch_mutacao": 1,
+    "unittest_mock": 6
+  },
+  "editor/views/widget_editor_dados_test.py": {
+    "chamadas_privadas": 105,
+    "monkeypatch_mutacao": 32,
+    "unittest_mock": 27
+  },
+  "editor/views/widget_editor_mapas_imagem_test.py": {
+    "chamadas_privadas": 1,
+    "monkeypatch_mutacao": 3
+  },
+  "editor/views/widget_editor_mapas_test.py": {
+    "chamadas_privadas": 58,
+    "monkeypatch_mutacao": 19,
+    "unittest_mock": 232
+  },
+  "editor/views/widget_editor_navegacao.py": {
+    "pragma_no_cover": 3
+  },
+  "editor/views/widget_mensagem_coordenada_test.py": {
+    "chamadas_privadas": 24,
+    "monkeypatch_mutacao": 6
+  },
+  "editor/views/widget_painel_referencias_test.py": {
+    "chamadas_privadas": 9,
+    "unittest_mock": 22
+  },
+  "geoespacial/cliente_overpass.py": {
+    "except_silencioso_fora_editor": 1
+  },
+  "migracoes/0002_centralizar_map_references.py": {
+    "pragma_no_cover": 38
+  },
+  "migracoes/0004_padronizar_geometrias_poi.py": {
+    "except_silencioso_fora_editor": 1
+  },
+  "migracoes/0005_migrar_uids_e_rotulos.py": {
+    "except_silencioso_fora_editor": 1
+  },
+  "migracoes/0005_migrar_uids_e_rotulos_test.py": {
+    "monkeypatch_mutacao": 1
+  },
+  "scripts/comprimir_imagens.py": {
+    "except_silencioso_fora_editor": 1
+  },
+  "scripts/deploy_generated.py": {
+    "except_silencioso_fora_editor": 3
+  },
+  "scripts/deploy_generated_test.py": {
+    "chamadas_privadas": 9
+  },
+  "scripts/extrair_capas_markdown_test.py": {
+    "monkeypatch_mutacao": 4,
+    "unittest_mock": 2
+  },
+  "scripts/gerar_deltas_catalogo_test.py": {
+    "monkeypatch_mutacao": 1
+  },
+  "scripts/gerar_placas_qrcodes.py": {
+    "pragma_no_cover": 2
+  },
+  "scripts/gerar_placas_qrcodes_lib.py": {
+    "except_silencioso_fora_editor": 5,
+    "pragma_no_cover": 1
+  },
+  "scripts/gerar_placas_qrcodes_lib_test.py": {
+    "monkeypatch_mutacao": 5
+  },
+  "scripts/gerar_placas_qrcodes_test.py": {
+    "monkeypatch_mutacao": 2
+  },
+  "scripts/gerenciar_uids_lib.py": {
+    "except_silencioso_fora_editor": 3
+  },
+  "scripts/medir_saude_croquis.py": {
+    "except_silencioso_fora_editor": 1
+  },
+  "scripts/migrador_test.py": {
+    "monkeypatch_mutacao": 14
+  },
+  "scripts/migrar_banco.py": {
+    "except_silencioso_fora_editor": 1,
+    "pragma_no_cover": 1
+  },
+  "scripts/migrar_banco_test.py": {
+    "unittest_mock": 5
+  },
+  "scripts/repartir_pdf.py": {
+    "except_silencioso_fora_editor": 3
+  },
+  "scripts/repartir_pdf_test.py": {
+    "unittest_mock": 56
+  },
+  "scripts/validador_cabecalhos.py": {
+    "except_silencioso_fora_editor": 3
+  },
+  "scripts/visualizar_uso_protobuf_lib_test.py": {
+    "unittest_mock": 16
+  },
+  "scripts/visualizar_uso_protobuf_test.py": {
+    "monkeypatch_mutacao": 1
+  },
+  "serving/integrador_pr_lib.py": {
+    "pragma_no_cover": 4
+  },
+  "serving/integrador_pr_lib_test.py": {
+    "monkeypatch_mutacao": 2
+  },
+  "serving/pr_db_validator.py": {
+    "pragma_no_cover": 1
+  },
+  "serving/resolver_feedback_ia.py": {
+    "pragma_no_cover": 4
+  },
+  "serving/update_serving.py": {
+    "pragma_no_cover": 1
+  },
+  "serving/update_serving_test.py": {
+    "chamadas_privadas": 6,
+    "monkeypatch_mutacao": 4,
+    "unittest_mock": 40
+  },
+  "tests/conftest_teardown_test.py": {
+    "chamadas_privadas": 1,
+    "unittest_mock": 72
+  },
+  "tests/contrato_editor_serializacao_test.py": {
+    "chamadas_privadas": 1
+  },
+  "tests/governanca_testes.py": {
+    "pragma_no_cover": 2
+  },
+  "tests/governanca_testes_test.py": {
+    "pragma_no_cover": 2
+  }
+}

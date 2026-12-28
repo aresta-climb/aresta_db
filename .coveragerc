@@ -1,8 +1,19 @@
 [run]
+branch = True
 omit =
     aresta_api/proto/*
     *_test.py
     tests/*
+    conftest.py
+    */conftest.py
     */__init__.py
     */AppData/*
     */site-packages/*
+
+[report]
+exclude_lines =
+    pragma: no cover
+    if __name__ == .__main__.:
+    if TYPE_CHECKING:
+    raise NotImplementedError
+    ^\s*\.\.\.\s*$

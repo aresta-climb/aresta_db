@@ -271,6 +271,8 @@ def filtrar_datas_desnecessarios(
             or "conftest.py" in alvo
             or "/tests/" in alvo
             or "\\tests\\" in alvo
+            or "/caos/" in alvo
+            or "\\caos\\" in alvo
         ):
             continue
         if plat == "darwin" and (
@@ -761,6 +763,8 @@ def gerar_tarball_codigo_fonte(
             "/build",
             "/.flatpak-builder",
             ".flatpak-builder",
+            "editor/caos",
+            "/caos/",
             "pypi-dependencies.json",
             "_test.py",
             "_fake.py",

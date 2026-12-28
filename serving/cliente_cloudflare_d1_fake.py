@@ -11,6 +11,7 @@ para emular com exatidão as tabelas, índices e queries do Cloudflare D1.
 from __future__ import annotations
 
 import sqlite3
+import weakref
 from typing import Any
 
 from serving.sincronizar_d1_lib import ClienteCloudflareD1
@@ -27,8 +28,14 @@ class ClienteCloudflareD1Fake(ClienteCloudflareD1):
         )
         self.conexao = sqlite3.connect(":memory:")
         self.conexao.row_factory = sqlite3.Row
+        self._finalizador = weakref.finalize(self, self.conexao.close)
         self.historico_queries: list[tuple[str, list[Any]]] = []
         self.simular_erro = simular_erro
+
+    def fechar(self) -> None:
+        """Fecha explicitamente a conexão SQLite em memória de forma idempotente."""
+        if self._finalizador.alive:
+            self._finalizador()
 
     def executar_query(self, sql: str, params: list[Any] | None = None) -> list[dict[str, Any]]:
         """Executa a instrução SQL no banco SQLite em memória simulando o D1."""

@@ -31,3 +31,27 @@ def test_fake_executar_query_simular_erro() -> None:
 
     with pytest.raises(RuntimeError, match="Erro simulado no D1"):
         fake.executar_query("SELECT 1")
+    fake.fechar()
+    fake.fechar()  # Idempotente
+
+
+def test_fake_fechar_encerra_conexao_sqlite_sem_resource_warning() -> None:
+    import gc
+    import sqlite3
+    import warnings
+
+    fake = ClienteCloudflareD1Fake()
+    fake.executar_query("SELECT 1")
+    fake.fechar()
+
+    with pytest.raises(sqlite3.ProgrammingError):
+        fake.executar_query("SELECT 1")
+
+    with warnings.catch_warnings(record=True) as avisos:
+        warnings.simplefilter("always", ResourceWarning)
+        outro = ClienteCloudflareD1Fake()
+        outro.executar_query("SELECT 1")
+        del outro
+        gc.collect()
+
+    assert not [a for a in avisos if issubclass(a.category, ResourceWarning)]

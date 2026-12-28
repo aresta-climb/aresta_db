@@ -10,7 +10,6 @@ import warnings
 from collections.abc import MutableMapping
 from pathlib import Path
 from typing import Any
-from unittest.mock import MagicMock
 
 import pytest
 
@@ -91,9 +90,27 @@ if "QT_QPA_PLATFORM" not in os.environ:
     os.environ["QT_QPA_PLATFORM"] = "offscreen"
 configurar_diretorio_fontes_offscreen_windows()
 
+
+class _Kernel32Stub:
+    """Stub mínimo de `kernel32` para ambientes não-Windows."""
+
+    def GetCurrentProcess(self) -> int:
+        return 0
+
+    def TerminateProcess(self, _processo: Any, _codigo: int) -> bool:
+        return True
+
+
+class _WinDLLStub:
+    """Stub tipado de `ctypes.windll` em plataformas não-Windows sem `unittest.mock`."""
+
+    def __init__(self) -> None:
+        self.kernel32 = _Kernel32Stub()
+
+
 # Disponibiliza stub de ctypes.windll em plataformas não-Windows para testes unitários
 if not hasattr(ctypes, "windll"):
-    setattr(ctypes, "windll", MagicMock())
+    setattr(ctypes, "windll", _WinDLLStub())
 
 
 def _eh_janela_top_level_destrutivel(widget: Any) -> bool:
@@ -177,9 +194,34 @@ def _isolar_ambiente_sessao_e_dados(
 
 @pytest.fixture(autouse=True)
 def _limpar_janelas_qt_apos_teste() -> Any:
-    """Garante que qualquer janela do Qt aberta pelo teste seja fechada e os eventos drenados."""
+    """
+    Garante isolamento completo do estado global Qt entre testes:
+    fecha janelas abertas, drena eventos e restaura stylesheet/estilo da QApplication.
+    """
+    estilo_inicial: str | None = None
+    try:
+        from PySide6.QtWidgets import QApplication
+
+        app_antes = QApplication.instance()
+        if isinstance(app_antes, QApplication) and type(app_antes) is QApplication:
+            estilo_inicial = app_antes.style().objectName()
+    except Exception:
+        pass
+
     yield
+
     limpar_janelas_qt_ativas()
+    try:
+        from PySide6.QtWidgets import QApplication
+
+        app_depois = QApplication.instance()
+        if isinstance(app_depois, QApplication) and type(app_depois) is QApplication:
+            if app_depois.styleSheet():
+                app_depois.setStyleSheet("")
+            if estilo_inicial and app_depois.style().objectName() != estilo_inicial:
+                app_depois.setStyle(estilo_inicial)
+    except Exception:
+        pass
 
 
 def pytest_configure(config: Any) -> None:

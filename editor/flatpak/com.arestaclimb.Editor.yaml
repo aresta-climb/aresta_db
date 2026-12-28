@@ -102,7 +102,8 @@ modules:
       - cp -r skills_croqui /app/share/aresta-editor/
       - cp uv.lock /app/share/aresta-editor/
       - echo "producao" > /app/share/aresta-editor/canal.txt
-      # Limpeza de testes unitários e bibliotecas test-only (*_fake.py) do pacote final
+      # Limpeza de testes unitários, infraestrutura de caos e bibliotecas test-only (*_fake.py) do pacote final
+      - rm -rf /app/share/aresta-editor/editor/caos
       - find /app/share/aresta-editor \( -name "*_test.py" -o -name "*_fake.py" \) -delete
       # Pré-compilação de bytecode Python (.pyc) para acelerar inicialização
       - python3 -m compileall -q /app/share/aresta-editor
@@ -120,6 +121,7 @@ modules:
           - dist
           - build
           - .flatpak-builder
+          - caos
           - __pycache__
           - "*.pyc"
           - "*_test.py"

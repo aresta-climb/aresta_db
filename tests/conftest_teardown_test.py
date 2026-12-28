@@ -478,3 +478,9 @@ class TestConftestTeardown(unittest.TestCase):
                     diretorio_destino=dir_destino,
                 )
             )
+
+    def test_stub_windll_nao_usa_unittest_mock(self) -> None:
+        """Valida que _WinDLLStub em conftest provê kernel32 sem depender de unittest.mock."""
+        stub = conftest._WinDLLStub()
+        self.assertEqual(stub.kernel32.GetCurrentProcess(), 0)
+        self.assertTrue(stub.kernel32.TerminateProcess(0, 0))

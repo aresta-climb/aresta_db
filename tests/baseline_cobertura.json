@@ -1,0 +1,666 @@
+{
+  "coleta_de_betas/curadoria/dialogo_coletar_betas.py": {
+    "missing_branches": 7,
+    "missing_lines": 0
+  },
+  "coleta_de_betas/curadoria/painel_curadoria.py": {
+    "missing_branches": 3,
+    "missing_lines": 4
+  },
+  "coleta_de_betas/curadoria/provedor_imagem_aresta.py": {
+    "missing_branches": 4,
+    "missing_lines": 0
+  },
+  "coleta_de_betas/extratores/blog.py": {
+    "missing_branches": 6,
+    "missing_lines": 0
+  },
+  "coleta_de_betas/extratores/contrato_http.py": {
+    "missing_branches": 7,
+    "missing_lines": 0
+  },
+  "coleta_de_betas/extratores/coordenador_coleta.py": {
+    "missing_branches": 5,
+    "missing_lines": 0
+  },
+  "coleta_de_betas/extratores/deduplicador.py": {
+    "missing_branches": 4,
+    "missing_lines": 0
+  },
+  "coleta_de_betas/extratores/roteador_croqui.py": {
+    "missing_branches": 1,
+    "missing_lines": 0
+  },
+  "coleta_de_betas/extratores/youtube.py": {
+    "missing_branches": 5,
+    "missing_lines": 0
+  },
+  "editor/build.py": {
+    "missing_branches": 4,
+    "missing_lines": 0
+  },
+  "editor/caos/bloqueador_rede.py": {
+    "missing_branches": 1,
+    "missing_lines": 0
+  },
+  "editor/caos/encolhedor_caminho_crash.py": {
+    "missing_branches": 2,
+    "missing_lines": 0
+  },
+  "editor/caos/motor_robo_caotico.py": {
+    "missing_branches": 53,
+    "missing_lines": 4
+  },
+  "editor/caos/oraculos_caos.py": {
+    "missing_branches": 3,
+    "missing_lines": 0
+  },
+  "editor/commands/comandos_legados.py": {
+    "missing_branches": 37,
+    "missing_lines": 0
+  },
+  "editor/commands/comandos_protobuf.py": {
+    "missing_branches": 18,
+    "missing_lines": 0
+  },
+  "editor/controllers/croqui_controller.py": {
+    "missing_branches": 20,
+    "missing_lines": 7
+  },
+  "editor/controllers/mapas_controller.py": {
+    "missing_branches": 24,
+    "missing_lines": 0
+  },
+  "editor/controllers/navegacao_controller.py": {
+    "missing_branches": 11,
+    "missing_lines": 0
+  },
+  "editor/controllers/publish_controller.py": {
+    "missing_branches": 23,
+    "missing_lines": 0
+  },
+  "editor/core/atualizador_ui.py": {
+    "missing_branches": 10,
+    "missing_lines": 7
+  },
+  "editor/core/avaliador_nota_qualidade.py": {
+    "missing_branches": 7,
+    "missing_lines": 0
+  },
+  "editor/core/carregador_croqui.py": {
+    "missing_branches": 8,
+    "missing_lines": 0
+  },
+  "editor/core/classificador_erros.py": {
+    "missing_branches": 1,
+    "missing_lines": 0
+  },
+  "editor/core/cliente_auth_supabase.py": {
+    "missing_branches": 1,
+    "missing_lines": 0
+  },
+  "editor/core/cliente_auth_supabase_fake.py": {
+    "missing_branches": 2,
+    "missing_lines": 0
+  },
+  "editor/core/cliente_commits_github.py": {
+    "missing_branches": 2,
+    "missing_lines": 0
+  },
+  "editor/core/configuracao_canal.py": {
+    "missing_branches": 1,
+    "missing_lines": 0
+  },
+  "editor/core/coordenadas.py": {
+    "missing_branches": 7,
+    "missing_lines": 0
+  },
+  "editor/core/croqui_experimental.py": {
+    "missing_branches": 2,
+    "missing_lines": 2
+  },
+  "editor/core/diario.py": {
+    "missing_branches": 3,
+    "missing_lines": 0
+  },
+  "editor/core/formatacao.py": {
+    "missing_branches": 0,
+    "missing_lines": 4
+  },
+  "editor/core/geometrias_poi.py": {
+    "missing_branches": 4,
+    "missing_lines": 0
+  },
+  "editor/core/historico.py": {
+    "missing_branches": 6,
+    "missing_lines": 0
+  },
+  "editor/core/instancia_unica.py": {
+    "missing_branches": 5,
+    "missing_lines": 0
+  },
+  "editor/core/migracao_setor.py": {
+    "missing_branches": 3,
+    "missing_lines": 0
+  },
+  "editor/core/monitor_inatividade.py": {
+    "missing_branches": 1,
+    "missing_lines": 0
+  },
+  "editor/core/processamento_imagem_campo.py": {
+    "missing_branches": 2,
+    "missing_lines": 0
+  },
+  "editor/core/proto_comments.py": {
+    "missing_branches": 1,
+    "missing_lines": 0
+  },
+  "editor/core/provedor_tiles_satelite.py": {
+    "missing_branches": 3,
+    "missing_lines": 0
+  },
+  "editor/core/registro_log.py": {
+    "missing_branches": 0,
+    "missing_lines": 2
+  },
+  "editor/core/rotulos_referencia.py": {
+    "missing_branches": 1,
+    "missing_lines": 0
+  },
+  "editor/core/servico_submissao.py": {
+    "missing_branches": 6,
+    "missing_lines": 0
+  },
+  "editor/core/servidor_celular.py": {
+    "missing_branches": 5,
+    "missing_lines": 0
+  },
+  "editor/core/servidor_oauth_callback.py": {
+    "missing_branches": 4,
+    "missing_lines": 10
+  },
+  "editor/core/sync.py": {
+    "missing_branches": 3,
+    "missing_lines": 0
+  },
+  "editor/core/telemetria.py": {
+    "missing_branches": 42,
+    "missing_lines": 55
+  },
+  "editor/core/telemetria_fake.py": {
+    "missing_branches": 1,
+    "missing_lines": 0
+  },
+  "editor/core/temporizador_coalescencia.py": {
+    "missing_branches": 1,
+    "missing_lines": 0
+  },
+  "editor/core/topologia_2d.py": {
+    "missing_branches": 4,
+    "missing_lines": 0
+  },
+  "editor/core/topologia_trajeto.py": {
+    "missing_branches": 10,
+    "missing_lines": 0
+  },
+  "editor/core/traducoes_croqui.py": {
+    "missing_branches": 9,
+    "missing_lines": 0
+  },
+  "editor/core/tunel_retransmissor.py": {
+    "missing_branches": 10,
+    "missing_lines": 2
+  },
+  "editor/core/worker.py": {
+    "missing_branches": 10,
+    "missing_lines": 0
+  },
+  "editor/core/workspace.py": {
+    "missing_branches": 12,
+    "missing_lines": 0
+  },
+  "editor/ia/catalogo_acp.py": {
+    "missing_branches": 7,
+    "missing_lines": 0
+  },
+  "editor/ia/cliente_acp.py": {
+    "missing_branches": 61,
+    "missing_lines": 191
+  },
+  "editor/ia/gerenciador_agente_ia.py": {
+    "missing_branches": 0,
+    "missing_lines": 8
+  },
+  "editor/ia/servidor_acp_fake.py": {
+    "missing_branches": 6,
+    "missing_lines": 15
+  },
+  "editor/legacy_views/area_principal.py": {
+    "missing_branches": 115,
+    "missing_lines": 78
+  },
+  "editor/legacy_views/dialogo_conexao_celular.py": {
+    "missing_branches": 2,
+    "missing_lines": 0
+  },
+  "editor/legacy_views/tela_de_carregamento.py": {
+    "missing_branches": 21,
+    "missing_lines": 12
+  },
+  "editor/legacy_views/widget_editor_imagens.py": {
+    "missing_branches": 181,
+    "missing_lines": 346
+  },
+  "editor/main.py": {
+    "missing_branches": 82,
+    "missing_lines": 123
+  },
+  "editor/mcp/ferramentas_betas.py": {
+    "missing_branches": 2,
+    "missing_lines": 0
+  },
+  "editor/mcp/ferramentas_ciclo_vida.py": {
+    "missing_branches": 13,
+    "missing_lines": 0
+  },
+  "editor/mcp/ferramentas_comandos.py": {
+    "missing_branches": 6,
+    "missing_lines": 0
+  },
+  "editor/mcp/ferramentas_conhecimento.py": {
+    "missing_branches": 4,
+    "missing_lines": 0
+  },
+  "editor/mcp/ferramentas_visao.py": {
+    "missing_branches": 4,
+    "missing_lines": 0
+  },
+  "editor/mcp/registro_ferramentas.py": {
+    "missing_branches": 1,
+    "missing_lines": 0
+  },
+  "editor/mcp/servidor.py": {
+    "missing_branches": 1,
+    "missing_lines": 0
+  },
+  "editor/mcp/sessao.py": {
+    "missing_branches": 3,
+    "missing_lines": 1
+  },
+  "editor/models/croqui_model.py": {
+    "missing_branches": 106,
+    "missing_lines": 88
+  },
+  "editor/models/indice_uids_model.py": {
+    "missing_branches": 20,
+    "missing_lines": 19
+  },
+  "editor/models/readonly_proxy.py": {
+    "missing_branches": 4,
+    "missing_lines": 9
+  },
+  "editor/models/referencias_util.py": {
+    "missing_branches": 19,
+    "missing_lines": 6
+  },
+  "editor/plataforma/macos/sparkle.py": {
+    "missing_branches": 1,
+    "missing_lines": 0
+  },
+  "editor/plataforma/windows/integracao.py": {
+    "missing_branches": 19,
+    "missing_lines": 68
+  },
+  "editor/plataforma/windows/servico_loja.py": {
+    "missing_branches": 12,
+    "missing_lines": 9
+  },
+  "editor/release_tools/bump_version.py": {
+    "missing_branches": 41,
+    "missing_lines": 36
+  },
+  "editor/release_tools/empacotar_macos_dmg.py": {
+    "missing_branches": 13,
+    "missing_lines": 0
+  },
+  "editor/release_tools/publicador_r2_macos.py": {
+    "missing_branches": 1,
+    "missing_lines": 0
+  },
+  "editor/release_tools/publicar_beta_cli.py": {
+    "missing_branches": 1,
+    "missing_lines": 0
+  },
+  "editor/release_tools/publicar_flatpak_cli.py": {
+    "missing_branches": 2,
+    "missing_lines": 0
+  },
+  "editor/release_tools/publicar_flatpak_r2.py": {
+    "missing_branches": 1,
+    "missing_lines": 0
+  },
+  "editor/release_tools/smoke_test_pacote.py": {
+    "missing_branches": 2,
+    "missing_lines": 0
+  },
+  "editor/views/canvas_geografico_navegacao.py": {
+    "missing_branches": 38,
+    "missing_lines": 0
+  },
+  "editor/views/componentes/alca_arraste_item.py": {
+    "missing_branches": 2,
+    "missing_lines": 0
+  },
+  "editor/views/componentes/area_drop_imagem.py": {
+    "missing_branches": 9,
+    "missing_lines": 0
+  },
+  "editor/views/componentes/botao_traducoes_inline.py": {
+    "missing_branches": 4,
+    "missing_lines": 0
+  },
+  "editor/views/componentes/motor_spline_interativa.py": {
+    "missing_branches": 3,
+    "missing_lines": 0
+  },
+  "editor/views/componentes/popover_confluencia_rota.py": {
+    "missing_branches": 1,
+    "missing_lines": 0
+  },
+  "editor/views/componentes/secao_expansivel_painel.py": {
+    "missing_branches": 1,
+    "missing_lines": 0
+  },
+  "editor/views/componentes/widget_card_mapa.py": {
+    "missing_branches": 6,
+    "missing_lines": 0
+  },
+  "editor/views/dialogo_erro_salvamento.py": {
+    "missing_branches": 1,
+    "missing_lines": 0
+  },
+  "editor/views/dialogos/dialogo_adicionar_mapa.py": {
+    "missing_branches": 7,
+    "missing_lines": 0
+  },
+  "editor/views/dialogos/dialogo_busca_referencia.py": {
+    "missing_branches": 6,
+    "missing_lines": 3
+  },
+  "editor/views/dialogos/dialogo_conta_exclusao_agendada.py": {
+    "missing_branches": 1,
+    "missing_lines": 0
+  },
+  "editor/views/dialogos/dialogo_criar_setor_ou_grupo.py": {
+    "missing_branches": 1,
+    "missing_lines": 0
+  },
+  "editor/views/dialogos/dialogo_inserir_botao_markdown.py": {
+    "missing_branches": 6,
+    "missing_lines": 0
+  },
+  "editor/views/dialogos/dialogo_inserir_imagem_markdown.py": {
+    "missing_branches": 13,
+    "missing_lines": 1
+  },
+  "editor/views/dialogos/dialogo_nova_rota_mapa.py": {
+    "missing_branches": 2,
+    "missing_lines": 0
+  },
+  "editor/views/dialogos/dialogo_perfil_autor.py": {
+    "missing_branches": 3,
+    "missing_lines": 0
+  },
+  "editor/views/dialogos/dialogo_progresso_base_navegacao.py": {
+    "missing_branches": 2,
+    "missing_lines": 0
+  },
+  "editor/views/dialogos/widget_busca_entidades.py": {
+    "missing_branches": 4,
+    "missing_lines": 0
+  },
+  "editor/views/dialogos_mensagem.py": {
+    "missing_branches": 4,
+    "missing_lines": 0
+  },
+  "editor/views/estilo.py": {
+    "missing_branches": 1,
+    "missing_lines": 0
+  },
+  "editor/views/gerenciador_tarefas_background.py": {
+    "missing_branches": 1,
+    "missing_lines": 0
+  },
+  "editor/views/painel_agente_ia.py": {
+    "missing_branches": 1,
+    "missing_lines": 9
+  },
+  "editor/views/protobuf_widget_factory.py": {
+    "missing_branches": 14,
+    "missing_lines": 32
+  },
+  "editor/views/tela_de_abertura.py": {
+    "missing_branches": 10,
+    "missing_lines": 11
+  },
+  "editor/views/tree_view_adapter.py": {
+    "missing_branches": 86,
+    "missing_lines": 67
+  },
+  "editor/views/widget_campo_coordenada_e7.py": {
+    "missing_branches": 3,
+    "missing_lines": 0
+  },
+  "editor/views/widget_campo_imagem.py": {
+    "missing_branches": 3,
+    "missing_lines": 0
+  },
+  "editor/views/widget_editor_dados.py": {
+    "missing_branches": 600,
+    "missing_lines": 635
+  },
+  "editor/views/widget_editor_mapas.py": {
+    "missing_branches": 475,
+    "missing_lines": 560
+  },
+  "editor/views/widget_editor_navegacao.py": {
+    "missing_branches": 10,
+    "missing_lines": 0
+  },
+  "editor/views/widget_editor_traducoes.py": {
+    "missing_branches": 8,
+    "missing_lines": 0
+  },
+  "editor/views/widget_mensagem_coordenada.py": {
+    "missing_branches": 8,
+    "missing_lines": 0
+  },
+  "editor/views/widget_painel_qualidade.py": {
+    "missing_branches": 4,
+    "missing_lines": 0
+  },
+  "editor/views/widget_painel_referencias.py": {
+    "missing_branches": 41,
+    "missing_lines": 26
+  },
+  "geoespacial/cliente_terrarium_fake.py": {
+    "missing_branches": 2,
+    "missing_lines": 0
+  },
+  "geoespacial/deduplicador_gpx.py": {
+    "missing_branches": 16,
+    "missing_lines": 0
+  },
+  "geoespacial/extrator_curvas_nivel.py": {
+    "missing_branches": 3,
+    "missing_lines": 0
+  },
+  "geoespacial/transporte_http_streaming.py": {
+    "missing_branches": 1,
+    "missing_lines": 0
+  },
+  "geoespacial/validador_navegacao.py": {
+    "missing_branches": 3,
+    "missing_lines": 0
+  },
+  "migracoes/0001_migrar_secoes_para_botoes.py": {
+    "missing_branches": 3,
+    "missing_lines": 2
+  },
+  "migracoes/0002_centralizar_map_references.py": {
+    "missing_branches": 24,
+    "missing_lines": 12
+  },
+  "migracoes/0003_migrar_mapas_gerais.py": {
+    "missing_branches": 6,
+    "missing_lines": 1
+  },
+  "migracoes/0004_padronizar_geometrias_poi.py": {
+    "missing_branches": 6,
+    "missing_lines": 10
+  },
+  "migracoes/0005_migrar_uids_e_rotulos.py": {
+    "missing_branches": 3,
+    "missing_lines": 2
+  },
+  "migracoes/0006_migrar_navegacao_pico.py": {
+    "missing_branches": 21,
+    "missing_lines": 26
+  },
+  "migracoes/0010_idioma_original_e_uids_traducao.py": {
+    "missing_branches": 2,
+    "missing_lines": 0
+  },
+  "scripts/auditor_mutacao.py": {
+    "missing_branches": 24,
+    "missing_lines": 25
+  },
+  "scripts/calcular_tamanho_croqui_lib.py": {
+    "missing_branches": 1,
+    "missing_lines": 0
+  },
+  "scripts/comprimir_imagens.py": {
+    "missing_branches": 24,
+    "missing_lines": 38
+  },
+  "scripts/deploy_generated.py": {
+    "missing_branches": 94,
+    "missing_lines": 89
+  },
+  "scripts/editar_imagens.py": {
+    "missing_branches": 4,
+    "missing_lines": 7
+  },
+  "scripts/etiquetar_schema_lib.py": {
+    "missing_branches": 2,
+    "missing_lines": 0
+  },
+  "scripts/exportar_para_anchor_ledge.py": {
+    "missing_branches": 21,
+    "missing_lines": 14
+  },
+  "scripts/extrair_capas_markdown.py": {
+    "missing_branches": 1,
+    "missing_lines": 3
+  },
+  "scripts/gerar_catalogo_sqlite_lib.py": {
+    "missing_branches": 10,
+    "missing_lines": 0
+  },
+  "scripts/gerar_deltas_catalogo.py": {
+    "missing_branches": 2,
+    "missing_lines": 0
+  },
+  "scripts/gerar_malha_estrada_lib.py": {
+    "missing_branches": 1,
+    "missing_lines": 0
+  },
+  "scripts/gerar_placas_qrcodes_lib.py": {
+    "missing_branches": 17,
+    "missing_lines": 8
+  },
+  "scripts/gerenciar_uids_lib.py": {
+    "missing_branches": 26,
+    "missing_lines": 4
+  },
+  "scripts/medir_saude_croquis.py": {
+    "missing_branches": 1,
+    "missing_lines": 0
+  },
+  "scripts/migrador.py": {
+    "missing_branches": 4,
+    "missing_lines": 0
+  },
+  "scripts/migrar_banco.py": {
+    "missing_branches": 4,
+    "missing_lines": 2
+  },
+  "scripts/preparar_submissao_lib.py": {
+    "missing_branches": 230,
+    "missing_lines": 173
+  },
+  "scripts/recalcular_coordenadas.py": {
+    "missing_branches": 6,
+    "missing_lines": 0
+  },
+  "scripts/repartir_pdf.py": {
+    "missing_branches": 25,
+    "missing_lines": 53
+  },
+  "scripts/validador_cabecalhos.py": {
+    "missing_branches": 5,
+    "missing_lines": 11
+  },
+  "scripts/verificar_binarypb.py": {
+    "missing_branches": 6,
+    "missing_lines": 3
+  },
+  "scripts/visualizar_uso_protobuf.py": {
+    "missing_branches": 19,
+    "missing_lines": 61
+  },
+  "scripts/visualizar_uso_protobuf_lib.py": {
+    "missing_branches": 10,
+    "missing_lines": 12
+  },
+  "serving/agente_feedback/avaliador_impacto_feedback.py": {
+    "missing_branches": 1,
+    "missing_lines": 0
+  },
+  "serving/agente_feedback/cliente_github_feedback.py": {
+    "missing_branches": 12,
+    "missing_lines": 0
+  },
+  "serving/agente_feedback/localizador_arquivos_croqui.py": {
+    "missing_branches": 4,
+    "missing_lines": 1
+  },
+  "serving/agente_feedback/orquestrador_resolucao_feedback.py": {
+    "missing_branches": 4,
+    "missing_lines": 0
+  },
+  "serving/diff_croqui_pr_lib.py": {
+    "missing_branches": 7,
+    "missing_lines": 0
+  },
+  "serving/integrador_pr_lib.py": {
+    "missing_branches": 7,
+    "missing_lines": 0
+  },
+  "serving/pr_db_validator.py": {
+    "missing_branches": 2,
+    "missing_lines": 0
+  },
+  "serving/renderizador_resumo_pr_lib.py": {
+    "missing_branches": 2,
+    "missing_lines": 0
+  },
+  "serving/resolver_feedback_ia.py": {
+    "missing_branches": 2,
+    "missing_lines": 0
+  },
+  "serving/update_serving.py": {
+    "missing_branches": 3,
+    "missing_lines": 0
+  }
+}
