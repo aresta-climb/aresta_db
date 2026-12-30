@@ -142,15 +142,19 @@ def test_fake_bloqueio_granular_editor_e_banimento_global() -> None:
     assert str(exc_otp.value) == MENSAGEM_CONTA_BLOQUEADA_EDITOR
     assert len(fake.sessoes_encerradas) == 1
 
-    # Remover bloqueio volta a permitir login normal
+    # Remover bloqueio volta a permitir login normal sem afetar outras sessões ativas
+    sessao_outro = fake.verificar_codigo_otp("outro@arestaclimb.com", "123456")
     fake.definir_bloqueio_editor("moderado@arestaclimb.com", False)
     sessao = fake.verificar_codigo_otp("moderado@arestaclimb.com", "123456")
     jwt = sessao["access_token"]
     refresh = sessao["refresh_token"]
     uid = sessao["user"]["id"]
 
-    # 2. Bloqueio posterior por user_id barra obter_usuario_atual e renovar_sessao
+    # 2. Bloqueio posterior por user_id barra apenas o alvo em obter_usuario_atual e renovar_sessao
     fake.definir_bloqueio_editor(uid, True)
+    assert (
+        fake.obter_usuario_atual(sessao_outro["access_token"])["email"] == "outro@arestaclimb.com"
+    )
     with pytest.raises(ErroContaBloqueadaEditor):
         fake.obter_usuario_atual(jwt)
     with pytest.raises(ErroContaBloqueadaEditor):

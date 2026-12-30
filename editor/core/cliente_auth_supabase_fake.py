@@ -113,16 +113,16 @@ class ClienteAuthSupabaseFake:
     def definir_bloqueio_editor(self, email_ou_user_id: str, bloqueado: bool = True) -> None:
         """Marca ou remove `app_metadata.editor_bloqueado` em memória por e-mail ou `user_id`."""
         alvo = email_ou_user_id.strip()
+        alvo_lower = alvo.lower()
         if "@" in alvo:
-            email_norm = alvo.lower()
             if bloqueado:
-                self.emails_bloqueados_editor.add(email_norm)
+                self.emails_bloqueados_editor.add(alvo_lower)
             else:
-                self.emails_bloqueados_editor.discard(email_norm)
+                self.emails_bloqueados_editor.discard(alvo_lower)
         for usr in self.usuarios_por_jwt.values():
             email_usr = str(usr.get("email") or "").strip().lower()
             uid_usr = str(usr.get("id") or "").strip()
-            if alvo in (uid_usr, usr.get("email")) or ("@" in alvo and email_usr == alvo.lower()):
+            if uid_usr == alvo or email_usr == alvo_lower:
                 app_meta = usr.setdefault("app_metadata", {})
                 app_meta[CHAVE_METADADO_EDITOR_BLOQUEADO] = bloqueado
 
