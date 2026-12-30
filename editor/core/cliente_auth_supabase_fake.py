@@ -110,9 +110,7 @@ class ClienteAuthSupabaseFake:
         """Remove a linha de `public.perfis` simulando purga definitiva concluída no servidor."""
         self.perfis_por_user_id.pop(user_id.strip(), None)
 
-    def definir_bloqueio_editor(
-        self, email_ou_user_id: str, bloqueado: bool = True
-    ) -> None:
+    def definir_bloqueio_editor(self, email_ou_user_id: str, bloqueado: bool = True) -> None:
         """Marca ou remove `app_metadata.editor_bloqueado` em memória por e-mail ou `user_id`."""
         alvo = email_ou_user_id.strip()
         if "@" in alvo:
@@ -124,9 +122,7 @@ class ClienteAuthSupabaseFake:
         for usr in self.usuarios_por_jwt.values():
             email_usr = str(usr.get("email") or "").strip().lower()
             uid_usr = str(usr.get("id") or "").strip()
-            if alvo in (uid_usr, usr.get("email")) or (
-                "@" in alvo and email_usr == alvo.lower()
-            ):
+            if alvo in (uid_usr, usr.get("email")) or ("@" in alvo and email_usr == alvo.lower()):
                 app_meta = usr.setdefault("app_metadata", {})
                 app_meta[CHAVE_METADADO_EDITOR_BLOQUEADO] = bloqueado
 

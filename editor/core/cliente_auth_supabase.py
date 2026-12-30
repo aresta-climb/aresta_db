@@ -238,9 +238,7 @@ def eh_erro_jwt_ou_sessao_expirada(
       de JWT/sessão inválida indicam expiração, preservando `403` de RLS (`42501`) como
       falha *fail-closed*.
     """
-    if not isinstance(exc, ErroAutenticacaoSupabase) or isinstance(
-        exc, ErroContaBloqueadaEditor
-    ):
+    if not isinstance(exc, ErroAutenticacaoSupabase) or isinstance(exc, ErroContaBloqueadaEditor):
         return False
     if exc.codigo_erro in _CODIGOS_ERRO_JWT_OU_SESSAO_INVALIDA:
         return True

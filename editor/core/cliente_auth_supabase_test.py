@@ -161,8 +161,12 @@ class TesteClienteAuthSupabase:
         self, servidor_http: ServidorHttpCoreFake, cliente: ClienteAuthSupabase
     ) -> None:
         assert usuario_possui_bloqueio_editor({"app_metadata": {"editor_bloqueado": True}}) is True
-        assert usuario_possui_bloqueio_editor({"app_metadata": {"editor_bloqueado": False}}) is False
-        assert usuario_possui_bloqueio_editor({"app_metadata": {"editor_bloqueado": "true"}}) is False
+        assert (
+            usuario_possui_bloqueio_editor({"app_metadata": {"editor_bloqueado": False}}) is False
+        )
+        assert (
+            usuario_possui_bloqueio_editor({"app_metadata": {"editor_bloqueado": "true"}}) is False
+        )
         assert usuario_possui_bloqueio_editor({"app_metadata": None}) is False
         assert usuario_possui_bloqueio_editor(None) is False
         assert traduzir_mensagem_erro_supabase("User is banned") == MENSAGEM_CONTA_BLOQUEADA_EDITOR
