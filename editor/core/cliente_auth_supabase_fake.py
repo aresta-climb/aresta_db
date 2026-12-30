@@ -16,11 +16,14 @@ from aresta_api.openapi.generated.python.identidade_perfil import (
 )
 from aresta_api.openapi.generated.python.perfil import LinhaPerfilPublico
 from editor.core.cliente_auth_supabase import (
+    CHAVE_METADADO_EDITOR_BLOQUEADO,
     IDIOMA_PREFERIDO_EDITOR,
     ErroAutenticacaoSupabase,
+    ErroContaBloqueadaEditor,
     ErroRedeOfflineSupabase,
     converter_imagem_para_avatar_webp,
     gerar_autor_id_publico_nanoid14,
+    usuario_possui_bloqueio_editor,
 )
 
 _ESCOPOS_LOGOUT_VALIDOS: frozenset[str] = frozenset({"local", "global", "others"})
@@ -55,6 +58,8 @@ class ClienteAuthSupabaseFake:
         self.sessoes_encerradas: list[tuple[str, str]] = []
         self.chamadas_cancelar_exclusao: list[str] = []
         self.chamadas_sincronizar_idioma: list[tuple[str, str]] = []
+        self.emails_bloqueados_editor: set[str] = set()
+        self.emails_banidos_global: set[str] = set()
         self._contador_tokens: int = 0
         self._falha_pendente: Exception | None = None
         self._falhas_por_metodo: dict[str, list[Exception]] = {}
@@ -105,6 +110,30 @@ class ClienteAuthSupabaseFake:
         """Remove a linha de `public.perfis` simulando purga definitiva concluída no servidor."""
         self.perfis_por_user_id.pop(user_id.strip(), None)
 
+    def definir_bloqueio_editor(self, email_ou_user_id: str, bloqueado: bool = True) -> None:
+        """Marca ou remove `app_metadata.editor_bloqueado` em memória por e-mail ou `user_id`."""
+        alvo = email_ou_user_id.strip()
+        alvo_lower = alvo.lower()
+        if "@" in alvo:
+            if bloqueado:
+                self.emails_bloqueados_editor.add(alvo_lower)
+            else:
+                self.emails_bloqueados_editor.discard(alvo_lower)
+        for usr in self.usuarios_por_jwt.values():
+            email_usr = str(usr.get("email") or "").strip().lower()
+            uid_usr = str(usr.get("id") or "").strip()
+            if uid_usr == alvo or email_usr == alvo_lower:
+                app_meta = usr.setdefault("app_metadata", {})
+                app_meta[CHAVE_METADADO_EDITOR_BLOQUEADO] = bloqueado
+
+    def definir_banimento_global(self, email: str, banido: bool = True) -> None:
+        """Simula banimento global (`user_banned`) no GoTrue para o e-mail informado."""
+        email_norm = email.strip().lower()
+        if banido:
+            self.emails_banidos_global.add(email_norm)
+        else:
+            self.emails_banidos_global.discard(email_norm)
+
     def obter_url_autorizacao_github(self, url_redirecionamento: str) -> str:
         """Retorna uma URL local simulada para autorização OAuth GitHub."""
         return (
@@ -127,6 +156,12 @@ class ClienteAuthSupabaseFake:
         esperado = self.codigos_otp_por_email.get(email_limpo, self.codigo_otp_padrao)
         if token_limpo != esperado:
             raise ErroAutenticacaoSupabase("token has expired or is invalid", codigo_status=400)
+        if email_limpo.lower() in self.emails_banidos_global:
+            raise ErroContaBloqueadaEditor(
+                "User is banned",
+                codigo_status=400,
+                codigo_erro="user_banned",
+            )
 
         self._contador_tokens += 1
         jwt = f"jwt_fake_{self._contador_tokens}"
@@ -151,13 +186,20 @@ class ClienteAuthSupabaseFake:
                 "avatar_url": self.avatar_url_inicial,
                 "clube_associacao": self.clube_inicial,
             }
+        app_metadata: dict[str, Any] = {}
+        if email_limpo.lower() in self.emails_bloqueados_editor:
+            app_metadata[CHAVE_METADADO_EDITOR_BLOQUEADO] = True
         usuario = {
             "id": user_id,
             "email": email_limpo,
             "user_metadata": metadados,
+            "app_metadata": app_metadata,
         }
         self.usuarios_por_jwt[jwt] = usuario
         self.jwt_por_refresh[refresh] = jwt
+        if usuario_possui_bloqueio_editor(usuario):
+            self.encerrar_sessao(jwt, escopo="local")
+            raise ErroContaBloqueadaEditor()
         return {
             "access_token": jwt,
             "refresh_token": refresh,
@@ -370,6 +412,9 @@ class ClienteAuthSupabaseFake:
         novo_refresh = f"refresh_fake_{self._contador_tokens}"
         self.usuarios_por_jwt[novo_jwt] = usuario
         self.jwt_por_refresh[novo_refresh] = novo_jwt
+        if usuario_possui_bloqueio_editor(usuario):
+            self.encerrar_sessao(novo_jwt, escopo="local")
+            raise ErroContaBloqueadaEditor()
         return {
             "access_token": novo_jwt,
             "refresh_token": novo_refresh,
@@ -387,4 +432,6 @@ class ClienteAuthSupabaseFake:
                 codigo_status=403,
                 codigo_erro="bad_jwt",
             )
+        if usuario_possui_bloqueio_editor(usuario):
+            raise ErroContaBloqueadaEditor()
         return usuario

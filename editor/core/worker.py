@@ -15,6 +15,7 @@ from editor.core.cliente_auth_supabase import (
     IDIOMA_PREFERIDO_EDITOR,
     ClienteAuthSupabase,
     ErroAutenticacaoSupabase,
+    ErroContaBloqueadaEditor,
     eh_erro_jwt_ou_sessao_expirada,
     eh_erro_rede_offline,
 )
@@ -149,6 +150,16 @@ class TarefaInicializacao(QThread):
                     mensagem="Offline ao tentar renovar sessão salva; preservando estado em cache.",
                 )
                 return ("offline", sessao)
+            if isinstance(exc_renovar, ErroContaBloqueadaEditor):
+                self.gerenciador_sessao.limpar_sessao()
+                registrar_falha_externa(
+                    etapa="editor.auth.renovar_sessao",
+                    categoria="conta_bloqueada_editor",
+                    erro=exc_renovar,
+                    mensagem="Conta bloqueada para uso do Editor ao renovar sessão salva.",
+                )
+                self._emitir_erro(str(exc_renovar), ja_reportado=True)
+                return ("erro_fatal", None)
             if isinstance(
                 exc_renovar, ErroAutenticacaoSupabase
             ) and not eh_erro_jwt_ou_sessao_expirada(exc_renovar, permitir_403_auth=True):
@@ -346,6 +357,16 @@ class TarefaInicializacao(QThread):
                         )
                         sessao_offline = True
                         sessao_validada = sessao
+                    elif isinstance(exc_validar, ErroContaBloqueadaEditor):
+                        self.gerenciador_sessao.limpar_sessao()
+                        registrar_falha_externa(
+                            etapa="editor.auth.validar_sessao_salva",
+                            categoria="conta_bloqueada_editor",
+                            erro=exc_validar,
+                            mensagem="Conta bloqueada para uso do Editor ao validar sessão salva.",
+                        )
+                        self._emitir_erro(str(exc_validar), ja_reportado=True)
+                        return
                     elif isinstance(
                         exc_validar, ErroAutenticacaoSupabase
                     ) and not eh_erro_jwt_ou_sessao_expirada(exc_validar, permitir_403_auth=True):
