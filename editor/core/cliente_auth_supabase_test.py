@@ -17,14 +17,17 @@ from aresta_api.openapi.generated.python.identidade_perfil import (
 )
 from editor.core.cliente_auth_supabase import (
     IDIOMA_PREFERIDO_EDITOR,
+    MENSAGEM_CONTA_BLOQUEADA_EDITOR,
     ClienteAuthSupabase,
     ErroAutenticacaoSupabase,
+    ErroContaBloqueadaEditor,
     ErroRedeOfflineSupabase,
     converter_imagem_para_avatar_webp,
     eh_erro_jwt_ou_sessao_expirada,
     eh_erro_rede_offline,
     gerar_autor_id_publico_nanoid14,
     traduzir_mensagem_erro_supabase,
+    usuario_possui_bloqueio_editor,
 )
 from editor.core.servidor_http_core_fake import (
     RequisicaoHttpCore,
@@ -153,6 +156,89 @@ class TesteClienteAuthSupabase:
             cliente.verificar_codigo_otp("escalador@arestaclimb.com", "000000")
 
         assert "código de acesso expirou ou é inválido" in str(info_erro.value)
+
+    def teste_bloqueio_granular_editor_otp_refresh_obter_usuario_e_user_banned(
+        self, servidor_http: ServidorHttpCoreFake, cliente: ClienteAuthSupabase
+    ) -> None:
+        assert usuario_possui_bloqueio_editor({"app_metadata": {"editor_bloqueado": True}}) is True
+        assert usuario_possui_bloqueio_editor({"app_metadata": {"editor_bloqueado": False}}) is False
+        assert usuario_possui_bloqueio_editor({"app_metadata": {"editor_bloqueado": "true"}}) is False
+        assert usuario_possui_bloqueio_editor({"app_metadata": None}) is False
+        assert usuario_possui_bloqueio_editor(None) is False
+        assert traduzir_mensagem_erro_supabase("User is banned") == MENSAGEM_CONTA_BLOQUEADA_EDITOR
+
+        exc_bloq = ErroContaBloqueadaEditor()
+        assert eh_erro_jwt_ou_sessao_expirada(exc_bloq, permitir_403_auth=True) is False
+        assert eh_erro_jwt_ou_sessao_expirada(exc_bloq, permitir_403_auth=False) is False
+
+        # 1. GoTrue retorna User is banned diretamente
+        servidor_http.adicionar_resposta(
+            "POST",
+            "/auth/v1/verify",
+            corpo_json={"msg": "User is banned", "error_code": "user_banned"},
+            status=400,
+        )
+        with pytest.raises(ErroContaBloqueadaEditor) as exc_ban:
+            cliente.verificar_codigo_otp("moderado@arestaclimb.com", "123456")
+        assert str(exc_ban.value) == MENSAGEM_CONTA_BLOQUEADA_EDITOR
+
+        # 2. verificar_codigo_otp com app_metadata.editor_bloqueado=True revoga sessão local
+        servidor_http.adicionar_resposta(
+            "POST",
+            "/auth/v1/verify",
+            corpo_json={
+                "access_token": "jwt-moderado-1",
+                "refresh_token": "ref-moderado-1",
+                "user": {
+                    "id": "uuid-mod-1",
+                    "email": "moderado@arestaclimb.com",
+                    "app_metadata": {"editor_bloqueado": True},
+                },
+            },
+            status=200,
+        )
+        servidor_http.adicionar_resposta("POST", "/auth/v1/logout?scope=local", status=204)
+        with pytest.raises(ErroContaBloqueadaEditor):
+            cliente.verificar_codigo_otp("moderado@arestaclimb.com", "123456")
+        assert servidor_http.requisicoes[-1].caminho == "/auth/v1/logout"
+
+        # 3. renovar_sessao com app_metadata.editor_bloqueado=True propaga ErroContaBloqueadaEditor mesmo se logout falhar
+        servidor_http.adicionar_resposta(
+            "POST",
+            "/auth/v1/token?grant_type=refresh_token",
+            corpo_json={
+                "access_token": "jwt-moderado-2",
+                "refresh_token": "ref-moderado-2",
+                "user": {
+                    "id": "uuid-mod-1",
+                    "email": "moderado@arestaclimb.com",
+                    "app_metadata": {"editor_bloqueado": True},
+                },
+            },
+            status=200,
+        )
+        servidor_http.adicionar_resposta(
+            "POST",
+            "/auth/v1/logout?scope=local",
+            corpo_json={"msg": "Falha logout"},
+            status=500,
+        )
+        with pytest.raises(ErroContaBloqueadaEditor):
+            cliente.renovar_sessao("ref-antigo")
+
+        # 4. obter_usuario_atual com app_metadata.editor_bloqueado=True (sem access_token novo para revogar)
+        servidor_http.adicionar_resposta(
+            "GET",
+            "/auth/v1/user",
+            corpo_json={
+                "id": "uuid-mod-1",
+                "email": "moderado@arestaclimb.com",
+                "app_metadata": {"editor_bloqueado": True},
+            },
+            status=200,
+        )
+        with pytest.raises(ErroContaBloqueadaEditor):
+            cliente.obter_usuario_atual("jwt-existente")
 
     def teste_consultar_perfil_publico_existente_e_ausente(
         self, servidor_http: ServidorHttpCoreFake, cliente: ClienteAuthSupabase

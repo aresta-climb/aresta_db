@@ -2353,6 +2353,84 @@ def test_obter_usuario_500_e_renovar_sessao_500_falham_fechado(tmp_path: Path) -
     assert tarefa2.erro_ja_reportado is True
 
 
+def test_conta_bloqueada_editor_purga_sessao_local_sem_abrir_issue_no_sentry(
+    tmp_path: Path,
+) -> None:
+    """
+    Quando uma sessão salva pertence a conta que passou a ter editor_bloqueado=True
+    (tanto em obter_usuario_atual quanto em renovar_sessao), limpa a sessão local e
+    não abre Issue de erro interno no Sentry.
+    """
+    import os
+
+    from editor.core.cliente_auth_supabase import MENSAGEM_CONTA_BLOQUEADA_EDITOR
+    from editor.core.telemetria import encerrar_telemetria, inicializar_telemetria
+    from editor.core.telemetria_fake import TransporteSentryFake
+
+    transporte = TransporteSentryFake()
+    anterior = os.environ.get("ARESTA_DESATIVAR_TELEMETRIA")
+    os.environ["ARESTA_DESATIVAR_TELEMETRIA"] = "0"
+    assert inicializar_telemetria(dsn="https://public@example.com/1", transporte=transporte)
+    try:
+        storage, loja, sync_git = _criar_storage_loja_sync(tmp_path, "editor_bloq_worker")
+
+        # Caso 1: detectado diretamente em obter_usuario_atual
+        fake1, ger1, sessao1 = _criar_sessao_autenticada_fake(
+            email="moderado1@arestaclimb.com", nome_autor="Moderado 1"
+        )
+        fake1.definir_bloqueio_editor(sessao1.user_id, True)
+        tarefa1 = TarefaInicializacao(
+            storage=storage,
+            gerenciador_sessao=ger1,
+            cliente_auth=fake1,
+            servico_loja=loja,  # type: ignore[arg-type]
+            sincronizador_git=sync_git,  # type: ignore[arg-type]
+            intervalo_espera_cofre=0.0,
+            pre_aquecer_modulos=False,
+        )
+        erros1: list[str] = []
+        tarefa1.erro.connect(erros1.append)
+        tarefa1.run()
+        assert erros1 == [MENSAGEM_CONTA_BLOQUEADA_EDITOR]
+        assert tarefa1.erro_ja_reportado is True
+        assert ger1.obter_sessao() is None
+        assert sync_git.chamadas_fetch == 0
+
+        # Caso 2: JWT expirado (403 bad_jwt) leva a renovar_sessao, que detecta editor_bloqueado
+        fake2, ger2, sessao2 = _criar_sessao_autenticada_fake(
+            email="moderado2@arestaclimb.com", nome_autor="Moderado 2"
+        )
+        fake2.configurar_falha_proxima_chamada(
+            "invalid JWT: token is expired",
+            codigo_status=403,
+            codigo_erro="bad_jwt",
+            metodo="obter_usuario_atual",
+        )
+        fake2.definir_bloqueio_editor(sessao2.user_id, True)
+        tarefa2 = TarefaInicializacao(
+            storage=storage,
+            gerenciador_sessao=ger2,
+            cliente_auth=fake2,
+            servico_loja=loja,  # type: ignore[arg-type]
+            sincronizador_git=sync_git,  # type: ignore[arg-type]
+            intervalo_espera_cofre=0.0,
+            pre_aquecer_modulos=False,
+        )
+        erros2: list[str] = []
+        tarefa2.erro.connect(erros2.append)
+        tarefa2.run()
+        assert erros2 == [MENSAGEM_CONTA_BLOQUEADA_EDITOR]
+        assert tarefa2.erro_ja_reportado is True
+        assert ger2.obter_sessao() is None
+        assert transporte.eventos == []
+    finally:
+        encerrar_telemetria(timeout=0.5)
+        if anterior is None:
+            os.environ.pop("ARESTA_DESATIVAR_TELEMETRIA", None)
+        else:
+            os.environ["ARESTA_DESATIVAR_TELEMETRIA"] = anterior
+
+
 def test_jwt_expirado_403_bad_jwt_renova_sessao_e_refresh_403_solicita_relogin(
     tmp_path: Path,
 ) -> None:
