@@ -125,6 +125,7 @@ class ServidorAuthSupabaseLocal:
     def __init__(self) -> None:
         self.contagem_otp: int = 0
         self.contagem_verify: int = 0
+        self.ultimo_payload_otp: dict[str, Any] = {}
         self._httpd = ThreadingHTTPServer(("127.0.0.1", 0), self._criar_handler())
         self._thread = threading.Thread(target=self._httpd.serve_forever, daemon=True)
 
@@ -157,6 +158,7 @@ class ServidorAuthSupabaseLocal:
                 corpo = self._ler_json()
                 if caminho == ROTA_SOLICITAR_OTP_AUTH:
                     servidor_pai.contagem_otp += 1
+                    servidor_pai.ultimo_payload_otp = corpo
                     self._responder_json(200, {"ok": True})
                     return
 
@@ -937,6 +939,9 @@ def executar_smoke_test_pacote(
 
                 arq_concluido = amb.diretorio_dados / ".smoke_test_concluido.json"
                 assert arq_concluido.is_file() and srv_auth.contagem_verify >= 1
+                assert srv_auth.ultimo_payload_otp.get("data") == {"idioma_preferido": "pt-BR"}, (
+                    f"Payload OTP sem data.idioma_preferido='pt-BR': {srv_auth.ultimo_payload_otp}"
+                )
 
                 relatorio_interno: dict[str, Any] = json.loads(
                     arq_concluido.read_text(encoding="utf-8")

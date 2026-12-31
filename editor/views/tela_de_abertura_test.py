@@ -407,13 +407,13 @@ def test_tela_abertura_solicitar_otp_com_cliente_padrao_chama_url_absoluta(
     qtbot,
     monkeypatch,
 ):
-    requisicoes: list[tuple[str, str]] = []
+    requisicoes: list[tuple[str, str, dict[str, object]]] = []
 
     class _HandlerOtp(BaseHTTPRequestHandler):
         def do_POST(self) -> None:
             tamanho = int(self.headers.get("Content-Length", "0"))
-            _ = self.rfile.read(tamanho)
-            requisicoes.append((self.command, self.path))
+            corpo_recebido = json.loads(self.rfile.read(tamanho).decode("utf-8"))
+            requisicoes.append((self.command, self.path, corpo_recebido))
             corpo = json.dumps({"message": "ok"}).encode("utf-8")
             self.send_response(200)
             self.send_header("Content-Type", "application/json")
@@ -443,7 +443,17 @@ def test_tela_abertura_solicitar_otp_com_cliente_padrao_chama_url_absoluta(
         qtbot.waitUntil(lambda: abertura.container_auth_codigo.isVisible(), timeout=3000)
 
         assert abertura.container_auth_codigo.isVisible()
-        assert requisicoes == [("POST", "/auth/v1/otp")]
+        assert requisicoes == [
+            (
+                "POST",
+                "/auth/v1/otp",
+                {
+                    "email": "renatoutsch@gmail.com",
+                    "create_user": True,
+                    "data": {"idioma_preferido": "pt-BR"},
+                },
+            )
+        ]
         abertura.close()
     finally:
         servidor.shutdown()

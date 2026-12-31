@@ -7,8 +7,10 @@ from pathlib import Path
 
 import pytest
 
+from aresta_api.openapi.generated.python.idiomas_oficiais import CATALOGO_IDIOMAS_OFICIAIS_ARESTA
 from aresta_api.proto.generated import croqui_pb2, traducao_croqui_pb2
 from editor.core.traducoes_croqui import (
+    IDIOMA_ORIGINAL_PADRAO,
     IDIOMAS_SUPORTADOS,
     NOMES_AUTONIMOS_IDIOMAS,
     TAMANHO_HASH_ORIGEM,
@@ -22,6 +24,7 @@ from editor.core.traducoes_croqui import (
     diagnosticar_traducoes_croqui,
     extrair_campos_traduziveis_croqui,
     extrair_uids_de_mensagem,
+    idioma_eh_rtl,
     idiomas_alvo_para,
     normalizar_tag_bcp47,
     obter_traducoes_orfas_ao_remover,
@@ -198,9 +201,23 @@ def _construir_croqui_completo_em_disco(tmp_path: Path) -> tuple[Path, dict]:
 
 
 def test_catalogo_idiomas_e_hash_origem_deterministico() -> None:
-    """Valida catálogo BCP 47 de 9 idiomas, negociação hierárquica e determinismo do hash_origem entre CRLF e LF."""
+    """Valida paridade 1:1 com `aresta_api`, direção RTL, negociação BCP 47 e hash_origem determinístico."""
+    assert IDIOMAS_SUPORTADOS == tuple(
+        item.codigo_bcp47 for item in CATALOGO_IDIOMAS_OFICIAIS_ARESTA
+    )
     assert IDIOMAS_SUPORTADOS == ("pt-BR", "en", "es", "fr", "de", "it", "nl", "ja", "ar")
-    assert set(NOMES_AUTONIMOS_IDIOMAS.keys()) == set(IDIOMAS_SUPORTADOS)
+    assert NOMES_AUTONIMOS_IDIOMAS == {
+        item.codigo_bcp47: item.nome_autonimo for item in CATALOGO_IDIOMAS_OFICIAIS_ARESTA
+    }
+    assert IDIOMA_ORIGINAL_PADRAO == "pt-BR"
+    for item in CATALOGO_IDIOMAS_OFICIAIS_ARESTA:
+        assert idioma_eh_rtl(item.codigo_bcp47) is item.eh_rtl
+    assert idioma_eh_rtl("ar-SA") is True
+    assert idioma_eh_rtl("ar_EG") is True
+    assert idioma_eh_rtl("AR") is True
+    assert idioma_eh_rtl("pt-BR") is False
+    assert idioma_eh_rtl("") is False
+    assert idioma_eh_rtl("invalido!") is False
     assert rotulo_idioma("pt-BR") == "PT · Português"
     assert rotulo_idioma("ja") == "JA · 日本語"
     assert rotulo_idioma("ar") == "AR · العربية"

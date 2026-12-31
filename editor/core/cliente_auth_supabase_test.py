@@ -15,7 +15,9 @@ from aresta_api.openapi.generated.python.identidade_perfil import (
     validar_assinatura_webp,
     validar_autor_id_publico,
 )
+from aresta_api.openapi.generated.python.idiomas_oficiais import CATALOGO_IDIOMAS_OFICIAIS_ARESTA
 from editor.core.cliente_auth_supabase import (
+    IDIOMA_OTP_EDITOR_BCP47,
     IDIOMA_PREFERIDO_EDITOR,
     MENSAGEM_CONTA_BLOQUEADA_EDITOR,
     ClienteAuthSupabase,
@@ -94,9 +96,17 @@ class TesteClienteAuthSupabase:
         chamada = servidor_http.requisicoes[0]
         assert chamada.cabecalhos["apikey"] == "sb_publishable_chave_teste"
         assert "authorization" not in chamada.cabecalhos
+        assert IDIOMA_PREFERIDO_EDITOR == "pt"
+        assert IDIOMA_OTP_EDITOR_BCP47 == next(
+            item.codigo_bcp47
+            for item in CATALOGO_IDIOMAS_OFICIAIS_ARESTA
+            if item.codigo_base == IDIOMA_PREFERIDO_EDITOR
+        )
+        assert IDIOMA_OTP_EDITOR_BCP47 == "pt-BR"
         assert chamada.corpo_json == {
             "email": "escalador@arestaclimb.com",
             "create_user": True,
+            "data": {"idioma_preferido": "pt-BR"},
         }
 
     def teste_instanciacao_padrao_possui_url_e_chave_publica_definidas(self) -> None:
