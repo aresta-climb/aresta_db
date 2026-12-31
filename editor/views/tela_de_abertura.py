@@ -39,6 +39,7 @@ from editor.core.cliente_auth_supabase import (
     IDIOMA_PREFERIDO_EDITOR,
     ClienteAuthSupabase,
     ErroAutenticacaoSupabase,
+    ErroContaBloqueadaEditor,
 )
 from editor.core.gerenciador_sessao import SessaoUsuario, normalizar_exclusao_agendada_em
 from editor.core.registro_log import obter_logger
@@ -974,6 +975,16 @@ class TelaDeAbertura(QWidget):
     @Slot(Exception)
     def _ao_erro_validar_otp(self, excecao: Exception) -> None:
         self._restaurar_botao_validar_otp()
+        if isinstance(excecao, ErroContaBloqueadaEditor):
+            exibir_aviso(
+                self,
+                "Acesso Restrito ao Editor",
+                str(excecao),
+                etapa="editor.abertura.validar_otp",
+                categoria_externa="conta_bloqueada_editor",
+                erro=excecao,
+            )
+            return
         exibir_erro(
             self,
             "Falha na Validação",
@@ -1028,7 +1039,17 @@ class TelaDeAbertura(QWidget):
                 raise ErroAutenticacaoSupabase(
                     "Servidor não retornou token JWT válido no login GitHub."
                 )
-            obtido = self.cliente_auth.obter_usuario_atual(jwt)
+            try:
+                obtido = self.cliente_auth.obter_usuario_atual(jwt)
+            except ErroContaBloqueadaEditor:
+                try:
+                    self.cliente_auth.encerrar_sessao(jwt, escopo="local")
+                except Exception as exc_rev:
+                    logger.warning(
+                        "Falha ao revogar token OAuth de conta bloqueada no Editor: %s",
+                        exc_rev,
+                    )
+                raise
             if not isinstance(obtido, dict):
                 raise ErroAutenticacaoSupabase(
                     "Resposta inválida ao obter usuário autenticado no GitHub."
@@ -1054,6 +1075,17 @@ class TelaDeAbertura(QWidget):
             )
 
         def _ao_erro_oauth(excecao: Exception) -> None:
+            if isinstance(excecao, ErroContaBloqueadaEditor):
+                exibir_aviso(
+                    self,
+                    "Acesso Restrito ao Editor",
+                    str(excecao),
+                    etapa="editor.abertura.oauth_github_usuario",
+                    categoria_externa="conta_bloqueada_editor",
+                    erro=excecao,
+                )
+                self.voltar_para_selecao()
+                return
             exibir_erro(
                 self,
                 "Falha no Login com GitHub",

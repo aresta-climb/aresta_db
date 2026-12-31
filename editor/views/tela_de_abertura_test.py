@@ -742,6 +742,107 @@ def test_tela_abertura_ao_erro_validar_otp(qtbot, cliente_auth_fake):
     abertura.close()
 
 
+def test_tela_abertura_bloqueio_granular_editor_otp_user_banned_e_github_sem_issue_sentry(qtbot):
+    """
+    Jornada ponta a ponta na TelaDeAbertura para:
+    1. Login OTP com app_metadata.editor_bloqueado = True;
+    2. Login OTP com User is banned (user_banned);
+    3. Login OAuth GitHub com app_metadata.editor_bloqueado = True.
+    Exibe aviso 'Acesso Restrito ao Editor' (sem 'Código incorreto ou expirado:') e não abre Issue no Sentry.
+    """
+    import os
+
+    from editor.core.cliente_auth_supabase import MENSAGEM_CONTA_BLOQUEADA_EDITOR
+    from editor.core.cliente_auth_supabase_fake import ClienteAuthSupabaseFake
+    from editor.core.telemetria import encerrar_telemetria, inicializar_telemetria
+    from editor.core.telemetria_fake import TransporteSentryFake
+
+    transporte = TransporteSentryFake()
+    anterior = os.environ.get("ARESTA_DESATIVAR_TELEMETRIA")
+    os.environ["ARESTA_DESATIVAR_TELEMETRIA"] = "0"
+    assert inicializar_telemetria(dsn="https://public@example.com/1", transporte=transporte)
+    try:
+        fake = ClienteAuthSupabaseFake(codigo_otp_padrao="123456", nome_autor_inicial="Tonico")
+        fake.definir_bloqueio_editor("moderado@arestaclimb.com", True)
+        fake.definir_banimento_global("banido@arestaclimb.com", True)
+
+        dados_gh = fake.verificar_codigo_otp("gh_mod@arestaclimb.com", "123456")
+        jwt_gh = str(dados_gh["access_token"])
+        fake.definir_bloqueio_editor(str(dados_gh["user"]["id"]), True)
+
+        abertura = TelaDeAbertura(cliente_auth=fake)
+        abertura.show()
+        qtbot.addWidget(abertura)
+        concluidos: list[object] = []
+        abertura.login_concluido.connect(concluidos.append)
+
+        # 1. OTP com editor_bloqueado=True
+        abertura.iniciar_fluxo_login()
+        abertura.mostrar_formulario_email()
+        abertura.edit_email.setText("moderado@arestaclimb.com")
+        abertura.solicitar_otp()
+        qtbot.waitUntil(lambda: abertura.container_auth_codigo.isVisible(), timeout=2000)
+
+        with usar_dialogos_sistema_fake() as provedor:
+            abertura.edit_codigo.setText("123456")
+            abertura.validar_otp()
+            qtbot.waitUntil(lambda: len(provedor.avisos) == 1, timeout=2000)
+            titulo_1, msg_1 = provedor.avisos[0].titulo, provedor.avisos[0].mensagem
+            assert titulo_1 == "Acesso Restrito ao Editor"
+            assert msg_1 == MENSAGEM_CONTA_BLOQUEADA_EDITOR
+            assert "Código incorreto ou expirado" not in msg_1
+            assert provedor.erros == []
+            assert abertura.btn_validar_codigo.isEnabled()
+
+        # 2. OTP com user_banned global
+        abertura.voltar_para_selecao()
+        abertura.mostrar_formulario_email()
+        abertura.edit_email.setText("banido@arestaclimb.com")
+        abertura.solicitar_otp()
+        qtbot.waitUntil(lambda: abertura.container_auth_codigo.isVisible(), timeout=2000)
+
+        with usar_dialogos_sistema_fake() as provedor:
+            abertura.edit_codigo.setText("123456")
+            abertura.validar_otp()
+            qtbot.waitUntil(lambda: len(provedor.avisos) == 1, timeout=2000)
+            assert provedor.avisos[0].titulo == "Acesso Restrito ao Editor"
+            assert provedor.avisos[0].mensagem == MENSAGEM_CONTA_BLOQUEADA_EDITOR
+            assert provedor.erros == []
+
+        # 3. OAuth GitHub com editor_bloqueado=True (revoga token e volta para seleção)
+        with usar_dialogos_sistema_fake() as provedor:
+            _emitir_callback_github(abertura, {"access_token": jwt_gh})
+            qtbot.waitUntil(lambda: len(provedor.avisos) == 1, timeout=3000)
+            assert provedor.avisos[0].titulo == "Acesso Restrito ao Editor"
+            assert provedor.avisos[0].mensagem == MENSAGEM_CONTA_BLOQUEADA_EDITOR
+            assert provedor.erros == []
+            assert not abertura.container_auth_selecao.isHidden()
+            assert (jwt_gh, "local") in fake.sessoes_encerradas
+
+        # 4. OAuth GitHub com editor_bloqueado=True mesmo quando revogação best-effort falha
+        dados_gh2 = fake.verificar_codigo_otp("gh_mod2@arestaclimb.com", "123456")
+        jwt_gh2 = str(dados_gh2["access_token"])
+        fake.definir_bloqueio_editor(str(dados_gh2["user"]["id"]), True)
+        fake.configurar_falha_proxima_chamada(
+            "Falha logout OAuth", codigo_status=500, metodo="encerrar_sessao"
+        )
+        with usar_dialogos_sistema_fake() as provedor:
+            _emitir_callback_github(abertura, {"access_token": jwt_gh2})
+            qtbot.waitUntil(lambda: len(provedor.avisos) == 1, timeout=3000)
+            assert provedor.avisos[0].titulo == "Acesso Restrito ao Editor"
+            assert provedor.erros == []
+
+        assert concluidos == []
+        assert transporte.eventos == []
+        abertura.close()
+    finally:
+        encerrar_telemetria(timeout=0.5)
+        if anterior is None:
+            os.environ.pop("ARESTA_DESATIVAR_TELEMETRIA", None)
+        else:
+            os.environ["ARESTA_DESATIVAR_TELEMETRIA"] = anterior
+
+
 def test_tela_abertura_validar_otp_primeiro_login_solicita_perfil_publico(qtbot):
     """Valida 1º login via OTP usando ClienteAuthSupabaseFake e DialogoPerfilAutor real gravando idioma 'pt'."""
     from PySide6.QtCore import QTimer

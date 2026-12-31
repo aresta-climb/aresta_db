@@ -38,6 +38,11 @@
   </categories>
   
   <releases>
+    <release version="0.8.4" date="2026-12-30">
+      <description>
+        <p>Adiciona suporte a controle granular de acesso ao Editor por conta de usuário com mensagens claras em português e aprimora o tratamento e limpeza de sessão na tela de abertura e inicialização.</p>
+      </description>
+    </release>
     <release version="0.8.3" date="2026-12-28">
       <description>
         <p>Corrige fechamento seguro de threads do catálogo ACP sem travamentos ao abrir croquis rapidamente, corrige Undo ao inserir imagens em Markdown, corrige salvamento ao abrir novo croqui, atualiza pymupdf-lite 2.3 e fortalece a estabilidade e qualidade interna do Editor em Windows, macOS e Linux.</p>
