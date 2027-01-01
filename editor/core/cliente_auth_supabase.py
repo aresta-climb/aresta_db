@@ -17,6 +17,7 @@ from aresta_api.openapi.generated.python.identidade_perfil import (
     LIMITE_BYTES_AVATAR_WEBP,
     QUALIDADE_AVATAR_WEBP,
     TAMANHO_AVATAR_PX,
+    URL_REDIRECT_OTP_EDITOR,
     extrair_endereco_midia_perfil_de_url,
     normalizar_clube_associacao,
     normalizar_idioma_preferido,
@@ -380,8 +381,14 @@ class ClienteAuthSupabase:
         raise ErroContaBloqueadaEditor()
 
     def solicitar_codigo_otp(self, email: str) -> bool:
-        """Envia solicitação de código OTP por e-mail com `data.idioma_preferido` canônico (`pt-BR`)."""
-        url = f"{self.url_supabase}{ROTA_SOLICITAR_OTP_AUTH}"
+        """
+        Envia solicitação de código OTP por e-mail com `data.idioma_preferido` canônico (`pt-BR`)
+        e query `redirect_to` oficial do Aresta Editor para diferenciar o e-mail do aplicativo móvel.
+        """
+        url = (
+            f"{self.url_supabase}{ROTA_SOLICITAR_OTP_AUTH}"
+            f"?redirect_to={quote(URL_REDIRECT_OTP_EDITOR, safe='')}"
+        )
         dados_otp: DadosOtpEmailAuth = {"idioma_preferido": IDIOMA_OTP_EDITOR_BCP47}
         payload: RequisicaoOtpEmailAuth = {
             "email": email.strip(),
