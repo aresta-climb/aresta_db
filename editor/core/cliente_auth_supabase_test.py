@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import io
 from collections.abc import Iterator
+from urllib.parse import parse_qs
 
 import pytest
 import requests
@@ -12,6 +13,7 @@ from PIL import Image
 
 from aresta_api.openapi.generated.python.identidade_perfil import (
     TAMANHO_AVATAR_PX,
+    URL_REDIRECT_OTP_EDITOR,
     validar_assinatura_webp,
     validar_autor_id_publico,
 )
@@ -96,6 +98,7 @@ class TesteClienteAuthSupabase:
         chamada = servidor_http.requisicoes[0]
         assert chamada.cabecalhos["apikey"] == "sb_publishable_chave_teste"
         assert "authorization" not in chamada.cabecalhos
+        assert parse_qs(chamada.query).get("redirect_to") == [URL_REDIRECT_OTP_EDITOR]
         assert IDIOMA_PREFERIDO_EDITOR == "pt"
         assert IDIOMA_OTP_EDITOR_BCP47 == next(
             item.codigo_bcp47
