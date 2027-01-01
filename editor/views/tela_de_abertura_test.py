@@ -5,10 +5,12 @@ import json
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any
+from urllib.parse import quote
 
 import pytest
 from PySide6.QtCore import Qt
 
+from aresta_api.openapi.generated.python.identidade_perfil import URL_REDIRECT_OTP_EDITOR
 from editor.core.cliente_auth_supabase_fake import ClienteAuthSupabaseFake
 from editor.core.gerenciador_sessao_fake import GerenciadorSessaoFake
 from editor.plataforma import ResultadoAtualizacao, StatusAtualizacao
@@ -446,7 +448,7 @@ def test_tela_abertura_solicitar_otp_com_cliente_padrao_chama_url_absoluta(
         assert requisicoes == [
             (
                 "POST",
-                "/auth/v1/otp",
+                f"/auth/v1/otp?redirect_to={quote(URL_REDIRECT_OTP_EDITOR, safe='')}",
                 {
                     "email": "renatoutsch@gmail.com",
                     "create_user": True,
