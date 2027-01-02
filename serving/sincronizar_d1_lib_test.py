@@ -246,6 +246,12 @@ def test_inicializar_schema_d1_criacao_e_migracao_legado() -> None:
         linha["name"]
         for linha in fake.executar_query("SELECT name FROM sqlite_master WHERE type='index'")
     }
+    assert "idx_catalogo_aresta_croqui_tipo" in indices_d1
+    assert "idx_catalogo_aresta_setor_tipo" in indices_d1
+    assert "idx_catalogo_aresta_grupo_tipo" in indices_d1
+    assert "idx_catalogo_aresta_nome" in indices_d1
+    assert "idx_catalogo_aresta_tipo" in indices_d1
+    assert "idx_catalogo_aresta_croqui" not in indices_d1
     assert "idx_catalogo_distancias_estrada_no" not in indices_d1
 
 
@@ -604,6 +610,9 @@ def test_sincronizar_catalogo_d1_cliente_padrao_ambiente(
                 "result": [{"results": [{"name": "croqui_uid"}, {"name": "duracao_minutos"}]}],
             },
         ),
+        (200, {"success": True, "result": []}),
+        (200, {"success": True, "result": []}),
+        (200, {"success": True, "result": []}),
         (200, {"success": True, "result": []}),
         (200, {"success": True, "result": []}),
         (200, {"success": True, "result": []}),

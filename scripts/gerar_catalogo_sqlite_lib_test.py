@@ -104,9 +104,12 @@ def test_inicializar_banco_catalogo(tmp_path: Path) -> None:
         row[0]
         for row in cursor.execute("SELECT name FROM sqlite_master WHERE type='index'").fetchall()
     }
-    assert "idx_catalogo_aresta_croqui" in indices
+    assert "idx_catalogo_aresta_croqui_tipo" in indices
+    assert "idx_catalogo_aresta_setor_tipo" in indices
+    assert "idx_catalogo_aresta_grupo_tipo" in indices
     assert "idx_catalogo_aresta_nome" in indices
     assert "idx_catalogo_aresta_tipo" in indices
+    assert "idx_catalogo_aresta_croqui" not in indices
     assert "idx_catalogo_distancias_estrada_no" not in indices
 
     ddl_dist = cursor.execute(
