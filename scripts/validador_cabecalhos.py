@@ -188,6 +188,58 @@ def verificar_odbl_e_copyright_database(raiz: Path | None = None) -> list[str]:
     return erros
 
 
+def verificar_odbl_e_copyright_parceiros(
+    raiz: Path | None = None,
+    *,
+    pasta_parceiros: Path | None = None,
+) -> list[str]:
+    """
+    Verifica se todos os arquivos `.yaml` dentro de `parceiros/` possuem cabeçalho
+    `SPDX-License-Identifier: ODbL-1.0` e Copyright válido.
+
+    Diretório `parceiros/` ausente ou sem arquivos `.yaml` é considerado válido.
+    """
+    root = obter_raiz_repositorio(raiz)
+    parceiros_dir = (
+        pasta_parceiros.resolve() if pasta_parceiros is not None else (root / "parceiros")
+    )
+    if not parceiros_dir.is_dir():
+        return []
+
+    erros: list[str] = []
+    arquivos_sem_odbl: list[str] = []
+    arquivos_sem_copyright: list[str] = []
+
+    for filepath in sorted(parceiros_dir.rglob("*.yaml")):
+        try:
+            content = filepath.read_text(encoding="utf-8")
+        except Exception as exc:
+            logger.warning(
+                "Ignorando arquivo ilegível %s na validação de cabeçalhos de parceiros: %s",
+                filepath,
+                exc,
+            )
+            continue
+
+        rel_path = (
+            filepath.relative_to(root).as_posix()
+            if filepath.is_relative_to(root)
+            else filepath.name
+        )
+        if not PADRAO_SPDX_ODBL.search(content):
+            arquivos_sem_odbl.append(rel_path)
+        if not PADRAO_COPYRIGHT.search(content):
+            arquivos_sem_copyright.append(rel_path)
+
+    if arquivos_sem_odbl:
+        erros.append(f"Arquivos em parceiros/ sem ODbL-1.0: {', '.join(arquivos_sem_odbl)}")
+    if arquivos_sem_copyright:
+        erros.append(
+            f"Arquivos em parceiros/ sem Copyright correto: {', '.join(arquivos_sem_copyright)}"
+        )
+    return erros
+
+
 def validar_todos_cabecalhos_e_licencas(raiz: Path | None = None) -> list[str]:
     """
     Executa todas as validações de cabeçalhos e licenças do repositório.
@@ -198,4 +250,5 @@ def validar_todos_cabecalhos_e_licencas(raiz: Path | None = None) -> list[str]:
     erros.extend(verificar_spdx_e_copyright_py(root))
     erros.extend(verificar_gpl_residual_py(root))
     erros.extend(verificar_odbl_e_copyright_database(root))
+    erros.extend(verificar_odbl_e_copyright_parceiros(root))
     return erros

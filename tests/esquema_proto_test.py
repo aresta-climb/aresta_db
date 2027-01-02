@@ -410,3 +410,38 @@ def test_croqui_unificado_ordem_ergonomica_opcoes_e_submensagens() -> None:
         "PacoteTraducaoCroqui",
     ):
         assert nome_msg in traducao_croqui_pb2.DESCRIPTOR.message_types_by_name
+
+
+def test_versao_serving_sincronizada_com_aresta_api() -> None:
+    """Contrato fail-fast: get_db_version() deve coincidir exatamente com VERSAO_SERVING_ATUAL do aresta_api."""
+    from aresta_api.openapi.generated.python.versao_serving import VERSAO_SERVING_ATUAL
+    from serving.update_serving import get_db_version
+
+    assert get_db_version() == VERSAO_SERVING_ATUAL
+
+
+def test_picos_parceiros_protobuf_schema_e_roundtrip() -> None:
+    """Valida contrato e serialização binária de PicoParceiro e CatalogoPicosParceiros (PMA-0068)."""
+    from aresta_api.proto.generated import picos_parceiros_pb2
+
+    catalogo = picos_parceiros_pb2.CatalogoPicosParceiros(gerado_em="2027-01-02T12:00:00Z")
+    pico = catalogo.picos.add(
+        uid="V1StGXR80Z5jdH",
+        nome="Pedra do Baú",
+        cidade="São Bento do Sapucaí",
+        estado="SP",
+        pais_iso2="BR",
+        latitude=-22.6881,
+        longitude=-45.6594,
+        altitude_m=1950.0,
+        origem="dapraescalar",
+    )
+    assert pico.uid == "V1StGXR80Z5jdH"
+
+    lido = picos_parceiros_pb2.CatalogoPicosParceiros()
+    lido.ParseFromString(catalogo.SerializeToString())
+    assert lido.gerado_em == "2027-01-02T12:00:00Z"
+    assert len(lido.picos) == 1
+    assert lido.picos[0].uid == "V1StGXR80Z5jdH"
+    assert lido.picos[0].pais_iso2 == "BR"
+    assert lido.picos[0].origem == "dapraescalar"

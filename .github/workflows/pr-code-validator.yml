@@ -4,6 +4,7 @@ on:
   pull_request:
     paths-ignore:
       - 'database/**'
+      - 'parceiros/**'
       - '**.md'
 
 jobs:
@@ -25,6 +26,7 @@ jobs:
             .github
             .agents
             .coveragerc
+            parceiros
             tests
             editor
             scripts

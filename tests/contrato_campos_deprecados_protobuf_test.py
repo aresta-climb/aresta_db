@@ -39,6 +39,30 @@ FUNCOES_SINTESE_DUAL_WRITE_V4: frozenset[str] = frozenset(
     }
 )
 
+ARQUIVOS_CATALOGO_PICOS_PARCEIROS: frozenset[str] = frozenset(
+    {
+        "validador_picos_parceiros_lib.py",
+        "validador_picos_parceiros_lib_test.py",
+    }
+)
+
+NOMES_OBJETO_CATALOGO_PICOS_PARCEIROS: frozenset[str] = frozenset(
+    {
+        "cat",
+        "cat1",
+        "cat2",
+        "cat_novo",
+        "catalogo",
+        "novo",
+        "anterior",
+        "lido",
+        "resultado",
+        "res",
+        "res_vazio",
+        "res_inc",
+    }
+)
+
 
 def obter_campos_deprecados_por_mensagem() -> dict[str, set[str]]:
     """Extrai dos descritores Protobuf todos os campos marcados como [deprecated = true]."""
@@ -83,6 +107,13 @@ class VisitanteASTCamposDeprecados(ast.NodeVisitor):
         return self.caminho_arquivo.name in (
             "preparar_submissao_lib_test.py",
             "deploy_generated_test.py",
+        )
+
+    def _eh_contexto_catalogo_picos_parceiros(self, nome_base: str) -> bool:
+        """Autoriza `.picos` apenas em objetos `CatalogoPicosParceiros`/`ResultadoValidacaoParceiros`."""
+        return nome_base in NOMES_OBJETO_CATALOGO_PICOS_PARCEIROS and (
+            self.caminho_arquivo.name in ARQUIVOS_CATALOGO_PICOS_PARCEIROS
+            or "compilar_apenas_parceiros" in self._pilha_funcoes
         )
 
     def visit_FunctionDef(self, node: ast.FunctionDef) -> None:
@@ -209,9 +240,13 @@ class VisitanteASTCamposDeprecados(ast.NodeVisitor):
 
         # 0. Checagem de unificação Pico -> Croqui e PaginasCroqui: .picos, .botoes e Croqui/ResumoCroqui.descricao
         if attr in ("picos", "botoes"):
+            eh_picos_parceiros = attr == "picos" and self._eh_contexto_catalogo_picos_parceiros(
+                nome_base
+            )
             if (
                 not self._dentro_de_sintese_v4()
                 and not self._eh_teste_retrocompatibilidade_compilador()
+                and not eh_picos_parceiros
             ):
                 self.violacoes.append(
                     (
@@ -444,3 +479,24 @@ def test_visitante_ast_detecta_acessos_indevidos_a_botoes_e_mensagens_legadas(
         "botoes",
         "botoes",
     ]
+
+
+def test_visitante_ast_permite_catalogo_picos_parceiros_mas_bloqueia_croqui_picos_e_pico(
+    tmp_path: Path,
+) -> None:
+    """No módulo de picos parceiros, `catalogo.picos` é válido, mas `croqui.picos`, `Pico()` e `Croqui(picos=...)` seguem bloqueados."""
+    arq_parc = tmp_path / "validador_picos_parceiros_lib.py"
+    codigo = (
+        "def compilar(catalogo, croqui):\n"
+        "    total = len(catalogo.picos)\n"
+        "    invalido = croqui.picos\n"
+        "    legado = Pico(nome='Proibido')\n"
+        "    outro = Croqui(picos=[])\n"
+        "    return total, invalido, legado, outro\n"
+    )
+    arvore = ast.parse(codigo, filename=str(arq_parc))
+    visitante = VisitanteASTCamposDeprecados(arq_parc)
+    visitante.visit(arvore)
+
+    campos_detectados = [campo for _, campo, _ in visitante.violacoes]
+    assert campos_detectados == ["picos", "Pico", "picos"]

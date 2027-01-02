@@ -21,6 +21,11 @@ from botocore.exceptions import ClientError
 RAIZ_REPO = Path(__file__).resolve().parent.parent
 sys.path[:] = list(dict.fromkeys([*sys.path, str(RAIZ_REPO)]))
 
+from aresta_api.openapi.generated.python.serving import (
+    ROTA_OBTER_CATALOGO_PICOS_PARCEIROS,
+    ROTA_OBTER_INDICE_SERVING,
+    URL_SERVIDOR_PADRAO,
+)
 from serving.sincronizar_d1_lib import sincronizar_catalogo_d1
 
 
@@ -96,14 +101,16 @@ class CloudflarePurger:
                 "Credenciais do Cloudflare ausentes (CLOUDFLARE_ZONE_ID ou CLOUDFLARE_CACHE_PURGE_API_TOKEN)."
             )
 
+        base_serving = URL_SERVIDOR_PADRAO.rstrip("/")
         url = f"{self._url_api_cloudflare}/zones/{zone_id}/purge_cache"
         payload = json.dumps(
             {
                 "files": [
-                    f"https://serving.arestaclimb.com/{db_version}/indice.binarypb",
-                    f"https://serving.arestaclimb.com/{db_version}/indice.yaml",
-                    f"https://serving.arestaclimb.com/{db_version}/arquivos_serving.yaml",
-                    f"https://serving.arestaclimb.com/{db_version}/catalogo.db",
+                    f"{base_serving}{ROTA_OBTER_INDICE_SERVING.format(versao_serving=db_version)}",
+                    f"{base_serving}/{db_version}/indice.yaml",
+                    f"{base_serving}/{db_version}/arquivos_serving.yaml",
+                    f"{base_serving}/{db_version}/catalogo.db",
+                    f"{base_serving}{ROTA_OBTER_CATALOGO_PICOS_PARCEIROS.format(versao_serving=db_version)}",
                 ]
             }
         ).encode("utf-8")
@@ -256,6 +263,7 @@ class Deployer:
         "indice.binarypb",
         "indice.yaml",
         "catalogo.db",
+        "picos_parceiros.binarypb",
         "arquivos_serving.yaml",
     }
 

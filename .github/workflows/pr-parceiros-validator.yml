@@ -1,0 +1,83 @@
+# SPDX-FileCopyrightText: Copyright (C) 2026 Aresta Climb Contributors
+# SPDX-License-Identifier: MPL-2.0
+
+name: Validador de Picos Parceiros (PR)
+
+on:
+  pull_request:
+    paths:
+      - 'parceiros/**'
+
+jobs:
+  validate-parceiros:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout Leve do Repositório
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 1
+          submodules: recursive
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            .gitmodules
+            parceiros/**
+            database/*/*.yaml
+            database/*/*.md
+            scripts/**
+            geoespacial/**
+            editor/__init__.py
+            editor/core/__init__.py
+            editor/core/coordenadas.py
+            editor/core/serializacao_util.py
+            aresta_api/**
+            pyproject.toml
+            uv.lock
+            .python-version
+
+      - name: Setup uv e Python
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "latest"
+          python-version: "3.13"
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+
+      - name: Instalar Dependências Mínimas (deploy)
+        run: |
+          uv sync --frozen --only-group deploy
+
+      - name: Coletar Validação de Picos Parceiros (Schema, UID, E7, WN3 e SRTM Incremental)
+        id: validacao_parceiros
+        env:
+          PYTHONPATH: .
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          set +e
+          git fetch --no-tags --depth=1 origin "$BASE_REF"
+          FETCH_CODE=$?
+          if [ "$FETCH_CODE" -ne 0 ]; then
+            echo "codigo_saida=2" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          uv run python -m scripts.validador_picos_parceiros_lib validar \
+            --parceiros parceiros \
+            --database database \
+            --base-ref "origin/$BASE_REF"
+          CODIGO_SAIDA=$?
+          echo "codigo_saida=$CODIGO_SAIDA" >> "$GITHUB_OUTPUT"
+          exit 0
+
+      - name: "[VALIDACAO_PR] Recusa na Validação de Picos Parceiros"
+        if: steps.validacao_parceiros.outputs.codigo_saida == '10'
+        run: |
+          echo "❌ Pull Request recusada na validação de picos parceiros (exit code 10)."
+          exit 10
+
+      - name: "[ERRO_INTERNO_CI] Erro Interno no Validador de Picos Parceiros"
+        if: steps.validacao_parceiros.outputs.codigo_saida != '' && steps.validacao_parceiros.outputs.codigo_saida != '0' && steps.validacao_parceiros.outputs.codigo_saida != '10'
+        run: |
+          echo "🚨 ERRO INTERNO NO VALIDADOR DE PICOS PARCEIROS (exit code ${{ steps.validacao_parceiros.outputs.codigo_saida }})"
+          exit 2

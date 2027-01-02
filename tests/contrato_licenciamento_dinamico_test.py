@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MPL-2.0
 # Copyright (C) 2026 Aresta Climb Contributors
-"""Testes de contrato do licenciamento bipartido e corte limpo (PEA-0037)."""
+"""Testes de contrato do licenciamento bipartido e corte limpo (PEA-0037 / PMA-0068)."""
 
 from __future__ import annotations
 
@@ -13,13 +13,14 @@ CAMINHO_README = RAIZ_REPOSITORIO / "README.md"
 
 
 def test_licencas_resumo_documenta_camada_comunitaria_dinamica_sob_odbl() -> None:
-    """Garante que LICENCAS_RESUMO.md cobre comunidade.* sob ODbL 1.0 e privacidade."""
+    """Garante que LICENCAS_RESUMO.md cobre comunidade.* e parceiros/ sob ODbL 1.0 e privacidade."""
     conteudo = CAMINHO_LICENCAS_RESUMO.read_text(encoding="utf-8")
 
     assert "### 3.3." in conteudo
     assert "dinamico.arestaclimb.com" in conteudo
     assert "comunidade.binarypb" in conteudo
     assert "comunidade.yaml" in conteudo
+    assert "parceiros/" in conteudo
     assert "https://opendatacommons.org/licenses/odbl/1-0/" in conteudo
     assert (
         "Contém dados comunitários do Aresta Climb (arestaclimb.com), "
@@ -30,36 +31,48 @@ def test_licencas_resumo_documenta_camada_comunitaria_dinamica_sob_odbl() -> Non
 
 
 def test_licencas_resumo_delimita_camadas_meteorologicas_fora_da_odbl() -> None:
-    """Garante que previsao.* e indice.* ficam fora da ODbL 1.0 com todas as 7 fontes."""
+    """Garante que v2/consenso/* (sem previsao.* legado) e indice.* ficam fora da ODbL com todas as 14 fontes."""
     conteudo = CAMINHO_LICENCAS_RESUMO.read_text(encoding="utf-8")
 
     assert "### 3.4." in conteudo
-    assert "previsao." in conteudo
-    assert "indice." in conteudo
+    assert "v2/consenso/" in conteudo
+    assert "sem_wn3" in conteudo
+    assert "v1/indice.binarypb" in conteudo
+    assert "previsao.binarypb" not in conteudo
+    assert "previsao.yaml" not in conteudo
     assert "https://dinamico.arestaclimb.com/LICENCA.txt" in conteudo
     for fonte in (
         "ECMWF",
         "Open-Meteo",
+        "NOAA/NCEP",
+        "DWD ICON",
+        "UKMO",
         "MET Norway",
+        "WeatherNext 3",
+        "PARDIG-NRT",
+        "CPTEC/INPE MERGE",
+        "NASA GPM IMERG",
+        "GOES-19 GLM",
         "CEMADEN",
         "INMET",
         "RainViewer",
         "NASA FIRMS",
-        "INPE",
-        "PARDIG",
     ):
         assert fonte in conteudo, f"Fonte meteorológica ausente em LICENCAS_RESUMO.md: {fonte}"
 
 
-def test_readme_espelha_delimitacao_bipartida_do_dinamico() -> None:
-    """Garante que README.md reflete ODbL 1.0 para comunidade.* e exclusão do clima."""
+def test_readme_espelha_delimitacao_bipartida_do_dinamico_e_picos_parceiros() -> None:
+    """Garante que README.md reflete ODbL 1.0 para database/parceiros/comunidade e v2/consenso fora da ODbL."""
     conteudo = CAMINHO_README.read_text(encoding="utf-8")
 
     assert "dinamico.arestaclimb.com" in conteudo
     assert "comunidade." in conteudo
+    assert "parceiros/" in conteudo
+    assert "picos_parceiros.binarypb" in conteudo
     assert "https://opendatacommons.org/licenses/odbl/1-0/" in conteudo
-    assert "previsao." in conteudo
-    assert "indice." in conteudo
+    assert "v2/consenso/" in conteudo
+    assert "previsao.*" not in conteudo
+    assert "v1/indice.binarypb" in conteudo
     assert "https://dinamico.arestaclimb.com/LICENCA.txt" in conteudo
 
 

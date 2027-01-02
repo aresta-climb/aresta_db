@@ -1548,3 +1548,76 @@ def test_executores_padrao_e_instanciamento_padrao_cliente_gh_na_cli(tmp_path: P
     )
     assert rc == 0
     assert "autorizado=false\n" in arq_out.read_text(encoding="utf-8")
+
+
+def test_realizar_merge_com_ressincronizacao_recompila_parceiros_em_conflito(
+    tmp_path: Path,
+) -> None:
+    """Quando há conflito concorrente em PR de `parceiros/`, ressincroniza e chama compilador de parceiros."""
+    from serving.integrador_pr_lib import executar_deploy_parceiros_padrao
+
+    # Testa executor padrão de compilação de parceiros
+    repo_exec = tmp_path / "repo_exec_parc"
+    (repo_exec / "scripts").mkdir(parents=True)
+    arq_args = repo_exec / "args_parc.json"
+    (repo_exec / "scripts" / "deploy_generated.py").write_text(
+        "import json, sys\n"
+        "from pathlib import Path\n"
+        f"Path({str(arq_args)!r}).write_text(json.dumps(sys.argv[1:]), encoding='utf-8')\n",
+        encoding="utf-8",
+    )
+    executar_deploy_parceiros_padrao(repo_exec)
+    assert json.loads(arq_args.read_text(encoding="utf-8")) == ["--apenas-parceiros"]
+
+    # Testa fluxo completo de conflito concorrente em realizar_merge_com_ressincronizacao via CLI
+    _origin, clone = _criar_par_repositorios_git(tmp_path)
+    subprocess.run(
+        ["git", "checkout", "-b", "feat/parceiro-pr", "main"],
+        cwd=clone,
+        check=True,
+        capture_output=True,
+    )
+    (clone / "generated" / "indice.yaml").write_text("versao: pr\n", encoding="utf-8")
+    subprocess.run(["git", "add", "."], cwd=clone, check=True)
+    subprocess.run(
+        ["git", "commit", "-s", "-m", "feat: pr parceiro"],
+        cwd=clone,
+        check=True,
+        capture_output=True,
+    )
+    subprocess.run(
+        ["git", "push", "-u", "origin", "feat/parceiro-pr"],
+        cwd=clone,
+        check=True,
+        capture_output=True,
+    )
+
+    gh_fake = ClienteGhIntegradorFake()
+    gh_fake.registrar_sequencia_estados_merge(
+        77,
+        [
+            EstadoMergePullRequest(mergeable="CONFLICTING", merge_state_status="DIRTY"),
+            EstadoMergePullRequest(mergeable="MERGEABLE", merge_state_status="CLEAN"),
+        ],
+    )
+    gh_fake.registrar_sequencia_resultados_merge(77, [False, True])
+
+    recompilou_parceiros: list[Path] = []
+    rc = executar_cli(
+        [
+            "realizar-merge",
+            "--pr",
+            "77",
+            "--repo",
+            "aresta-climb/aresta_db",
+            "--base-branch",
+            "main",
+            "--parceiros-alterados",
+        ],
+        cliente_gh=gh_fake,
+        diretorio_repo=clone,
+        funcao_espera=lambda _s: None,
+        compilador_parceiros=lambda repo_dir: recompilou_parceiros.append(repo_dir),
+    )
+    assert rc == 0
+    assert recompilou_parceiros == [clone]

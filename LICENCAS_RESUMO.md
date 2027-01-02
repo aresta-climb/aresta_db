@@ -41,12 +41,12 @@ A API define os esquemas de dados (Protobuf) e clientes de comunicação do ecos
 ---
 
 ## 3. A Base de Dados Comunitária
-A base de dados estruturada do projeto — tanto os arquivos YAML puros e cabeçalhos YAML na pasta `database/` quanto os pacotes comunitários abertos servidos em `dinamico.arestaclimb.com` — opera sob uma licença livre para dados (**ODbL 1.0**), enquanto os textos em Markdown operam sob Copyright e as camadas meteorológicas em `dinamico.arestaclimb.com` obedecem às licenças das fontes meteorológicas originais.
+A base de dados estruturada do projeto — tanto os arquivos YAML puros e cabeçalhos YAML nas pastas `database/` e `parceiros/` quanto os pacotes comunitários abertos servidos em `dinamico.arestaclimb.com` — opera sob uma licença livre para dados (**ODbL 1.0**), enquanto os textos em Markdown operam sob Copyright e as camadas meteorológicas em `dinamico.arestaclimb.com` obedecem às licenças das fontes meteorológicas originais.
 
-### 3.1. Metadados e Fatos (Arquivos e Cabeçalhos YAML)
+### 3.1. Metadados e Fatos (Arquivos e Cabeçalhos YAML em `database/` e `parceiros/`)
 **Licença Oficial:** [Open Database License (ODbL 1.0)](./LICENSE.DATA)
 
-Isto cobre estritamente a extração de dados estruturados e fatos (nomes das vias, graus, coordenadas GPS, quantidades) contidos nos arquivos `.yaml` dedicados e nos cabeçalhos (frontmatter) YAML que ficam no topo dos arquivos `.md`. Ao utilizar esses dados estruturados, você deve seguir a licença ODbL.
+Isto cobre estritamente a extração de dados estruturados e fatos (nomes das vias, graus, coordenadas GPS, altitudes, quantidades) contidos nos arquivos `.yaml` dedicados em `database/` e `parceiros/` e nos cabeçalhos (frontmatter) YAML que ficam no topo dos arquivos `.md`. Ao utilizar esses dados estruturados, você deve seguir a licença ODbL.
 * **Resumo:** Você pode extrair, copiar e usar essas informações livremente em qualquer aplicativo. Se você usar nossos dados para construir uma base derivada/melhorada, você é obrigado a compartilhar a sua nova base aberta para a comunidade sob a mesma licença (ODbL).
 
 ### 3.2. Textos em Markdown, PDFs e Imagens
@@ -61,10 +61,10 @@ Os pacotes comunitários abertos publicados por pico em `https://dinamico.aresta
 * **Atribuição obrigatória:** ao reutilizar ou redistribuir estes dados, mantenha o aviso *"Contém dados comunitários do Aresta Climb (arestaclimb.com), disponibilizados sob licença ODbL 1.0."* e compartilhe bases derivadas sob a mesma licença.
 * **Privacidade e ausência de exportação para o Git:** para respeitar integralmente a privacidade e o direito de exclusão de conta (`PEA-0036`), as contribuições comunitárias **não são exportadas para o histórico Git** deste repositório (`aresta_db`), sendo publicadas exclusivamente como snapshots dinâmicos em `dinamico.arestaclimb.com`. Quando uma pessoa agenda ou conclui a exclusão de conta, suas contribuições são removidas automaticamente nas republicações seguintes dos pacotes comunitários.
 
-### 3.4. Dados Meteorológicos e Índice Dinâmico (Não ODbL 1.0)
+### 3.4. Dados Meteorológicos de Consenso e Índice Dinâmico (Não ODbL 1.0)
 **Licença:** Licenças originais das fontes meteorológicas (veja [https://dinamico.arestaclimb.com/LICENCA.txt](https://dinamico.arestaclimb.com/LICENCA.txt))
 
-As camadas meteorológicas (`v1/picos/{pico_id}/previsao.binarypb`, `v1/picos/{pico_id}/previsao.yaml`) e o índice global dinâmico (`v1/indice.binarypb`, `v1/indice.yaml`) servidos no mesmo domínio `dinamico.arestaclimb.com` **não** são licenciados sob a ODbL 1.0. Eles permanecem sujeitos aos termos e atribuições individuais das suas fontes meteorológicas originais: **ECMWF/Open-Meteo**, **MET Norway** (CC BY 4.0), **CEMADEN**, **INMET**, **RainViewer**, **NASA FIRMS / INPE** e **Google DeepMind PARDIG**. Consulte sempre o manifesto oficial publicado na raiz do serviço em `https://dinamico.arestaclimb.com/LICENCA.txt`.
+As camadas meteorológicas de consenso calibrado (`v2/consenso/indice.json`, `v2/consenso/shards/sXX.binarypb`, `v2/consenso/shards/sXX.json` e seus espelhos territoriais `v2/consenso/sem_wn3/*`) e o índice global dinâmico (`v1/indice.binarypb` e espelho `v1/sem_wn3/indice.binarypb`) servidos no mesmo domínio `dinamico.arestaclimb.com` **não** são licenciados sob a ODbL 1.0. Eles permanecem sujeitos aos termos e atribuições individuais das suas 14 fontes meteorológicas originais: **ECMWF IFS/AIFS** via **Open-Meteo**, **NOAA/NCEP GFS/AIGFS/GEFS/HGEFS**, **DWD ICON/AICON**, **UKMO Global 10 km**, **MET Norway** (CC BY 4.0), **Google DeepMind WeatherNext 3**, **Google DeepMind PARDIG-NRT**, **CPTEC/INPE MERGE**, **NASA GPM IMERG**, **NOAA GOES-19 GLM**, **CEMADEN**, **INMET**, **RainViewer** e **NASA FIRMS / INPE**. Consulte sempre o manifesto oficial publicado na raiz do serviço em `https://dinamico.arestaclimb.com/LICENCA.txt`.
 
 ---
 

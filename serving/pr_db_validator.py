@@ -28,6 +28,7 @@ from scripts.deploy_generated import ErroValidacaoCompilacao, deploy
 from scripts.migrador import obter_ultima_versao_migracao
 from scripts.preparar_submissao_lib import ErroValidacaoCroqui
 from scripts.validador_cabecalhos import validar_todos_cabecalhos_e_licencas
+from scripts.validador_picos_parceiros_lib import validar_conflitos_database_com_parceiros
 from serving.diff_croqui_pr_lib import calcular_diff_pull_request
 from serving.publicador_pr_r2_lib import (
     criar_cliente_r2_do_ambiente,
@@ -302,6 +303,20 @@ def validar_pull_request(
         )
     )
     if erros:
+        _salvar_comentario_se_configurado(
+            caminho_comentario_saida, renderizar_comentario_falha_pr_markdown(erros)
+        )
+        return erros
+
+    erros.extend(
+        validar_conflitos_database_com_parceiros(
+            db_paths,
+            raiz_repositorio / "parceiros",
+        )
+    )
+    if erros:
+        for erro in erros:
+            print(f"ERRO: {erro}")
         _salvar_comentario_se_configurado(
             caminho_comentario_saida, renderizar_comentario_falha_pr_markdown(erros)
         )

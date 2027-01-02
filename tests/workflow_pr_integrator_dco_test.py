@@ -291,6 +291,46 @@ class TestWorkflowPrIntegratorDco(unittest.TestCase):
         self.assertIn("--diretorio-repo", script_diff)
         self.assertIn("--github-output", script_diff)
 
+    def test_workflow_pr_integrator_detecta_e_compila_picos_parceiros_alterados(self) -> None:
+        """Garante que PRs alterando `parceiros/**` compilam `--apenas-parceiros` e passam flag ao merge."""
+        with open(self.caminho_workflow, encoding="utf-8") as f:
+            conteudo_workflow = carregar_yaml(f)
+
+        passos = conteudo_workflow["jobs"]["integrate"]["steps"]
+        passo_parceiros_diff = next((p for p in passos if p.get("id") == "changed-parceiros"), None)
+        self.assertIsNotNone(passo_parceiros_diff)
+        assert passo_parceiros_diff is not None
+        self.assertIn("--prefixo parceiros", passo_parceiros_diff.get("run", ""))
+        self.assertIn("--profundidade-max 1", passo_parceiros_diff.get("run", ""))
+
+        passo_comp_parc = next(
+            (p for p in passos if p.get("name") == "Executar Compilação de Picos Parceiros"), None
+        )
+        self.assertIsNotNone(passo_comp_parc)
+        assert passo_comp_parc is not None
+        self.assertIn(
+            "steps.changed-parceiros.outputs.any_changed == 'true'",
+            passo_comp_parc.get("if", ""),
+        )
+        self.assertIn(
+            "scripts/deploy_generated.py --apenas-parceiros", passo_comp_parc.get("run", "")
+        )
+
+        passo_merge = next((p for p in passos if p.get("id") == "merge_pr"), None)
+        self.assertIsNotNone(passo_merge)
+        assert passo_merge is not None
+        self.assertIn("--parceiros-alterados", passo_merge.get("run", ""))
+
+        passo_conflito_cruzado = next(
+            (p for p in passos if "Conflitos Cruzados" in p.get("name", "")), None
+        )
+        self.assertIsNotNone(passo_conflito_cruzado)
+        assert passo_conflito_cruzado is not None
+        self.assertIn(
+            "scripts.validador_picos_parceiros_lib validar", passo_conflito_cruzado.get("run", "")
+        )
+        self.assertIn("--no-verificar-srtm", passo_conflito_cruzado.get("run", ""))
+
 
 if __name__ == "__main__":
     unittest.main()
