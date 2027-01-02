@@ -25,6 +25,7 @@ from typing import Any
 
 from google.protobuf.message import Message
 
+from aresta_api.openapi.generated.python.idiomas_oficiais import CATALOGO_IDIOMAS_OFICIAIS_ARESTA
 from aresta_api.proto.generated import traducao_croqui_pb2
 from editor.core.serializacao_util import (
     carregar_yaml,
@@ -36,24 +37,24 @@ from scripts.markdown_frontmatter_lib import (
     parse_texto_md_com_frontmatter,
 )
 
-IDIOMAS_SUPORTADOS: tuple[str, ...] = ("pt-BR", "en", "es", "fr", "de", "it", "nl", "ja", "ar")
+IDIOMAS_SUPORTADOS: tuple[str, ...] = tuple(
+    item.codigo_bcp47 for item in CATALOGO_IDIOMAS_OFICIAIS_ARESTA
+)
 IDIOMAS_SUPORTADOS_SET: frozenset[str] = frozenset(IDIOMAS_SUPORTADOS)
 
 NOMES_AUTONIMOS_IDIOMAS: dict[str, str] = {
-    "pt-BR": "Português",
-    "en": "English",
-    "es": "Español",
-    "fr": "Français",
-    "de": "Deutsch",
-    "it": "Italiano",
-    "nl": "Nederlands",
-    "ja": "日本語",
-    "ar": "العربية",
+    item.codigo_bcp47: item.nome_autonimo for item in CATALOGO_IDIOMAS_OFICIAIS_ARESTA
 }
+
+_CODIGOS_BASE_RTL: frozenset[str] = frozenset(
+    item.codigo_base for item in CATALOGO_IDIOMAS_OFICIAIS_ARESTA if item.eh_rtl
+)
 
 ORIGENS_TRADUCAO: frozenset[str] = frozenset({"ia", "humano"})
 TAMANHO_HASH_ORIGEM: int = 16
-IDIOMA_ORIGINAL_PADRAO: str = "pt-BR"
+IDIOMA_ORIGINAL_PADRAO: str = next(
+    item.codigo_bcp47 for item in CATALOGO_IDIOMAS_OFICIAIS_ARESTA if item.codigo_base == "pt"
+)
 
 _REGEX_BCP47 = re.compile(
     r"^[A-Za-z]{2,3}(?:-[A-Za-z]{4})?(?:-(?:[A-Za-z]{2}|\d{3}))?(?:-(?:[A-Za-z0-9]{5,8}|\d[A-Za-z0-9]{3}))*$"
@@ -240,6 +241,11 @@ def resolver_idioma_suportado(codigo: str) -> str | None:
         if tamanho == 1 and candidato in mapa_base:
             return mapa_base[candidato]
     return None
+
+
+def idioma_eh_rtl(idioma: str) -> bool:
+    """Retorna True quando o idioma pertence ao conjunto RTL oficial de `aresta_api`."""
+    return normalizar_tag_bcp47(idioma).split("-", 1)[0] in _CODIGOS_BASE_RTL
 
 
 def rotulo_idioma(codigo: str) -> str:

@@ -8,7 +8,9 @@ from PIL import Image
 
 from editor.core.cliente_auth_supabase import (
     IDIOMA_PREFERIDO_EDITOR,
+    MENSAGEM_CONTA_BLOQUEADA_EDITOR,
     ErroAutenticacaoSupabase,
+    ErroContaBloqueadaEditor,
     ErroRedeOfflineSupabase,
     eh_erro_rede_offline,
 )
@@ -29,12 +31,14 @@ def test_fluxo_completo_otp_perfil_publico_r2_e_renovacao_em_memoria() -> None:
     assert "provider=github" in url_oauth
 
     assert fake.solicitar_codigo_otp("escalador@arestaclimb.com") is True
+    assert fake.idiomas_otp_por_email["escalador@arestaclimb.com"] == "pt-BR"
 
     dados_sessao = fake.verificar_codigo_otp("escalador@arestaclimb.com", "654321")
     jwt = dados_sessao["access_token"]
     refresh = dados_sessao["refresh_token"]
     user_id = dados_sessao["user"]["id"]
     assert dados_sessao["user"]["email"] == "escalador@arestaclimb.com"
+    assert dados_sessao["user"]["user_metadata"]["idioma_preferido"] == "pt-BR"
 
     # Primeiro login sem nome inicial não possui linha em public.perfis
     assert fake.consultar_perfil_publico(jwt, user_id) is None
@@ -130,6 +134,44 @@ def test_simulacao_deterministica_de_falha_proxima_chamada() -> None:
     assert "expirou ou é inválido" in str(exc.value)
 
     assert fake.solicitar_codigo_otp("autor@arestaclimb.com") is True
+
+
+def test_fake_bloqueio_granular_editor_e_banimento_global() -> None:
+    fake = ClienteAuthSupabaseFake(nome_autor_inicial="Tonico")
+
+    # 1. Bloqueio prévio por e-mail barra verificar_codigo_otp e revoga token emitido
+    fake.definir_bloqueio_editor("moderado@arestaclimb.com", True)
+    with pytest.raises(ErroContaBloqueadaEditor) as exc_otp:
+        fake.verificar_codigo_otp("moderado@arestaclimb.com", "123456")
+    assert str(exc_otp.value) == MENSAGEM_CONTA_BLOQUEADA_EDITOR
+    assert len(fake.sessoes_encerradas) == 1
+
+    # Remover bloqueio volta a permitir login normal sem afetar outras sessões ativas
+    sessao_outro = fake.verificar_codigo_otp("outro@arestaclimb.com", "123456")
+    fake.definir_bloqueio_editor("moderado@arestaclimb.com", False)
+    sessao = fake.verificar_codigo_otp("moderado@arestaclimb.com", "123456")
+    jwt = sessao["access_token"]
+    refresh = sessao["refresh_token"]
+    uid = sessao["user"]["id"]
+
+    # 2. Bloqueio posterior por user_id barra apenas o alvo em obter_usuario_atual e renovar_sessao
+    fake.definir_bloqueio_editor(uid, True)
+    assert (
+        fake.obter_usuario_atual(sessao_outro["access_token"])["email"] == "outro@arestaclimb.com"
+    )
+    with pytest.raises(ErroContaBloqueadaEditor):
+        fake.obter_usuario_atual(jwt)
+    with pytest.raises(ErroContaBloqueadaEditor):
+        fake.renovar_sessao(refresh)
+
+    # 3. Banimento global simula user_banned traduzido
+    fake.definir_banimento_global("banido@arestaclimb.com", True)
+    with pytest.raises(ErroContaBloqueadaEditor) as exc_ban:
+        fake.verificar_codigo_otp("banido@arestaclimb.com", "123456")
+    assert exc_ban.value.codigo_erro == "user_banned"
+    assert str(exc_ban.value) == MENSAGEM_CONTA_BLOQUEADA_EDITOR
+    fake.definir_banimento_global("banido@arestaclimb.com", False)
+    assert fake.verificar_codigo_otp("banido@arestaclimb.com", "123456")["access_token"]
 
 
 def test_fake_expoe_exclusao_agendada_e_bloqueia_mutacao_em_carencia() -> None:

@@ -36,6 +36,7 @@ from editor.core.traducoes_croqui import (
     ItemIdiomaCampoInline,
     diagnosticar_campo_todos_idiomas,
     gerar_prompt_mcp_traducao_campo,
+    idioma_eh_rtl,
     rotulo_idioma,
 )
 from editor.models.croqui_model import CroquiModel
@@ -174,7 +175,7 @@ class PopoverTraducoesInline(QFrame):
 
             lbl_previa = QLabel(_formatar_previa_item(item), linha)
             lbl_previa.setWordWrap(True)
-            eh_rtl = item.idioma.split("-")[0] == "ar"
+            eh_rtl = idioma_eh_rtl(item.idioma)
             if eh_rtl:
                 lbl_previa.setLayoutDirection(Qt.LayoutDirection.RightToLeft)
                 lbl_previa.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)

@@ -45,6 +45,7 @@ from editor.core.traducoes_croqui import (
     diagnosticar_idioma_traducoes,
     extrair_campos_traduziveis_croqui,
     gerar_prompt_mcp_traducao_croqui,
+    idioma_eh_rtl,
     idiomas_alvo_para,
     normalizar_tag_bcp47,
     resumir_progresso_idiomas,
@@ -537,7 +538,7 @@ class WidgetEditorTraducoes(QWidget):
         return str(self.combo_idioma.currentData() or self._idiomas_alvo_cache[0])
 
     def _aplicar_direcao_idioma(self, idioma: str) -> None:
-        eh_rtl = idioma.split("-")[0] == "ar"
+        eh_rtl = idioma_eh_rtl(idioma)
         direcao = Qt.LayoutDirection.RightToLeft if eh_rtl else Qt.LayoutDirection.LeftToRight
         self._direcao_atual = direcao
         self.editor_traducao.setLayoutDirection(direcao)

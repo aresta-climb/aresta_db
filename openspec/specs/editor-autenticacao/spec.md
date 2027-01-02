@@ -37,11 +37,12 @@ A aplicação MUST validar a sessão armazenada durante a inicialização antes 
 - **THEN** a aplicação MUST validar se o JWT é válido e executar a renovação transparente via refresh token caso esteja expirado
 
 ### Requirement: Login Primário por E-mail OTP
-O sistema MUST permitir que o usuário se autentique informando seu e-mail e validando o código de 6 dígitos enviado pelo Supabase Auth, controlando a frequência de solicitações via janela deslizante de 6 envios por minuto.
+O sistema MUST permitir que o usuário se autentique informando seu e-mail e validando o código de 6 a 8 dígitos enviado pelo Supabase Auth, enviando `data: {"idioma_preferido": "pt-BR"}` no `POST /auth/v1/otp` (tipado via `RequisicaoOtpEmailAuth`/`DadosOtpEmailAuth` de `aresta_api` e derivado de `CATALOGO_IDIOMAS_OFICIAIS_ARESTA`) e controlando a frequência de solicitações via janela deslizante de 6 envios por minuto, preservando `IDIOMA_PREFERIDO_EDITOR = "pt"` em `public.perfis`.
 
 #### Scenario: Envio de Código OTP
-- **WHEN** o usuário informa um e-mail válido e solicita o envio do código
-- **THEN** a aplicação MUST enviar requisição POST para o endpoint `/auth/v1/otp` do Supabase Auth e transicionar para o estado de inserção do código
+- **WHEN** o usuário informa um e-mail válido na `TelaDeAbertura` (ou via `ClienteAuthSupabase.solicitar_codigo_otp`) e solicita o envio do código
+- **THEN** a aplicação MUST enviar requisição `POST /auth/v1/otp` ao Supabase Auth com corpo JSON `{"email": "<email>", "create_user": true, "data": {"idioma_preferido": "pt-BR"}}` (sem cabeçalho `Authorization` com chave publicável) e transicionar para o estado de inserção do código
+- **AND** o fluxo subsequente de `public.perfis` continua enviando `idioma_preferido = "pt"` (`IDIOMA_PREFERIDO_EDITOR`)
 
 #### Scenario: Janela Deslizante de Reenvio de Código OTP
 - **WHEN** o usuário solicita o reenvio de código de acesso
@@ -49,7 +50,7 @@ O sistema MUST permitir que o usuário se autentique informando seu e-mail e val
 - **AND** a aplicação MUST desabilitar o botão de reenvio exibindo contagem regressiva em segundos até a liberação da vaga mais antiga quando o limite de 6 envios na janela for atingido
 
 #### Scenario: Validação do Código OTP com Sucesso
-- **WHEN** o usuário digita o código correto de 6 dígitos
+- **WHEN** o usuário digita o código correto de 6 a 8 dígitos
 - **THEN** a aplicação MUST validar via POST `/auth/v1/verify`, obter o JWT do Supabase e prosseguir com a sessão do usuário
 
 #### Scenario: Código OTP Inválido ou Expirado
@@ -96,3 +97,22 @@ Sempre que a sessão autenticada possuir `exclusao_agendada_em` não nulo (lido 
 #### Scenario: Portão bloqueia `--local-croqui`, MCP e fechamento direto encerra o aplicativo
 - **WHEN** uma sessão em carência inicia com `--local-croqui`, recebe chamada `abrir_croqui_via_mcp` ou o usuário fecha o diálogo do portão sem cancelar nem sair
 - **THEN** `--local-croqui` SHALL passar pelo portão antes de abrir `JanelaPrincipal`, `abrir_croqui_via_mcp` SHALL recusar a abertura, e fechar o diálogo do portão SHALL encerrar a aplicação sem abrir nenhuma janela do Editor
+
+### Requirement: Bloqueio granular de autenticação no Editor via `app_metadata.editor_bloqueado` e tradução de `user_banned`
+O Aresta Editor Desktop MUST impedir o login (OTP ou OAuth GitHub) e invalidar sessões locais sempre que o Supabase Auth retornar `app_metadata.editor_bloqueado = true` ou banimento (`user_banned`), exibindo aviso claro em português sem o prefixo `"Código incorreto ou expirado:"` e sem reportar bug interno ao Sentry.
+
+#### Scenario: Tentativa de login por E-mail OTP com `app_metadata.editor_bloqueado = true`
+- **WHEN** o usuário informa um código OTP válido na tela de abertura, mas o objeto `user` retornado pelo Supabase Auth contém `app_metadata.editor_bloqueado = true`
+- **THEN** o Editor SHALL revogar em *best-effort* a sessão recém-emitida no servidor, recusar a criação de `SessaoUsuario`, exibir aviso modal em português com título `"Acesso Restrito ao Editor"` informando que a conta não está habilitada para utilizar o Aresta Editor, manter o usuário na tela de autenticação e não abrir Issue de erro interno no Sentry
+
+#### Scenario: Tentativa de login com conta banida globalmente no Supabase Auth (`User is banned`)
+- **WHEN** o Supabase Auth rejeita a verificação de código OTP ou autenticação retornando `"User is banned"` ou `error_code = "user_banned"`
+- **THEN** o Editor SHALL traduzir a mensagem para português brasileiro, exibir aviso modal `"Acesso Restrito ao Editor"` sem rotular a falha como `"Código incorreto ou expirado"` e registrar apenas aviso externo sem abrir Issue de bug interno no Sentry
+
+#### Scenario: Tentativa de login secundário via OAuth GitHub com `app_metadata.editor_bloqueado = true`
+- **WHEN** o usuário conclui o redirecionamento OAuth com o GitHub, mas `GET /auth/v1/user` retorna `app_metadata.editor_bloqueado = true`
+- **THEN** o Editor SHALL revogar em *best-effort* o token emitido, retornar à tela de seleção de login exibindo aviso `"Acesso Restrito ao Editor"` em português e não abrir Issue de erro interno no Sentry
+
+#### Scenario: Inicialização ou renovação de sessão salva detecta `app_metadata.editor_bloqueado = true`
+- **WHEN** o Editor inicia com uma sessão previamente salva no cofre/disco e `GET /auth/v1/user` ou a renovação via `refresh_token` retorna `app_metadata.editor_bloqueado = true` (ou `user_banned`)
+- **THEN** a inicialização SHALL limpar imediatamente as credenciais locais persistidas (`limpar_sessao`), emitir a mensagem de restrição em português sem abrir a janela principal do Editor e registrar o evento apenas como falha externa de moderação sem gerar Issue de bug interno no Sentry

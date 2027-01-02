@@ -17,6 +17,7 @@ from aresta_api.openapi.generated.python.identidade_perfil import (
     LIMITE_BYTES_AVATAR_WEBP,
     QUALIDADE_AVATAR_WEBP,
     TAMANHO_AVATAR_PX,
+    URL_REDIRECT_OTP_EDITOR,
     extrair_endereco_midia_perfil_de_url,
     normalizar_clube_associacao,
     normalizar_idioma_preferido,
@@ -24,6 +25,7 @@ from aresta_api.openapi.generated.python.identidade_perfil import (
     validar_autor_id_publico,
     validar_nome_publico_exibicao,
 )
+from aresta_api.openapi.generated.python.idiomas_oficiais import CATALOGO_IDIOMAS_OFICIAIS_ARESTA
 from aresta_api.openapi.generated.python.midia_perfil import (
     ROTA_ENVIAR_AVATAR_MIDIA_PERFIL,
     ROTA_REMOVER_MIDIA_PERFIL,
@@ -43,6 +45,7 @@ from aresta_api.openapi.generated.python.perfil import (
     ROTA_UPSERT_PERFIL,
     ROTA_VERIFICAR_OTP_AUTH,
     URL_SERVIDOR_PADRAO,
+    DadosOtpEmailAuth,
     LinhaPerfilPublico,
     MetadadosUsuarioAuth,
     RequisicaoAtualizarUsuarioAuth,
@@ -52,6 +55,11 @@ from aresta_api.openapi.generated.python.perfil import (
 )
 
 IDIOMA_PREFERIDO_EDITOR: str = "pt"
+IDIOMA_OTP_EDITOR_BCP47: str = next(
+    item.codigo_bcp47
+    for item in CATALOGO_IDIOMAS_OFICIAIS_ARESTA
+    if item.codigo_base == IDIOMA_PREFERIDO_EDITOR
+)
 _ESCOPOS_LOGOUT_VALIDOS: frozenset[str] = frozenset({"local", "global", "others"})
 
 _URL_SUPABASE_FALLBACK = URL_SERVIDOR_PADRAO
@@ -101,6 +109,25 @@ def converter_imagem_para_avatar_webp(dados_imagem: bytes) -> bytes:
     return webp_bytes
 
 
+CHAVE_METADADO_EDITOR_BLOQUEADO: str = "editor_bloqueado"
+CODIGO_ERRO_CONTA_BLOQUEADA_EDITOR: str = "editor_bloqueado"
+MENSAGEM_CONTA_BLOQUEADA_EDITOR: str = (
+    "Esta conta não está habilitada para utilizar o Aresta Editor."
+)
+
+
+def usuario_possui_bloqueio_editor(dados_usuario: Any) -> bool:
+    """
+    Retorna True estritamente quando `dados_usuario.app_metadata.editor_bloqueado` é booleano `True`.
+    """
+    if not isinstance(dados_usuario, dict):
+        return False
+    app_meta = dados_usuario.get("app_metadata")
+    if not isinstance(app_meta, dict):
+        return False
+    return app_meta.get(CHAVE_METADADO_EDITOR_BLOQUEADO) is True
+
+
 def traduzir_mensagem_erro_supabase(mensagem: str) -> str:
     """Traduz mensagens técnicas comuns retornadas pelo Supabase Auth para português."""
     if not mensagem:
@@ -139,6 +166,7 @@ def traduzir_mensagem_erro_supabase(mensagem: str) -> str:
         "user already registered": "Usuário já cadastrado.",
         "unsupported provider: provider is not enabled": "Provedor de autenticação não está habilitado no servidor.",
         "error getting user profile from external provider": "Não foi possível obter o perfil e e-mail da sua conta externa (GitHub).",
+        "user is banned": MENSAGEM_CONTA_BLOQUEADA_EDITOR,
     }
 
     msg_lower = mensagem.strip().lower()
@@ -191,6 +219,18 @@ class ErroAutenticacaoSupabase(Exception):
         self.codigo_erro = codigo_erro
 
 
+class ErroContaBloqueadaEditor(ErroAutenticacaoSupabase):
+    """Exceção tipada lançada quando a conta está bloqueada para uso do Aresta Editor."""
+
+    def __init__(
+        self,
+        mensagem: str = MENSAGEM_CONTA_BLOQUEADA_EDITOR,
+        codigo_status: int | None = 403,
+        codigo_erro: str | None = CODIGO_ERRO_CONTA_BLOQUEADA_EDITOR,
+    ) -> None:
+        super().__init__(mensagem, codigo_status=codigo_status, codigo_erro=codigo_erro)
+
+
 def eh_erro_jwt_ou_sessao_expirada(
     exc: BaseException,
     *,
@@ -201,12 +241,12 @@ def eh_erro_jwt_ou_sessao_expirada(
 
     - Em rotas do Supabase Auth (GoTrue, `permitir_403_auth=True`), `400`, `401` e `403`
       indicam token/sessão expirada ou revogada (ex.: `403` com `error_code='bad_jwt'`
-      em `GET /auth/v1/user`).
+      em `GET /auth/v1/user`), exceto `ErroContaBloqueadaEditor` (restrição deliberada).
     - Em rotas PostgREST (`permitir_403_auth=False`), apenas `401` ou códigos explícitos
       de JWT/sessão inválida indicam expiração, preservando `403` de RLS (`42501`) como
       falha *fail-closed*.
     """
-    if not isinstance(exc, ErroAutenticacaoSupabase):
+    if not isinstance(exc, ErroAutenticacaoSupabase) or isinstance(exc, ErroContaBloqueadaEditor):
         return False
     if exc.codigo_erro in _CODIGOS_ERRO_JWT_OU_SESSAO_INVALIDA:
         return True
@@ -299,18 +339,62 @@ class ClienteAuthSupabase:
                 if codigo_bruto is not None and str(codigo_bruto).strip()
                 else None
             )
+            texto_erro = str(mensagem_erro)
+            if (codigo_erro and codigo_erro.lower() == "user_banned") or (
+                "user is banned" in texto_erro.lower()
+            ):
+                raise ErroContaBloqueadaEditor(
+                    texto_erro,
+                    codigo_status=resposta.status_code,
+                    codigo_erro=codigo_erro or "user_banned",
+                )
             raise ErroAutenticacaoSupabase(
-                str(mensagem_erro),
+                texto_erro,
                 codigo_status=resposta.status_code,
                 codigo_erro=codigo_erro,
             )
 
         return dados
 
+    def _revogar_e_bloquear_se_restrito(
+        self,
+        dados_usuario: Any,
+        jwt_recem_emitido: str | None = None,
+    ) -> None:
+        """
+        Verifica `app_metadata.editor_bloqueado`, revoga em *best-effort* o JWT recém-emitido
+        (quando presente) e lança `ErroContaBloqueadaEditor`.
+        """
+        if not usuario_possui_bloqueio_editor(dados_usuario):
+            return
+        token_limpo = (jwt_recem_emitido or "").strip()
+        if token_limpo:
+            try:
+                self.encerrar_sessao(token_limpo, escopo="local")
+            except Exception as exc_logout:
+                from editor.core.registro_log import obter_logger
+
+                obter_logger("auth_supabase").warning(
+                    "Não foi possível revogar sessão recém-emitida de conta bloqueada no Editor: %s",
+                    exc_logout,
+                )
+        raise ErroContaBloqueadaEditor()
+
     def solicitar_codigo_otp(self, email: str) -> bool:
-        """Envia solicitação de código OTP por e-mail (6 a 8 dígitos conforme configuração do servidor)."""
-        url = f"{self.url_supabase}{ROTA_SOLICITAR_OTP_AUTH}"
-        payload: RequisicaoOtpEmailAuth = {"email": email.strip(), "create_user": True}
+        """
+        Envia solicitação de código OTP por e-mail com `data.idioma_preferido` canônico (`pt-BR`)
+        e query `redirect_to` oficial do Aresta Editor para diferenciar o e-mail do aplicativo móvel.
+        """
+        url = (
+            f"{self.url_supabase}{ROTA_SOLICITAR_OTP_AUTH}"
+            f"?redirect_to={quote(URL_REDIRECT_OTP_EDITOR, safe='')}"
+        )
+        dados_otp: DadosOtpEmailAuth = {"idioma_preferido": IDIOMA_OTP_EDITOR_BCP47}
+        payload: RequisicaoOtpEmailAuth = {
+            "email": email.strip(),
+            "create_user": True,
+            "data": dados_otp,
+        }
 
         resposta = requests.post(
             url,
@@ -336,7 +420,12 @@ class ClienteAuthSupabase:
             headers=self._obter_cabecalhos(),
             timeout=self.tempo_limite,
         )
-        return self._tratar_resposta(resposta)
+        dados = self._tratar_resposta(resposta)
+        self._revogar_e_bloquear_se_restrito(
+            dados.get("user"),
+            str(dados.get("access_token") or ""),
+        )
+        return dados
 
     def consultar_perfil_publico(self, jwt: str, user_id: str) -> LinhaPerfilPublico | None:
         """
@@ -628,7 +717,12 @@ class ClienteAuthSupabase:
             headers=self._obter_cabecalhos(),
             timeout=self.tempo_limite,
         )
-        return self._tratar_resposta(resposta)
+        dados = self._tratar_resposta(resposta)
+        self._revogar_e_bloquear_se_restrito(
+            dados.get("user"),
+            str(dados.get("access_token") or ""),
+        )
+        return dados
 
     def obter_usuario_atual(self, jwt: str) -> dict[str, Any]:
         """Obtém os dados do usuário autenticado a partir do token JWT."""
@@ -636,4 +730,6 @@ class ClienteAuthSupabase:
         resposta = requests.get(
             url, headers=self._obter_cabecalhos(jwt=jwt), timeout=self.tempo_limite
         )
-        return self._tratar_resposta(resposta)
+        dados = self._tratar_resposta(resposta)
+        self._revogar_e_bloquear_se_restrito(dados)
+        return dados
