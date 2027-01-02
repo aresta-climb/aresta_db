@@ -9,7 +9,8 @@ Valida estaticamente que:
 2. Nenhum arquivo `.proto` existe fora do submódulo `aresta_api/`.
 3. Nenhum módulo Python de produção declara literais hardcoded de hosts ou rotas REST próprios do
    ecossistema (`*.supabase.co`, `previa.arestaclimb.com`, `catalogo.arestaclimb.com`,
-   `feedback.arestaclimb.com`, `/rest/v1/`, `/functions/v1/`, `/auth/v1/`, `/storage/v1/`) fora
+   `feedback.arestaclimb.com`, `perfil.arestaclimb.com`, `serving.arestaclimb.com/perfil/`,
+   `/rest/v1/`, `/functions/v1/`, `/auth/v1/`, `/storage/v1/`) fora
    dos artefatos gerados em `aresta_api/openapi/generated/python/`.
 """
 
@@ -41,6 +42,8 @@ TRECHOS_ROTAS_E_HOSTS_PROIBIDOS: tuple[str, ...] = (
     "previa.arestaclimb.com",
     "catalogo.arestaclimb.com",
     "feedback.arestaclimb.com",
+    "perfil.arestaclimb.com",
+    "serving.arestaclimb.com/perfil/",
     "/rest/v1/",
     "/functions/v1/",
     "/auth/v1/",
@@ -149,14 +152,18 @@ def test_modulos_producao_usam_contratos_gerados_sem_urls_ou_rotas_hardcoded() -
 def test_inspecao_ast_ignora_docstrings_e_detecta_literais_reais() -> None:
     """Garante que menções documentais em docstrings são permitidas e strings reais são barradas."""
     codigo = '''
-"""Docstring mencionando previa.arestaclimb.com e /auth/v1/otp apenas como documentação."""
+"""Docstring mencionando previa.arestaclimb.com, perfil.arestaclimb.com e /auth/v1/otp."""
 
-def exemplo() -> str:
-    """Outra docstring citando yzkhiaoqtxvvcyyuwmqg.supabase.co."""
+def exemplo() -> tuple[str, str, str]:
+    """Outra docstring citando yzkhiaoqtxvvcyyuwmqg.supabase.co e serving.arestaclimb.com/perfil/."""
     url = "https://yzkhiaoqtxvvcyyuwmqg.supabase.co/auth/v1/otp"
-    return url
+    avatar = "https://perfil.arestaclimb.com/x8siJek3FiG3aB/avatar.webp"
+    legado = "https://serving.arestaclimb.com/perfil/x8siJek3FiG3aB/avatar.webp"
+    return (url, avatar, legado)
 '''
     violacoes = inspecionar_literais_contrato_hardcoded(codigo)
-    assert len(violacoes) == 2
-    assert any(".supabase.co" in v for v in violacoes)
-    assert any("/auth/v1/" in v for v in violacoes)
+    assert len(violacoes) == 4
+    assert any("literal hardcoded '.supabase.co'" in v for v in violacoes)
+    assert any("literal hardcoded '/auth/v1/'" in v for v in violacoes)
+    assert any("literal hardcoded 'perfil.arestaclimb.com'" in v for v in violacoes)
+    assert any("literal hardcoded 'serving.arestaclimb.com/perfil/'" in v for v in violacoes)

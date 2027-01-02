@@ -91,10 +91,6 @@
     "missing_branches": 1,
     "missing_lines": 0
   },
-  "editor/core/cliente_auth_supabase_fake.py": {
-    "missing_branches": 2,
-    "missing_lines": 0
-  },
   "editor/core/cliente_commits_github.py": {
     "missing_branches": 2,
     "missing_lines": 0
