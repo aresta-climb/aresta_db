@@ -98,6 +98,7 @@ def inicializar_banco_catalogo(caminho_banco: Path | str) -> sqlite3.Connection:
         precisa_vacuum = True
 
     cursor.execute("DROP INDEX IF EXISTS idx_catalogo_distancias_estrada_no")
+    cursor.execute("DROP INDEX IF EXISTS idx_catalogo_aresta_croqui")
     cursor.execute("SELECT name FROM sqlite_master WHERE type IN ('table', 'index')")
     objetos_existentes = {linha[0] for linha in cursor.fetchall()}
     objetos_esperados = {
@@ -106,7 +107,9 @@ def inicializar_banco_catalogo(caminho_banco: Path | str) -> sqlite3.Connection:
         "catalogo_meta",
         "catalogo_nos_estrada",
         "catalogo_distancias_estrada",
-        "idx_catalogo_aresta_croqui",
+        "idx_catalogo_aresta_croqui_tipo",
+        "idx_catalogo_aresta_setor_tipo",
+        "idx_catalogo_aresta_grupo_tipo",
         "idx_catalogo_aresta_nome",
         "idx_catalogo_aresta_tipo",
     }

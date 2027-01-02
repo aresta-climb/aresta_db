@@ -25,8 +25,10 @@ from aresta_api.sql.generated.python.catalogo_d1_sql import (
     DDL_TABELA_DELTAS_CATALOGO,
 )
 from aresta_api.sql.generated.python.catalogo_sql import (
-    DDL_INDICE_IDX_CATALOGO_ARESTA_CROQUI,
+    DDL_INDICE_IDX_CATALOGO_ARESTA_CROQUI_TIPO,
+    DDL_INDICE_IDX_CATALOGO_ARESTA_GRUPO_TIPO,
     DDL_INDICE_IDX_CATALOGO_ARESTA_NOME,
+    DDL_INDICE_IDX_CATALOGO_ARESTA_SETOR_TIPO,
     DDL_INDICE_IDX_CATALOGO_ARESTA_TIPO,
     DDL_TABELA_CATALOGO_ARESTA,
     DDL_TABELA_CATALOGO_CROQUIS,
@@ -141,9 +143,12 @@ def inicializar_schema_d1(cliente: ClienteCloudflareD1) -> None:
     cliente.executar_query(DDL_TABELA_CATALOGO_NOS_ESTRADA)
     cliente.executar_query(DDL_TABELA_CATALOGO_DISTANCIAS_ESTRADA)
     cliente.executar_query(DDL_TABELA_DELTAS_CATALOGO)
-    cliente.executar_query(DDL_INDICE_IDX_CATALOGO_ARESTA_CROQUI)
+    cliente.executar_query(DDL_INDICE_IDX_CATALOGO_ARESTA_CROQUI_TIPO)
+    cliente.executar_query(DDL_INDICE_IDX_CATALOGO_ARESTA_SETOR_TIPO)
+    cliente.executar_query(DDL_INDICE_IDX_CATALOGO_ARESTA_GRUPO_TIPO)
     cliente.executar_query(DDL_INDICE_IDX_CATALOGO_ARESTA_NOME)
     cliente.executar_query(DDL_INDICE_IDX_CATALOGO_ARESTA_TIPO)
+    cliente.executar_query("DROP INDEX IF EXISTS idx_catalogo_aresta_croqui")
     cliente.executar_query("DROP INDEX IF EXISTS idx_catalogo_distancias_estrada_no")
     cliente.executar_query(DDL_INDICE_IDX_DELTAS_VERSAO_HASH)
 
