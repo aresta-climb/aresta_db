@@ -65,6 +65,9 @@ WHERE e.uid = ? AND e.tipo = 'escalada';
 
 👉 **[Leia a Documentação Completa do Catálogo e Delta Sync](./docs/catalogo_sqlite_e_delta_sync.md)** para detalhes sobre o hash determinístico (`versao_catalogo`), sincronização transacional com o Cloudflare D1 e o gateway `catalogo.arestaclimb.com/sync`.
 
+### 🧗 Catálogo de Picos Parceiros (`parceiros/` e `picos_parceiros.binarypb`)
+Para escalar o consenso climático calibrado (`PMA-0068`) para picos públicos mantidos por iniciativas parceiras sem poluir o catálogo editorial de croquis em `database/`, o diretório isolado [`parceiros/`](./parceiros/README.md) armazena cadastros declarativos YAML sob ODbL 1.0 identificados por NanoID 14c Base62 (`uid`). Esses arquivos são validados em CI leve (unicidade global, distância mínima de `200 m` de croquis publicados, conformidade territorial `WeatherNext 3` e relevo SRTM) e compilados por `scripts/deploy_generated.py --apenas-parceiros` em `generated/picos_parceiros.binarypb`, registrado em `arquivos_serving.yaml` e publicado em `https://serving.arestaclimb.com/v4/picos_parceiros.binarypb` sem alterar `indice.binarypb` nem `catalogo.db`.
+
 ### 🤖 Assistente de IA Embutido no Editor Aresta (ACP + MCP)
 O Editor Aresta Desktop conta com um painel lateral nativo de Assistente de IA conectado via **Agent Client Protocol (ACP)** ao agente autenticado da própria pessoa colaboradora (com suporte em 1 clique ao **Google Antigravity** e compatibilidade com outros agentes do ACP Registry), atuando sob jaula *fail-closed* diretamente sobre o **Servidor MCP** local do Editor para conversão de PDFs, edição assistida com *Undo* por turno, avaliação de betas, tradução offline-first em 9 idiomas (`i18n/*.yaml` → `traducoes/*.binarypb`, PEA-0023) e geração sob demanda de título/descrição de Pull Requests.
 
@@ -85,8 +88,8 @@ Issues de feedback de croqui enviadas pelo aplicativo (`feedback:croqui`) são t
 O ecossistema Aresta possui um modelo de licenciamento híbrido desenhado para proteger a base contra grandes corporações, mas ser absurdamente amigável para criadores de aplicativos abertos e desenvolvedores independentes:
 
 * O código da nossa API (`aresta_api`) e o motor de processamento de dados (`aresta_db`) são livres sob a **MPL 2.0** (Mozilla Public License 2.0).
-* Os metadados estruturados de escalada (os "fatos" do banco de dados em `database/`) e os pacotes comunitários dinâmicos abertos (`v1/picos/{pico_id}/comunidade.binarypb` e `comunidade.yaml` em `https://dinamico.arestaclimb.com`, nunca exportados para o histórico Git) são abertos sob a **[ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/)**.
-* As camadas meteorológicas (`previsao.*`) e o índice global dinâmico (`indice.*`) em `dinamico.arestaclimb.com` **não** são licenciados sob ODbL 1.0 e seguem as licenças das fontes meteorológicas originais conforme documentado em [https://dinamico.arestaclimb.com/LICENCA.txt](https://dinamico.arestaclimb.com/LICENCA.txt).
+* Os metadados estruturados de escalada (os "fatos" do banco de dados em `database/` e em `parceiros/`) e os pacotes comunitários dinâmicos abertos (`v1/picos/{pico_id}/comunidade.binarypb` e `comunidade.yaml` em `https://dinamico.arestaclimb.com`, nunca exportados para o histórico Git) são abertos sob a **[ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/)**.
+* As camadas meteorológicas de consenso (`v2/consenso/*` e espelhos `v2/consenso/sem_wn3/*`) e o índice global dinâmico (`v1/indice.binarypb` e `v1/sem_wn3/indice.binarypb`) em `dinamico.arestaclimb.com` **não** são licenciados sob ODbL 1.0 e seguem as licenças das fontes meteorológicas originais conforme documentado em [https://dinamico.arestaclimb.com/LICENCA.txt](https://dinamico.arestaclimb.com/LICENCA.txt).
 * Textos longos em Markdown, PDFs históricos e Imagens são hospedados sob o princípio do **Uso Justo (Fair Use)** e pertencem estritamente aos seus autores originais.
 
 Para entender detalhadamente o que você pode ou não fazer com os dados e o código, bem como ler nossa política rigorosa de **Remoção de Conteúdo (Notice and Takedown)** para os autores originais, leia o documento:

@@ -2765,3 +2765,5 @@ arquivos:
   checksum_sha256: d17858f67931e8ca9eaf0df0a001804f936b3f26aaf9150bb40175dbf8eb9993
 - caminho_relativo: catalogo.db
   checksum_sha256: 8b524c7e45a25c3f7bf3e19575eb9f340709029e44f5646017d493bdf061c9b3
+- caminho_relativo: picos_parceiros.binarypb
+  checksum_sha256: 233d80f2fc482f2f755005a8c9b7bfc209616f56a2318720dc703a0e3dbe62e2

@@ -138,6 +138,19 @@ jobs:
             --profundidade-max 2 \
             --github-output "$GITHUB_OUTPUT"
 
+      - name: Obter Picos Parceiros Alterados
+        if: steps.gatilho.outputs.autorizado == 'true'
+        id: changed-parceiros
+        env:
+          BASE_BRANCH: ${{ steps.gatilho.outputs.base_branch }}
+        run: |
+          PYTHONPATH="$RUNNER_TEMP/integrador-confiavel" python3 "$RUNNER_TEMP/integrador-confiavel/serving/integrador_pr_lib.py" arquivos-alterados \
+            --base-branch "$BASE_BRANCH" \
+            --diretorio-repo "$GITHUB_WORKSPACE" \
+            --prefixo parceiros \
+            --profundidade-max 1 \
+            --github-output "$GITHUB_OUTPUT"
+
       - name: Coletar Sincronização da Branch com a Branch Base
         if: steps.gatilho.outputs.autorizado == 'true'
         id: sync_base
@@ -169,10 +182,23 @@ jobs:
           echo "🚨 ERRO INTERNO AO SINCRONIZAR BRANCH COM A BASE (exit code ${{ steps.sync_base.outputs.codigo_saida }})"
           exit 2
 
+      - name: Validar Conflitos Cruzados Database vs Parceiros (Pós-Sincronização)
+        if: steps.gatilho.outputs.autorizado == 'true' && (steps.changed-files.outputs.any_changed == 'true' || steps.changed-parceiros.outputs.any_changed == 'true')
+        run: |
+          PYTHONPATH=. uv run python -m scripts.validador_picos_parceiros_lib validar \
+            --parceiros parceiros \
+            --database database \
+            --no-verificar-srtm
+
       - name: Executar Deploy Generated
         if: steps.gatilho.outputs.autorizado == 'true' && steps.changed-files.outputs.any_changed == 'true'
         run: |
           PYTHONPATH=. uv run scripts/deploy_generated.py --target ${{ steps.changed-files.outputs.all_changed_files }}
+
+      - name: Executar Compilação de Picos Parceiros
+        if: steps.gatilho.outputs.autorizado == 'true' && steps.changed-parceiros.outputs.any_changed == 'true'
+        run: |
+          PYTHONPATH=. uv run scripts/deploy_generated.py --apenas-parceiros
 
       - name: Commitar e Enviar Alterações
         if: steps.gatilho.outputs.autorizado == 'true'
@@ -214,13 +240,19 @@ jobs:
         id: merge_pr
         env:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          PARCEIROS_ALTERADOS: ${{ steps.changed-parceiros.outputs.any_changed }}
         run: |
           set +e
+          EXTRA_ARGS=""
+          if [ "$PARCEIROS_ALTERADOS" = "true" ]; then
+            EXTRA_ARGS="--parceiros-alterados"
+          fi
           PYTHONPATH=. uv run python serving/integrador_pr_lib.py realizar-merge \
             --pr "${{ steps.gatilho.outputs.pr_number }}" \
             --repo "${{ github.repository }}" \
             --base-branch "${{ steps.gatilho.outputs.base_branch }}" \
-            --pastas ${{ steps.changed-files.outputs.all_changed_files }}
+            --pastas ${{ steps.changed-files.outputs.all_changed_files }} \
+            $EXTRA_ARGS
           CODIGO_SAIDA=$?
           echo "codigo_saida=$CODIGO_SAIDA" >> "$GITHUB_OUTPUT"
           exit 0

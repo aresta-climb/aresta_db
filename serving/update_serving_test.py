@@ -236,6 +236,7 @@ def test_cloudflare_purger_sucesso_via_http_real(monkeypatch: pytest.MonkeyPatch
             "https://serving.arestaclimb.com/v1/indice.yaml",
             "https://serving.arestaclimb.com/v1/arquivos_serving.yaml",
             "https://serving.arestaclimb.com/v1/catalogo.db",
+            "https://serving.arestaclimb.com/v1/picos_parceiros.binarypb",
         ]
     }
 
@@ -607,6 +608,7 @@ def test_deploy_envia_arquivos_em_tres_estagios_sequenciais_midias_compilados_ma
         "catalogo.db": "hash_cat",
         "indice.binarypb": "hash_ind_bin",
         "indice.yaml": "hash_ind_yaml",
+        "picos_parceiros.binarypb": "hash_parc",
         "alfa_pico/compilado.binarypb": "hash_comp_alfa",
         "zed_pico/compilado.binarypb": "hash_comp_zed",
         "zed_pico/imagens/topo.webp": "hash_midia_topo",
@@ -637,6 +639,7 @@ def test_deploy_envia_arquivos_em_tres_estagios_sequenciais_midias_compilados_ma
         "v1/catalogo.db",
         "v1/indice.binarypb",
         "v1/indice.yaml",
+        "v1/picos_parceiros.binarypb",
     }
 
     ordem = fake_r2.historico_uploads

@@ -2460,6 +2460,296 @@ class DeployGeneratedTest(unittest.TestCase):
                 (out_dir / "arquivos_serving.yaml").read_text(encoding="utf-8"),
             )
 
+    def test_deploy_preserva_picos_parceiros_existente_no_manifesto(self):
+        import tempfile
+
+        from scripts.gerenciar_uids_lib import gerar_uid
+        from scripts.migrador import obter_ultima_versao_migracao
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            out_dir = tmp_path / "generated"
+            out_dir.mkdir()
+            (out_dir / "picos_parceiros.binarypb").write_bytes(b"catalogo-parceiros-existente")
+
+            db_dir = tmp_path / "database"
+            c_dir = db_dir / "br_mg_editor_isolado"
+            c_dir.mkdir(parents=True)
+            (c_dir / "croqui.yaml").write_text(
+                f"# SPDX-License-Identifier: ODbL-1.0\n"
+                f"# Copyright (C) 2026 Aresta Climb Contributors\n"
+                f"uid: {gerar_uid()}\n"
+                f"id: br_mg_editor_isolado\n"
+                f"nome: Editor Isolado\n"
+                f"ultima_migracao: {obter_ultima_versao_migracao()}\n",
+                encoding="utf-8",
+            )
+
+            deploy_generated.deploy(
+                out_dir,
+                target_paths=[c_dir],
+                database_dir=db_dir,
+                is_producao=False,
+                sair_ao_falhar=False,
+            )
+            manifesto = (out_dir / "arquivos_serving.yaml").read_text(encoding="utf-8")
+            self.assertIn("picos_parceiros.binarypb", manifesto)
+
+    def test_deploy_nunca_importa_validador_picos_parceiros_em_subprocesso(self):
+        """Prova em processo isolado que `deploy()` não importa nem depende de `validador_picos_parceiros_lib`."""
+        import subprocess
+        import tempfile
+
+        from scripts.gerenciar_uids_lib import gerar_uid
+        from scripts.migrador import obter_ultima_versao_migracao
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            out_dir = tmp_path / "generated"
+            db_dir = tmp_path / "database"
+            c_dir = db_dir / "br_mg_isolamento_editor"
+            c_dir.mkdir(parents=True)
+            (c_dir / "croqui.yaml").write_text(
+                f"# SPDX-License-Identifier: ODbL-1.0\n"
+                f"# Copyright (C) 2026 Aresta Climb Contributors\n"
+                f"uid: {gerar_uid()}\n"
+                f"id: br_mg_isolamento_editor\n"
+                f"nome: Isolamento Editor\n"
+                f"ultima_migracao: {obter_ultima_versao_migracao()}\n",
+                encoding="utf-8",
+            )
+            codigo = (
+                "import sys\n"
+                "from pathlib import Path\n"
+                "class _BloqueadorParceiros:\n"
+                "    def find_spec(self, fullname, path=None, target=None):\n"
+                "        if fullname == 'scripts.validador_picos_parceiros_lib':\n"
+                "            raise ModuleNotFoundError('Bloqueado: deploy() não pode depender de parceiros')\n"
+                "        return None\n"
+                "sys.meta_path.insert(0, _BloqueadorParceiros())\n"
+                "from scripts import deploy_generated\n"
+                f"deploy_generated.deploy(Path({str(out_dir)!r}), target_paths=[Path({str(c_dir)!r})], "
+                f"database_dir=Path({str(db_dir)!r}), is_producao=False, sair_ao_falhar=False)\n"
+            )
+            res = subprocess.run(
+                [sys.executable, "-c", codigo],
+                cwd=ROOT_DIR,
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(res.returncode, 0, f"stderr={res.stderr}\nstdout={res.stdout}")
+
+    def test_compilar_apenas_parceiros_gera_binarypb_e_atualiza_manifesto(self):
+        import tempfile
+
+        from aresta_api.proto.generated import picos_parceiros_pb2
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            db_dir = tmp_path / "database"
+            db_dir.mkdir()
+            parc_dir = tmp_path / "parceiros"
+            parc_dir.mkdir()
+            (parc_dir / "dapraescalar.yaml").write_text(
+                "# SPDX-License-Identifier: ODbL-1.0\n"
+                "# Copyright (C) 2026 Aresta Climb Contributors\n"
+                "origem: dapraescalar\n"
+                "picos:\n"
+                "  - uid: DeployParc0001\n"
+                "    nome: Pedra Teste\n"
+                "    cidade: Itabirito\n"
+                "    estado: MG\n"
+                "    pais_iso2: BR\n"
+                "    latitude: -20.25\n"
+                "    longitude: -43.80\n"
+                "    altitude_m: 1200.0\n",
+                encoding="utf-8",
+            )
+            out_dir = tmp_path / "generated"
+            out_dir.mkdir()
+            (out_dir / "arquivos_serving.yaml").write_text(
+                "arquivos:\n- caminho_relativo: indice.binarypb\n  checksum_sha256: h_ind\n",
+                encoding="utf-8",
+            )
+
+            saida = deploy_generated.compilar_apenas_parceiros(
+                out_dir, parceiros_dir=parc_dir, database_dir=db_dir
+            )
+            self.assertTrue(saida.is_file())
+            self.assertFalse((out_dir / "indice.binarypb").exists())
+            cat = picos_parceiros_pb2.CatalogoPicosParceiros()
+            cat.ParseFromString(saida.read_bytes())
+            self.assertEqual([p.uid for p in cat.picos], ["DeployParc0001"])
+            self.assertIn(
+                "picos_parceiros.binarypb",
+                (out_dir / "arquivos_serving.yaml").read_text(encoding="utf-8"),
+            )
+
+    def test_compilar_apenas_parceiros_sem_atualizar_manifesto(self):
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            db_dir = tmp_path / "database"
+            db_dir.mkdir()
+            parc_dir = tmp_path / "parceiros"
+            parc_dir.mkdir()
+            out_sem_man = tmp_path / "generated_sem_manifesto"
+
+            saida_sem_man = deploy_generated.compilar_apenas_parceiros(
+                out_sem_man,
+                parceiros_dir=parc_dir,
+                database_dir=db_dir,
+                atualizar_manifesto=False,
+            )
+            self.assertTrue(saida_sem_man.is_file())
+            self.assertFalse((out_sem_man / "arquivos_serving.yaml").exists())
+
+    def test_executar_cli_deploy_apenas_parceiros_sucesso_e_erro(self):
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            db_dir = tmp_path / "database"
+            db_dir.mkdir()
+            parc_dir = tmp_path / "parceiros"
+            parc_dir.mkdir()
+            out_dir = tmp_path / "generated"
+
+            rc_ok = deploy_generated.executar_cli_deploy(
+                [
+                    "--apenas-parceiros",
+                    "--output-dir",
+                    str(out_dir),
+                    "--parceiros-dir",
+                    str(parc_dir),
+                    "--database-dir",
+                    str(db_dir),
+                ]
+            )
+            self.assertEqual(rc_ok, 0)
+            self.assertTrue((out_dir / "picos_parceiros.binarypb").is_file())
+
+            (parc_dir / "invalido.yaml").write_text("picos: [quebrado\n", encoding="utf-8")
+            rc_erro = deploy_generated.executar_cli_deploy(
+                [
+                    "--apenas-parceiros",
+                    "--output-dir",
+                    str(out_dir),
+                    "--parceiros-dir",
+                    str(parc_dir),
+                    "--database-dir",
+                    str(db_dir),
+                ]
+            )
+            self.assertEqual(rc_erro, 1)
+
+    def test_executar_cli_deploy_rebuild_completo_compila_parceiros_e_chama_saude(self):
+        import tempfile
+
+        from scripts.gerenciar_uids_lib import gerar_uid
+        from scripts.migrador import obter_ultima_versao_migracao
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            db_dir = tmp_path / "database"
+            c_dir = db_dir / "br_mg_cli_full"
+            c_dir.mkdir(parents=True)
+            (c_dir / "croqui.yaml").write_text(
+                f"# SPDX-License-Identifier: ODbL-1.0\n"
+                f"# Copyright (C) 2026 Aresta Climb Contributors\n"
+                f"uid: {gerar_uid()}\n"
+                f"id: br_mg_cli_full\n"
+                f"nome: CLI Full\n"
+                f"ultima_migracao: {obter_ultima_versao_migracao()}\n",
+                encoding="utf-8",
+            )
+            parc_dir = tmp_path / "parceiros"
+            parc_dir.mkdir()
+            out_dir = tmp_path / "generated"
+            chamadas_saude: list[object] = []
+
+            rc_com_parc = deploy_generated.executar_cli_deploy(
+                [
+                    "--output-dir",
+                    str(out_dir),
+                    "--parceiros-dir",
+                    str(parc_dir),
+                    "--database-dir",
+                    str(db_dir),
+                    "--no-producao",
+                ],
+                atualizador_saude=lambda alvos: chamadas_saude.append(alvos) is None,
+            )
+            self.assertEqual(rc_com_parc, 0)
+            self.assertTrue((out_dir / "picos_parceiros.binarypb").is_file())
+            self.assertEqual(chamadas_saude, [None])
+
+    def test_executar_cli_deploy_rebuild_sem_pasta_parceiros_e_alvo_invalido_retorna_1(self):
+        import tempfile
+
+        from scripts.gerenciar_uids_lib import gerar_uid
+        from scripts.migrador import obter_ultima_versao_migracao
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            db_dir = tmp_path / "database"
+            c_dir = db_dir / "br_mg_cli_sem_parc"
+            c_dir.mkdir(parents=True)
+            (c_dir / "croqui.yaml").write_text(
+                f"# SPDX-License-Identifier: ODbL-1.0\n"
+                f"# Copyright (C) 2026 Aresta Climb Contributors\n"
+                f"uid: {gerar_uid()}\n"
+                f"id: br_mg_cli_sem_parc\n"
+                f"nome: CLI Sem Parc\n"
+                f"ultima_migracao: {obter_ultima_versao_migracao()}\n",
+                encoding="utf-8",
+            )
+            out_sem_parc = tmp_path / "generated_sem_parc"
+            rc_sem_parc = deploy_generated.executar_cli_deploy(
+                [
+                    "--output-dir",
+                    str(out_sem_parc),
+                    "--parceiros-dir",
+                    str(tmp_path / "parceiros_inexistente"),
+                    "--database-dir",
+                    str(db_dir),
+                    "--no-producao",
+                    "--no-status",
+                ]
+            )
+            self.assertEqual(rc_sem_parc, 0)
+            self.assertFalse((out_sem_parc / "picos_parceiros.binarypb").exists())
+
+            # Target específico válido pula recomposição de parceiros; target inválido retorna exit 1
+            rc_target = deploy_generated.executar_cli_deploy(
+                [
+                    "--target",
+                    str(c_dir),
+                    "--output-dir",
+                    str(out_sem_parc),
+                    "--database-dir",
+                    str(db_dir),
+                    "--no-producao",
+                    "--no-status",
+                ]
+            )
+            self.assertEqual(rc_target, 0)
+
+            rc_alvo_invalido = deploy_generated.executar_cli_deploy(
+                [
+                    "--target",
+                    str(tmp_path / "croqui_inexistente"),
+                    "--output-dir",
+                    str(out_sem_parc),
+                    "--database-dir",
+                    str(db_dir),
+                    "--no-status",
+                ]
+            )
+            self.assertEqual(rc_alvo_invalido, 1)
+
 
 if __name__ == "__main__":
     unittest.main()

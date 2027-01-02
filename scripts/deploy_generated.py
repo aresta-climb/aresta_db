@@ -49,7 +49,7 @@ import logging
 import re
 import shutil
 from collections import defaultdict
-from collections.abc import Iterator, Sequence
+from collections.abc import Callable, Iterator, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, NoReturn
@@ -1799,8 +1799,13 @@ def passo_d_gerar_manifesto_serving(
             if p_yaml.exists():
                 add_file(f"{base}/compilado.yaml", calcular_sha256(p_yaml))
 
-    # 2. Calcula para os arquivos globais
-    for global_file in ["indice.binarypb", "indice.yaml", "catalogo.db"]:
+    # 2. Calcula para os arquivos globais (preservando picos_parceiros.binarypb se já presente)
+    for global_file in [
+        "indice.binarypb",
+        "indice.yaml",
+        "catalogo.db",
+        "picos_parceiros.binarypb",
+    ]:
         p = GENERATED_DIR / global_file
         if p.exists():
             add_file(global_file, calcular_sha256(p))
@@ -1867,6 +1872,37 @@ def atualizar_saude_croquis(
         return False
 
 
+def compilar_apenas_parceiros(
+    output_dir: Path,
+    *,
+    parceiros_dir: Path | None = None,
+    database_dir: Path | None = None,
+    atualizar_manifesto: bool = True,
+) -> Path:
+    """Valida e compila exclusivamente `picos_parceiros.binarypb` sem tocar em croquis ou `deploy()`."""
+    from scripts.validador_picos_parceiros_lib import (
+        ARQUIVO_CATALOGO_PARCEIROS,
+        atualizar_manifesto_serving_parceiros,
+        compilar_catalogo_picos_parceiros,
+    )
+
+    pasta_saida = output_dir.resolve()
+    pasta_parceiros = (
+        parceiros_dir if parceiros_dir is not None else (ROOT_DIR / "parceiros")
+    ).resolve()
+    pasta_db = (database_dir if database_dir is not None else DATABASE_DIR).resolve()
+    caminho_pb = pasta_saida / ARQUIVO_CATALOGO_PARCEIROS
+
+    cat = compilar_catalogo_picos_parceiros(pasta_parceiros, pasta_db, caminho_pb)
+    if atualizar_manifesto:
+        atualizar_manifesto_serving_parceiros(pasta_saida, caminho_catalogo=caminho_pb)
+    print(
+        f"Catálogo de picos parceiros compilado em {caminho_pb} "
+        f"({len(cat.picos)} pico(s), gerado_em={cat.gerado_em})."
+    )
+    return caminho_pb
+
+
 def create_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         description="Compila todos os croquis (ou um específico) e gera o indice."
@@ -1889,6 +1925,21 @@ def create_parser() -> argparse.ArgumentParser:
         "-o",
         default=str(ROOT_DIR / "generated"),
         help="Diretorio de saida (padrao: generated/)",
+    )
+    parser.add_argument(
+        "--apenas-parceiros",
+        action="store_true",
+        help="Compila exclusivamente picos_parceiros.binarypb e atualiza arquivos_serving.yaml sem recompilar croquis.",
+    )
+    parser.add_argument(
+        "--parceiros-dir",
+        default=str(ROOT_DIR / "parceiros"),
+        help="Diretorio de picos parceiros (padrao: parceiros/).",
+    )
+    parser.add_argument(
+        "--database-dir",
+        default=str(DATABASE_DIR),
+        help="Diretorio da database de croquis (padrao: database/).",
     )
     parser.add_argument(
         "--force",
@@ -1927,11 +1978,31 @@ def create_parser() -> argparse.ArgumentParser:
     return parser
 
 
-if __name__ == "__main__":
+def executar_cli_deploy(
+    argv: Sequence[str] | None = None,
+    *,
+    atualizador_saude: Callable[[Sequence[str | Path] | None], bool] | None = None,
+) -> int:
+    """Ponto de entrada CLI testável para compilação de croquis e/ou catálogo de picos parceiros."""
     parser = create_parser()
-    args = parser.parse_args()
+    args = parser.parse_args(list(argv) if argv is not None else None)
 
     output_dir = Path(args.output_dir)
+    parceiros_dir = Path(args.parceiros_dir)
+    database_dir = Path(args.database_dir)
+
+    if args.apenas_parceiros:
+        try:
+            compilar_apenas_parceiros(
+                output_dir,
+                parceiros_dir=parceiros_dir,
+                database_dir=database_dir,
+            )
+        except Exception as e:
+            print(f"\nCompilação de picos parceiros interrompida: {e}", file=sys.stderr)
+            return 1
+        return 0
+
     alvos = (args.target or []) + (args.croquis or [])
     target_paths = alvos if alvos else None
 
@@ -1943,12 +2014,31 @@ if __name__ == "__main__":
             gerar_arquivos_de_debug=args.arquivos_de_debug,
             is_producao=args.producao,
             verbose=args.verbose,
-            sair_ao_falhar=True,
+            sair_ao_falhar=False,
             force=args.force,
+            database_dir=database_dir,
         )
-    except RuntimeError as e:
-        print(f"\\nDeploy interrompido: {e}")
-        sys.exit(1)
+        if not target_paths:
+            if parceiros_dir.is_dir():
+                compilar_apenas_parceiros(
+                    output_dir,
+                    parceiros_dir=parceiros_dir,
+                    database_dir=database_dir,
+                )
+            else:
+                print(
+                    f"Aviso: diretório de parceiros '{parceiros_dir}' não encontrado; "
+                    "picos_parceiros.binarypb não foi gerado neste rebuild completo."
+                )
+    except (RuntimeError, ErroValidacaoCroqui) as e:
+        print(f"\nDeploy interrompido: {e}")
+        return 1
 
     if args.status:
-        atualizar_saude_croquis(alvos=target_paths)
+        fn_saude = atualizador_saude if atualizador_saude is not None else atualizar_saude_croquis
+        fn_saude(target_paths)
+    return 0
+
+
+if __name__ == "__main__":  # pragma: no cover
+    raise SystemExit(executar_cli_deploy())

@@ -8,6 +8,7 @@ from scripts.validador_cabecalhos import (
     validar_todos_cabecalhos_e_licencas,
     verificar_gpl_residual_py,
     verificar_odbl_e_copyright_database,
+    verificar_odbl_e_copyright_parceiros,
     verificar_spdx_e_copyright_py,
 )
 
@@ -158,3 +159,47 @@ def test_validador_cabecalhos_borda_raiz_padrao_arquivos_ilegivel_e_database_vaz
     )
     assert verificar_spdx_e_copyright_py(tmp_path) == []
     assert verificar_gpl_residual_py(tmp_path) == []
+
+
+def test_verificar_odbl_e_copyright_parceiros_vazio_sucesso_e_falhas(tmp_path: Path) -> None:
+    """Aceita parceiros/ ausente ou vazio (apenas README) e exige ODbL-1.0 + Copyright nos YAMLs."""
+    assert verificar_odbl_e_copyright_parceiros(tmp_path) == []
+
+    pasta_parceiros = tmp_path / "parceiros"
+    pasta_parceiros.mkdir()
+    (pasta_parceiros / "README.md").write_text("# Parceiros\n", encoding="utf-8")
+    assert verificar_odbl_e_copyright_parceiros(tmp_path) == []
+
+    (pasta_parceiros / "dapraescalar.yaml").write_text(
+        "# SPDX-License-Identifier: ODbL-1.0\n# Copyright (C) 2026 Aresta Climb Contributors\npicos: []\n",
+        encoding="utf-8",
+    )
+    assert verificar_odbl_e_copyright_parceiros(tmp_path) == []
+
+    (pasta_parceiros / "binario.yaml").write_bytes(b"\xff\xfe\xfd")
+    (pasta_parceiros / "sem_odbl.yaml").write_text(
+        "# Copyright (C) 2026 Aresta Climb Contributors\npicos: []\n",
+        encoding="utf-8",
+    )
+    (pasta_parceiros / "sem_copy.yaml").write_text(
+        "# SPDX-License-Identifier: ODbL-1.0\npicos: []\n",
+        encoding="utf-8",
+    )
+
+    erros = verificar_odbl_e_copyright_parceiros(tmp_path)
+    assert any("sem ODbL-1.0" in e for e in erros)
+    assert any("sem Copyright correto" in e for e in erros)
+
+    # validar_todos_cabecalhos_e_licencas deve incluir erros de parceiros/
+    (tmp_path / "ok.py").write_text(
+        "# SPDX-License-Identifier: MPL-2.0\n# Copyright (C) 2026 Aresta Climb Contributors\n",
+        encoding="utf-8",
+    )
+    db_dir = tmp_path / "database" / "pico"
+    db_dir.mkdir(parents=True)
+    (db_dir / "croqui.yaml").write_text(
+        "# SPDX-License-Identifier: ODbL-1.0\n# Copyright (C) 2026 Aresta Climb Contributors\n",
+        encoding="utf-8",
+    )
+    erros_totais = validar_todos_cabecalhos_e_licencas(tmp_path)
+    assert any("parceiros" in e for e in erros_totais)

@@ -171,3 +171,21 @@ class TestWorkflowPrCodeValidator(unittest.TestCase):
         """Garante princípio do menor privilégio no job que executa código de PR."""
         job_test = self.conteudo_yaml["jobs"]["test"]
         self.assertEqual(job_test.get("permissions"), {"contents": "read"})
+
+    def test_pr_code_validator_ignora_parceiros_no_gatilho_mas_inclui_no_sparse_checkout(
+        self,
+    ) -> None:
+        """Garante que PRs exclusivas de `parceiros/**` não acionam Qt/pytest, mas testes enxergam `parceiros/`."""
+        on_block = self.conteudo_yaml.get("on") or self.conteudo_yaml.get(True)
+        assert isinstance(on_block, dict)
+        paths_ignore = on_block["pull_request"]["paths-ignore"]
+        self.assertIn("parceiros/**", paths_ignore)
+
+        passos = self.conteudo_yaml["jobs"]["test"]["steps"]
+        passo_checkout = next(
+            (s for s in passos if str(s.get("uses", "")).startswith("actions/checkout@")),
+            None,
+        )
+        assert passo_checkout is not None
+        sparse = str(passo_checkout.get("with", {}).get("sparse-checkout", ""))
+        self.assertIn("parceiros", sparse.splitlines())

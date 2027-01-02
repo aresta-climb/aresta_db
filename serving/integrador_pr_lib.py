@@ -680,6 +680,15 @@ def executar_deploy_generated_padrao(
     )
 
 
+def executar_deploy_parceiros_padrao(diretorio_repo: Path) -> None:
+    """Invoca `scripts/deploy_generated.py --apenas-parceiros` no diretório do repositório."""
+    subprocess.run(
+        [sys.executable, "scripts/deploy_generated.py", "--apenas-parceiros"],
+        cwd=diretorio_repo,
+        check=True,
+    )
+
+
 def realizar_merge_com_ressincronizacao(
     numero_pr: int,
     branch_base: str,
@@ -687,7 +696,9 @@ def realizar_merge_com_ressincronizacao(
     diretorio_repo: Path,
     *,
     pastas_alteradas: list[str] | None = None,
+    parceiros_alterados: bool = False,
     compilador_deploy: Callable[[list[str], Path], None] = executar_deploy_generated_padrao,
+    compilador_parceiros: Callable[[Path], None] = executar_deploy_parceiros_padrao,
     max_tentativas: int = 10,
     intervalo_segundos: float = 4.0,
     espera_inicial_segundos: float = 3.0,
@@ -728,6 +739,8 @@ def realizar_merge_com_ressincronizacao(
                 return codigo_sync
             if pastas_alteradas:
                 compilador_deploy(pastas_alteradas, diretorio_repo)
+            if parceiros_alterados:
+                compilador_parceiros(diretorio_repo)
             commitar_e_enviar_alteracoes(
                 diretorio_repo,
                 mensagem_commit="chore: ressincronizar e recompilar para deploy [skip ci]",
@@ -757,6 +770,7 @@ def executar_cli(
     diretorio_repo: Path | None = None,
     funcao_espera: Callable[[float], None] = time.sleep,
     compilador_deploy: Callable[[list[str], Path], None] = executar_deploy_generated_padrao,
+    compilador_parceiros: Callable[[Path], None] = executar_deploy_parceiros_padrao,
     streams_saida: tuple[object, ...] | None = None,
 ) -> int:
     """Ponto de entrada CLI do integrador de Pull Requests."""
@@ -806,6 +820,7 @@ def executar_cli(
     p_merge.add_argument("--repo", type=str, required=True)
     p_merge.add_argument("--base-branch", type=str, required=True)
     p_merge.add_argument("--pastas", nargs="*", default=[])
+    p_merge.add_argument("--parceiros-alterados", action="store_true")
 
     args = parser.parse_args(argv)
     repo_dir = diretorio_repo or _RAIZ_REPOSITORIO
@@ -864,7 +879,9 @@ def executar_cli(
         gh_inst,
         repo_dir,
         pastas_alteradas=[p for p in args.pastas if p],
+        parceiros_alterados=bool(args.parceiros_alterados),
         compilador_deploy=compilador_deploy,
+        compilador_parceiros=compilador_parceiros,
         funcao_espera=funcao_espera,
     )
 

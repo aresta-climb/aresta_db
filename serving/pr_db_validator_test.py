@@ -526,3 +526,80 @@ def test_main_cli_validacao_limpeza_pr_e_codigos_saida(tmp_path: Path) -> None:
     # Argumentos inválidos da CLI (código 2)
     assert main(argv=["--pastas"], raiz_repositorio=repo_pr) == 2
     assert main(argv=[], raiz_repositorio=repo_pr) == 2
+
+
+def test_validar_pull_request_detecta_conflito_com_parceiros_e_aprova_promocao(
+    tmp_path: Path,
+) -> None:
+    """PR de database/ falha (código 10) em colisão UID ou < 200 m com parceiros/ e aprova promoção limpa."""
+    repo_dir = tmp_path / "repo_parceiros"
+    pasta_croqui = _preparar_mini_repositorio(repo_dir)
+    pasta_parceiros = repo_dir / "parceiros"
+    pasta_parceiros.mkdir()
+
+    # Lê UID gerado do croqui e publica o croqui com coordenada E7
+    conteudo_atual = (pasta_croqui / "croqui.yaml").read_text(encoding="utf-8")
+    uid_croqui = next(
+        linha.split(":", 1)[1].strip()
+        for linha in conteudo_atual.splitlines()
+        if linha.startswith("uid:")
+    )
+    conteudo_publicado = conteudo_atual.replace(
+        "publicar_croqui: false",
+        "localizacao:\n  latitude: -202500000\n  longitude: -438000000\npublicar_croqui: true",
+    )
+    (pasta_croqui / "croqui.yaml").write_text(conteudo_publicado, encoding="utf-8")
+
+    # 1. Mesmo UID ainda presente em parceiros/ -> recusado com código 10
+    (pasta_parceiros / "dapraescalar.yaml").write_text(
+        "# SPDX-License-Identifier: ODbL-1.0\n"
+        "# Copyright (C) 2026 Aresta Climb Contributors\n"
+        "picos:\n"
+        f"  - uid: {uid_croqui}\n"
+        "    nome: Serra do Cipó Parceiro\n"
+        "    cidade: Itabirito\n"
+        "    estado: MG\n"
+        "    pais_iso2: BR\n"
+        "    latitude: -20.25\n"
+        "    longitude: -43.80\n"
+        "    altitude_m: 1200.0\n",
+        encoding="utf-8",
+    )
+    comentario_erro = tmp_path / "comentario_conflito.md"
+    assert (
+        main(
+            argv=["--pastas", str(pasta_croqui), "--comentario-saida", str(comentario_erro)],
+            raiz_repositorio=repo_dir,
+        )
+        == CODIGO_SAIDA_RECUSA_VALIDACAO
+    )
+    assert uid_croqui in comentario_erro.read_text(encoding="utf-8")
+
+    # 2. Outro UID a < 200 m -> recusado com código 10
+    (pasta_parceiros / "dapraescalar.yaml").write_text(
+        "# SPDX-License-Identifier: ODbL-1.0\n"
+        "# Copyright (C) 2026 Aresta Climb Contributors\n"
+        "picos:\n"
+        "  - uid: OutroParc00001\n"
+        "    nome: Pico Vizinho\n"
+        "    cidade: Itabirito\n"
+        "    estado: MG\n"
+        "    pais_iso2: BR\n"
+        "    latitude: -20.2503\n"
+        "    longitude: -43.8000\n"
+        "    altitude_m: 1200.0\n",
+        encoding="utf-8",
+    )
+    assert (
+        main(argv=["--pastas", str(pasta_croqui)], raiz_repositorio=repo_dir)
+        == CODIGO_SAIDA_RECUSA_VALIDACAO
+    )
+
+    # 3. Promoção limpa (removido de parceiros/ na mesma PR) -> aprova (código 0)
+    (pasta_parceiros / "dapraescalar.yaml").write_text(
+        "# SPDX-License-Identifier: ODbL-1.0\n"
+        "# Copyright (C) 2026 Aresta Climb Contributors\n"
+        "picos: []\n",
+        encoding="utf-8",
+    )
+    assert main(argv=["--pastas", str(pasta_croqui)], raiz_repositorio=repo_dir) == 0
